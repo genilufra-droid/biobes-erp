@@ -22051,6 +22051,7 @@ try { autoInitFiscalInvoices(); } catch(e) {}
    - Opsioni 1: Kartelë Përmbledhëse A4 (1-Fletë Sintetike / Akt-Rakordim Ekzekutiv)
    - Opsioni 2: Kartelë Analitike e Detajuar A4 (me çdo rresht dhe Saldo Progresive)
    - Eksport Excel i filtruar sipas periudhës me Saldo Progresive
+   - Printim i drejtpërdrejtë A4 pa asnjë faqe të bardhë (directPrintPartyDoc)
    ========================================================================== */
 
 window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFilter) {
@@ -22064,12 +22065,16 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
   let rawRows = [];
 
   if (isSupplier) {
-    // Faturat e blerjes (dhe parapagimet e konfirmuara)
-    (typeof purchaseInvoices === 'function' ? purchaseInvoices() : []).filter(f => f.supplier === id && f.status === 'Konfirmuar').forEach(f => {
+    let pInvs = (typeof purchaseInvoices === 'function' ? purchaseInvoices() : (state.purchaseInvoices || []));
+    let handledWeighings = new Set();
+
+    // 1. Faturat e blerjes (dhe parapagimet)
+    pInvs.filter(f => f && f.supplier === id && f.status !== 'Anuluar').forEach(f => {
       let p = by('products', f.product);
       let pName = (p?.code ? p.code + ' ' : '') + (p?.name || 'Blerje');
       let dt = f.invoiceDate || f.date || '2026-01-01';
       let valALL = toALL(f.total, f.currency, f.exchangeRate);
+      if (f.weighing) handledWeighings.add(f.weighing);
 
       if (f.isPrepayment) {
         rawRows.push({
@@ -22080,7 +22085,7 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
           desc: 'Parapagim i dhënë — Fat: ' + (f.supplierInvoiceNo || f.id),
           debit: 0,
           credit: valALL,
-          status: f.status,
+          status: f.status || 'Konfirmuar',
           isPrepayment: true,
           docId: f.id
         });
@@ -22093,16 +22098,39 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
           desc: pName + (f.supplierInvoiceNo ? ' — Fat: ' + f.supplierInvoiceNo : ''),
           debit: valALL,
           credit: 0,
-          status: f.status,
+          status: f.status || 'Konfirmuar',
           isPrepayment: false,
           docId: f.id
         });
       }
     });
 
-    // Pagesat
-    (state.payments || []).filter(x => x.supplier === id && (x.status || 'Konfirmuar') === 'Konfirmuar').forEach(x => {
-      let valALL = toALL(x.amount, x.currency, x.exchangeRate);
+    // 2. Peshimet që nuk kanë faturë të veçantë blerjeje
+    (state.weighings || []).filter(w => w && w.supplier === id && w.status !== 'Anuluar' && !handledWeighings.has(w.id)).forEach(w => {
+      let p = by('products', w.product);
+      let pName = (p?.code ? p.code + ' ' : '') + (p?.name || 'Blerje');
+      let price = +w.price || 0;
+      let qty = +w.billable || +w.net || 0;
+      let valALL = price > 0 ? (qty * price) : 0;
+      if (valALL > 0) {
+        rawRows.push({
+          date: w.date || '2026-01-01',
+          type: 'invoice',
+          veprimi: 'Peshim malli',
+          ref: w.id,
+          desc: pName + ' (' + n(qty) + ' kg × ' + fmt2(price) + ' ALL)',
+          debit: valALL,
+          credit: 0,
+          status: w.status || 'Konfirmuar',
+          isPrepayment: false,
+          docId: w.id
+        });
+      }
+    });
+
+    // 3. Pagesat ndaj furnitorit
+    (state.payments || []).filter(x => x && x.supplier === id && x.status !== 'Anuluar').forEach(x => {
+      let valALL = toALL(x.amount, x.currency, x.exchangeRate || x.rate);
       rawRows.push({
         date: x.date || '2026-01-01',
         type: x.isPrepayment ? 'prepayment' : 'payment',
@@ -22117,29 +22145,28 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
       });
     });
 
-    // Kthimet te furnitori
-    if (typeof supplierReturns === 'function') {
-      supplierReturns().filter(x => x.supplier === id && x.status === 'Konfirmuar').forEach(x => {
-        let valALL = toALL(x.total, x.currency, x.exchangeRate);
-        rawRows.push({
-          date: x.date || '2026-01-01',
-          type: 'return',
-          veprimi: 'Kthim malli',
-          ref: x.id,
-          desc: 'Kthim te furnitori — ' + (x.reason || x.id),
-          debit: 0,
-          credit: valALL,
-          status: x.status,
-          isPrepayment: false,
-          docId: x.id
-        });
+    // 4. Kthimet te furnitori
+    let sRets = (typeof supplierReturns === 'function' ? supplierReturns() : (state.supplierReturns || []));
+    sRets.filter(x => x && x.supplier === id && x.status !== 'Anuluar').forEach(x => {
+      let valALL = toALL(x.total, x.currency, x.exchangeRate || x.rate);
+      rawRows.push({
+        date: x.date || '2026-01-01',
+        type: 'return',
+        veprimi: 'Kthim malli',
+        ref: x.id,
+        desc: 'Kthim te furnitori — ' + (x.reason || x.id),
+        debit: 0,
+        credit: valALL,
+        status: x.status || 'Konfirmuar',
+        isPrepayment: false,
+        docId: x.id
       });
-    }
+    });
 
   } else {
     // Klientët
-    // Faturat e shitjes
-    (typeof salesInvoices === 'function' ? salesInvoices() : []).filter(f => f.customer === id && (f.status || 'Konfirmuar') === 'Konfirmuar').forEach(f => {
+    let sInvs = (typeof salesInvoices === 'function' ? salesInvoices() : (state.salesInvoices || []));
+    sInvs.filter(f => f && f.customer === id && f.status !== 'Anuluar').forEach(f => {
       let dt = f.date || '2026-01-01';
       let valALL = toALL(f.total, f.currency, f.exchangeRate);
       if (f.isPrepayment) {
@@ -22151,7 +22178,7 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
           desc: 'Parapagim i arkëtuar nga klienti',
           debit: 0,
           credit: valALL,
-          status: f.status,
+          status: f.status || 'Konfirmuar',
           isPrepayment: true,
           docId: f.id
         });
@@ -22164,7 +22191,7 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
           desc: 'Shitje malli — Fatura ' + (f.invoiceNumber || f.id),
           debit: valALL,
           credit: 0,
-          status: f.status,
+          status: f.status || 'Konfirmuar',
           isPrepayment: false,
           docId: f.id
         });
@@ -22172,7 +22199,8 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
     });
 
     // Arkëtimet nga klienti
-    (typeof customerPayments === 'function' ? customerPayments() : (state.customerPayments || [])).filter(x => x.customer === id && (x.status || 'Konfirmuar') === 'Konfirmuar').forEach(x => {
+    let cPays = (typeof customerPayments === 'function' ? customerPayments() : (state.customerPayments || []));
+    cPays.filter(x => x && x.customer === id && x.status !== 'Anuluar').forEach(x => {
       let valALL = toALL(x.amount, x.currency, x.rate);
       rawRows.push({
         date: x.date || '2026-01-01',
@@ -22189,7 +22217,8 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
     });
 
     // Kthimet nga klienti
-    (typeof customerReturns === 'function' ? customerReturns() : []).filter(x => x.customer === id && x.status === 'Konfirmuar').forEach(x => {
+    let cRets = (typeof customerReturns === 'function' ? customerReturns() : (state.customerReturns || []));
+    cRets.filter(x => x && x.customer === id && x.status !== 'Anuluar').forEach(x => {
       let valALL = toALL(x.total, x.currency, x.exchangeRate);
       rawRows.push({
         date: x.date || '2026-01-01',
@@ -22199,7 +22228,7 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
         desc: 'Kthim nga klienti — ' + (x.reason || x.id),
         debit: 0,
         credit: valALL,
-        status: x.status,
+        status: x.status || 'Konfirmuar',
         isPrepayment: false,
         docId: x.id
       });
@@ -22209,8 +22238,16 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
   // Renditje kronologjike
   rawRows.sort((a, b) => String(a.date).localeCompare(String(b.date)));
 
-  // Initial opening balance nga regjistrimi fillestar i palës
-  let initialOpening = (typeof obOf === 'function' ? (+obOf(party) || 0) : (+party.openingBalance || 0));
+  // Initial opening balance nga regjistrimi fillestar i palës (openingBalance ose balance nga demo/migrim)
+  let initialOpening = 0;
+  if (typeof obOf === 'function' && party.openingBalance != null && party.openingBalance !== '') {
+    initialOpening = +obOf(party) || 0;
+  } else if (party.openingBalance != null && party.openingBalance !== '') {
+    initialOpening = +party.openingBalance || 0;
+  } else if (party.balance != null && party.balance !== '') {
+    initialOpening = +party.balance || 0;
+  }
+
   let openingBal = initialOpening;
   let periodRows = [];
 
@@ -22323,9 +22360,6 @@ window.renderPartySummaryA4Html = function(id, isSupplier, fromDate, toDate) {
 
   let p = ld.party;
   let ci = (typeof companyInfo === 'function') ? companyInfo() : { name: 'BIOBES sh.p.k.', nipt: 'L43904401I', address: 'Fier, GRADISHTË SOPËS' };
-  let titleDoc = ld.isSupplier
-    ? 'PASQYRA PËRMBLEDHËSE E FURNITORIT (AKT-RAKORDIMI)'
-    : 'PASQYRA PËRMBLEDHËSE E KLIENTIT (AKT-RAKORDIMI)';
 
   let monthlyRows = ld.monthlySummary.map(m => `
     <tr>
@@ -22379,7 +22413,7 @@ window.renderPartySummaryA4Html = function(id, isSupplier, fromDate, toDate) {
             <div><b>Deri më datë:</b> <span style="font-weight: 800; font-size: 10pt; color: #0284c7;">${esc(ld.toD)}</span></div>
             <div style="margin-top: 2mm;"><b>Monedha e raportimit:</b> LEK (ALL)</div>
             <div><b>Lloji i raportit:</b> Pasqyrë Ekzekutive e Konsoliduar</div>
-            <div style="margin-top: 2mm; font-size: 8pt; color: #475569;">Përfshin faturat e konfirmuara, pagesat/arkëtimet bankare & cash, dhe kthimet reciproke.</div>
+            <div style="margin-top: 2mm; font-size: 8pt; color: #475569;">Përfshin faturat tatimore, blerjet/shitjet, pagesat/arkëtimet dhe kthimet reciproke.</div>
           </td>
         </tr>
       </table>
@@ -22631,46 +22665,53 @@ window.renderPartyAnalyticalA4Html = function(id, isSupplier, fromDate, toDate, 
 // --------------------------------------------------------------------------
 // 3. FUNKSIONET E PRINTOVE DHE EKSPORTIT NË EXCEL
 // --------------------------------------------------------------------------
+window.directPrintPartyDoc = function(htmlContent, title) {
+  document.getElementById('biobesPrintFrame')?.remove();
+  let frame = document.createElement('iframe');
+  frame.id = 'biobesPrintFrame';
+  frame.title = title || 'Dokumenti për printim';
+  frame.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0;opacity:0;pointer-events:none;';
+  document.body.appendChild(frame);
+
+  let doc = frame.contentDocument || frame.contentWindow.document;
+  doc.open();
+  doc.write('<!doctype html><html><head><meta charset="utf-8">'
+    + '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+    + '<title>' + esc(title || 'Dokument') + '</title>'
+    + '<style>'
+    + '@page { size: A4 portrait; margin: 8mm 10mm; }'
+    + '* { box-sizing: border-box !important; }'
+    + 'html, body { width: 100% !important; margin: 0 !important; padding: 0 !important; background: #fff !important; color: #000 !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }'
+    + '@media print { body { margin: 0 !important; padding: 0 !important; } }'
+    + '</style></head><body>'
+    + htmlContent
+    + '</body></html>');
+  doc.close();
+
+  frame.contentWindow.addEventListener('afterprint', function() {
+    setTimeout(function() { frame.remove(); }, 1000);
+  }, { once: true });
+
+  setTimeout(function() {
+    if (frame.isConnected) {
+      frame.contentWindow.focus();
+      frame.contentWindow.print();
+    }
+  }, 250);
+};
+
 window.printPartySummaryCard = function(id, isSupplier, fromDate, toDate) {
   let p = isSupplier ? by('suppliers', id) : by('customers', id);
   let html = renderPartySummaryA4Html(id, isSupplier, fromDate, toDate);
-
-  let printDiv = document.getElementById('tempPartyPrintBox');
-  if (!printDiv) {
-    printDiv = document.createElement('div');
-    printDiv.id = 'tempPartyPrintBox';
-    printDiv.style.display = 'none';
-    document.body.appendChild(printDiv);
-  }
-  printDiv.innerHTML = html;
-
-  let title = (isSupplier ? 'Kartela-Permbledhese-Furnitor-' : 'Kartela-Permbledhese-Klient-') + (p.code || id);
-  if (typeof printOnly === 'function') {
-    printOnly('tempPartyPrintBox', title);
-  } else {
-    window.print();
-  }
+  let title = (isSupplier ? 'Pasqyra-Permbledhese-Furnitori-' : 'Pasqyra-Permbledhese-Klienti-') + (p.code || id);
+  directPrintPartyDoc(html, title);
 };
 
 window.printPartyAnalyticalCard = function(id, isSupplier, fromDate, toDate, docTypeFilter) {
   let p = isSupplier ? by('suppliers', id) : by('customers', id);
   let html = renderPartyAnalyticalA4Html(id, isSupplier, fromDate, toDate, docTypeFilter);
-
-  let printDiv = document.getElementById('tempPartyPrintBox');
-  if (!printDiv) {
-    printDiv = document.createElement('div');
-    printDiv.id = 'tempPartyPrintBox';
-    printDiv.style.display = 'none';
-    document.body.appendChild(printDiv);
-  }
-  printDiv.innerHTML = html;
-
-  let title = (isSupplier ? 'Kartela-Analitike-Furnitor-' : 'Kartela-Analitike-Klient-') + (p.code || id);
-  if (typeof printOnly === 'function') {
-    printOnly('tempPartyPrintBox', title);
-  } else {
-    window.print();
-  }
+  let title = (isSupplier ? 'Kartela-Analitike-Furnitori-' : 'Kartela-Analitike-Klienti-') + (p.code || id);
+  directPrintPartyDoc(html, title);
 };
 
 window.exportPartyLedgerXlsx = function(id, isSupplier, fromDate, toDate, docTypeFilter) {
@@ -22860,7 +22901,7 @@ window.supplierCard = function(id, fromDate, toDate, docType) {
   modal('Kartela e Furnitorit — ' + esc(s.name), bodyHtml,
     `<button class="btn" onclick="closeModal()">Mbyll</button>
      <button class="btn" onclick="entityForm('supplier','${id}')">✎ Ndrysho</button>
-     <button class="btn primary" onclick="newPurchaseForSupplier('${id}')">+ Faturë blerjeje</button>
+     <button class="btn primary" onclick="purchaseInvoiceForm('${id}')">+ Faturë blerjeje</button>
      <button class="btn" onclick="paymentForSupplier('${id}')">+ Pagesë</button>
      <button class="btn" onclick="exportPartyLedgerXlsx('${id}', true, '${fromD}', '${toD}', '${docT}')">📊 Eksporto Excel</button>
      <button class="btn" style="background:#0284c7;color:#fff;font-weight:bold" onclick="printPartySummaryCard('${id}', true, '${fromD}', '${toD}')">🖨 Printo Përmbledhëse (A4)</button>
@@ -22982,8 +23023,8 @@ window.customerCard = function(id, fromDate, toDate, docType) {
   modal('Kartela e Klientit — ' + esc(c.name), bodyHtml,
     `<button class="btn" onclick="closeModal()">Mbyll</button>
      <button class="btn" onclick="customerForm('${id}')">✎ Ndrysho</button>
-     <button class="btn primary" onclick="saleInvoiceForCustomer('${id}')">+ Faturë shitjeje</button>
-     <button class="btn" onclick="receiptFormForCustomer('${id}')">+ Arkëtim</button>
+     <button class="btn primary" onclick="typeof saleInvoiceForCustomer === 'function' ? saleInvoiceForCustomer('${id}') : saleInvoiceForm()">+ Faturë shitjeje</button>
+     <button class="btn" onclick="typeof receiptFormForCustomer === 'function' ? receiptFormForCustomer('${id}') : receiptForm()">+ Arkëtim</button>
      <button class="btn" onclick="exportPartyLedgerXlsx('${id}', false, '${fromD}', '${toD}', '${docT}')">📊 Eksporto Excel</button>
      <button class="btn" style="background:#0284c7;color:#fff;font-weight:bold" onclick="printPartySummaryCard('${id}', false, '${fromD}', '${toD}')">🖨 Printo Përmbledhëse (A4)</button>
      <button class="btn" style="background:#166534;color:#fff;font-weight:bold" onclick="printPartyAnalyticalCard('${id}', false, '${fromD}', '${toD}', '${docT}')">🖨 Printo Analitike (E Detajuar)</button>`
@@ -22994,7 +23035,6 @@ window.customerCard = function(id, fromDate, toDate, docType) {
 try {
   supplierCard = window.supplierCard;
   customerCard = window.customerCard;
-} catch(e) {}
-</script>
+} catch(e) {}</script>
 
 </body></html>
