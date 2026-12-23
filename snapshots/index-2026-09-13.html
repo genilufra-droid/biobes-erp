@@ -565,7 +565,7 @@ function exportPurchaseDocumentXlsx(id){
   let sup=by("suppliers",f.supplier)||{};
   let rows=[
     xr(1,xc("A1","FATURË BLERJEJE",3),30),
-    xr(2,xc("A2",f.id+" — Vetëfaturim",2),22),
+    xr(2,xc("A2",f.id,2),22),
     xr(3,xc("A3","SHITËSI: "+(sup.name||f.supplier),2)+xc("F3","BLERËSI: BIOBES sh.p.k.",2),28),
     xr(4,xc("A4","Data: "+f.invoiceDate,1)+xc("F4","Monedha: "+f.currency+"  Kursi: "+(f.exchangeRate||1),1),22),
     xr(5,xc("A5","NIPT Shitësi: "+(sup.nipt||sup.personalId||"—"),1)+xc("F5","NIPT Blerësi: L43904401I",1),22)
@@ -20420,9 +20420,7 @@ window.renderEasyPosInvoiceHtml = function(f, isPurchase, isFiscal) {
     </tr>`;
   }).join('');
 
-  let titleDoc = isFiscal
-    ? 'Faturë Tatimore'
-    : (isPurchase ? 'Faturë Blerjeje (Vetëfaturim)' : 'Faturë Shitjeje (E Brendshme)');
+  let titleDoc = isPurchase ? 'Faturë Blerjeje' : 'Faturë Tatimore';
 
   return `<div id="printEasyPos_${esc(f.id)}" class="ep-invoice-wrap" style="width: 100%; max-width: 100%; margin: 0; padding: 10pt; background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; line-height: 1.4; box-sizing: border-box;">
     
@@ -20436,7 +20434,7 @@ window.renderEasyPosInvoiceHtml = function(f, isPurchase, isFiscal) {
       </div>
       <div style="text-align: center;">
         <div style="font-size: 16pt; font-weight: bold; letter-spacing: 0.5px; text-transform: uppercase;">${titleDoc}</div>
-        ${isFiscal ? '<div style="font-size: 8pt; font-weight: bold; color: #166534;">E FISKALIZUAR NË DPT</div>' : '<div style="font-size: 8pt; font-weight: bold; color: #64748b;">DOKUMENT I BRENDSHËM</div>'}
+        
       </div>
       <div style="text-align: right; font-size: 8pt; color: #334155;">
         <div><b>${esc(biobesName)}</b></div>
@@ -20549,7 +20547,7 @@ window.renderEasyPosInvoiceHtml = function(f, isPurchase, isFiscal) {
 
     <div style="display: flex; justify-content: space-between; align-items: flex-end; border-top: 0.5px solid #cbd5e1; padding-top: 8pt; margin-top: 10pt;">
       <div style="font-size: 7.5pt; color: #64748b;">
-        <div>${isFiscal ? 'Gjeneruar sipas Ligjit Nr. 87/2019 DPT · BioBes ERP' : 'Dokument i Brendshëm Kontabël · BioBes ERP'}</div>
+        <div>Standardi Zyrtar DPT · BioBes ERP</div>
         <div>Data e printimit: ${new Date().toLocaleString('sq-AL')}</div>
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end;">
@@ -20824,8 +20822,7 @@ window.toggleInvoiceFiscalMode = function(id, kind, enabled) {
       badge.style.background = f.isFiscal ? '#dcfce7' : '#f1f5f9';
       badge.style.borderColor = f.isFiscal ? '#86efac' : '#cbd5e1';
       badge.innerHTML = f.isFiscal
-        ? (isPurch ? '🟢 FISKALE: ON (Vetëfaturim DPT · Me QR)' : '🟢 FISKALE: ON (Zyrtare DPT · Me QR &amp; NIVF)')
-        : (isPurch ? '⚪ FISKALE: OFF (Vetëfaturim i Brendshëm · Pa Tatime)' : '⚪ FISKALE: OFF (Dokument i Brendshëm · Pa Tatime)');
+        ? '🟢 FISKALE: ON (Standardi Zyrtar DPT · Me QR &amp; NIVF)' : '⚪ FISKALE: OFF (Formati Standard)';
     }
 
     let layout = (window._activeInvoiceLayout && window._activeInvoiceLayout[id]) || 'dpt';
@@ -20864,7 +20861,7 @@ window.openAlbanianSaleInvoice = function(id) {
 
   let bannerHtml = `
   <div class="fiscal-action-bar" style="margin-bottom:10px;display:flex;gap:8px;justify-content:space-between;align-items:center;background:#f0fdf4;border:1px solid #bbf7d0;padding:10px 14px;border-radius:8px">
-    <span style="font-weight:bold;color:#166534;font-size:13px">⚡ Faturë Tatimore Zyrtare (DPT) &amp; E Brendshme</span>
+    <span style="font-weight:bold;color:#166534;font-size:13px">⚡ Faturë Shitjeje Profesionale (DPT)</span>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn primary" style="background:#166534;color:#fff;font-weight:bold" onclick="printUnifiedInvoice('${f.id}')">🖨 Printo faturën</button>
       <button class="btn" onclick="exportDptSaleInvoiceXlsx('${f.id}')">📊 Shkarko Excel (XLSX)</button>
@@ -20880,7 +20877,7 @@ window.openAlbanianSaleInvoice = function(id) {
         <span class="toggle-slider" style="position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:${f.isFiscal ? '#16a34a' : '#cbd5e1'};transition:.25s;border-radius:26px"></span>
       </label>
       <span id="fiscalToggleStatus_${f.id}" style="font-size:13px;font-weight:700;color:${f.isFiscal ? '#166534' : '#475569'};background:${f.isFiscal ? '#dcfce7' : '#f1f5f9'};border:1px solid ${f.isFiscal ? '#86efac' : '#cbd5e1'};padding:3px 8px;border-radius:6px">
-        ${f.isFiscal ? '🟢 FISKALE: ON (Zyrtare DPT · Me QR &amp; NIVF)' : '⚪ FISKALE: OFF (Dokument i Brendshëm · Pa Tatime)'}
+        ${f.isFiscal ? '🟢 FISKALE: ON (Standardi Zyrtar DPT · Me QR &amp; NIVF)' : '⚪ FISKALE: OFF (Formati Standard)'}
       </span>
     </div>
     <div class="toggle-banner-actions" style="display:flex;gap:8px">
@@ -20929,7 +20926,7 @@ window.printPurchase = function(id) {
 
   let bannerHtml = `
   <div class="fiscal-action-bar" style="margin-bottom:10px;display:flex;gap:8px;justify-content:space-between;align-items:center;background:#f0fdf4;border:1px solid #bbf7d0;padding:10px 14px;border-radius:8px">
-    <span style="font-weight:bold;color:#166534;font-size:13px">⚡ Faturë Blerjeje / Vetëfaturim (DPT &amp; E Brendshme)</span>
+    <span style="font-weight:bold;color:#166534;font-size:13px">⚡ Faturë Blerjeje Profesionale (DPT)</span>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn primary" style="background:#166534;color:#fff;font-weight:bold" onclick="printUnifiedInvoice('${f.id}')">🖨 Printo faturën</button>
       <button class="btn" onclick="exportPurchaseDocumentXlsx('${f.id}')">📊 Shkarko Excel (XLSX)</button>
@@ -20945,7 +20942,7 @@ window.printPurchase = function(id) {
         <span class="toggle-slider" style="position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:${f.isFiscal ? '#16a34a' : '#cbd5e1'};transition:.25s;border-radius:26px"></span>
       </label>
       <span id="fiscalToggleStatus_${f.id}" style="font-size:13px;font-weight:700;color:${f.isFiscal ? '#166534' : '#475569'};background:${f.isFiscal ? '#dcfce7' : '#f1f5f9'};border:1px solid ${f.isFiscal ? '#86efac' : '#cbd5e1'};padding:3px 8px;border-radius:6px">
-        ${f.isFiscal ? '🟢 FISKALE: ON (Vetëfaturim DPT · Me QR)' : '⚪ FISKALE: OFF (Vetëfaturim i Brendshëm · Pa Tatime)'}
+        ${f.isFiscal ? '🟢 FISKALE: ON (Standardi Zyrtar DPT · Me QR &amp; NIVF)' : '⚪ FISKALE: OFF (Formati Standard)'}
       </span>
     </div>
     <div class="toggle-banner-actions">
@@ -21053,7 +21050,7 @@ window.openGoodsTransportNote = function(id, sourceKind) {
         <span class="toggle-slider"></span>
       </label>
       <span id="wtnToggleStatus_${doc.id}" class="${isFiscalWtn ? 'toggle-badge-on' : 'toggle-badge-off'}">
-        ${isFiscalWtn ? '🟢 FISKALE (WTN Tatimore · Me QR)' : '⚪ JO-FISKALE (Dokument Transporti i Brendshëm)'}
+        ${isFiscalWtn ? '🟢 FISKALE (WTN Tatimore · Me QR)' : '⚪ Standard (Dokument Transporti)'}
       </span>
     </div>
     <div class="toggle-banner-actions">
@@ -21100,7 +21097,7 @@ window.toggleWtnFiscalMode = function(id, sourceKind, isChecked) {
     lbl.className = doc.isFiscalWtn ? 'toggle-badge-on' : 'toggle-badge-off';
     lbl.innerHTML = doc.isFiscalWtn
       ? '🟢 FISKALE (WTN Tatimore · Me QR)'
-      : '⚪ JO-FISKALE (Dokument Transporti i Brendshëm)';
+      : '⚪ Standard (Dokument Transporti)';
   }
 };
 
@@ -21449,16 +21446,14 @@ window.exportUnifiedDptInvoiceXlsx = function(id, isPurchase) {
   let total = (+f.total || (beforeVat + vatAmt));
 
   let rows = [], r = 1;
-  let titleMain = isPurchase
-    ? (isF ? 'FATURË BLERJEJE (VETËFATURIM DPT)' : 'FATURË BLERJEJE (DOKUMENT I BRENDSHËM / VETËFATURIM)')
-    : (isF ? 'FATURË TATIMORE SHITJEJE' : 'FATURË SHITJEJE (DOKUMENT I BRENDSHËM)');
+  let titleMain = isPurchase ? 'FATURË BLERJEJE' : 'FATURË TATIMORE SHITJEJE';
 
   if (isF) {
     rows.push(xr(r++, xc('A1', 'DREJTORIA E PËRGJITHSHME E TATIMEVE (DPT)', 4) + xc('E1', 'SISTEMI I FISKALIZIMIT', 3), 32));
     rows.push(xr(r++, xc('A2', titleMain, 3) + xc('H2', 'Nr: ' + invFiscalNum, 2), 26));
   } else {
     rows.push(xr(r++, xc('A1', titleMain, 5) + xc('H1', 'Nr: ' + (f.invoiceNumber || f.id), 2), 30));
-    rows.push(xr(r++, xc('A2', 'DOKUMENT I BRENDSHËM KONTABËL (JO-FISKALE)', 4), 22));
+    
   }
   rows.push(xr(r++, xc('A3', 'SHITËSI: ' + sellerName, 2) + xc('F3', 'BLERËSI: ' + buyerName, 2), 24));
   rows.push(xr(r++, xc('A4', 'NIPT: ' + sellerNipt + '  |  Adresa: ' + sellerAddress, 1) + xc('F4', 'NIPT: ' + buyerNipt + '  |  Adresa: ' + buyerAddress, 1), 22));
@@ -21468,7 +21463,7 @@ window.exportUnifiedDptInvoiceXlsx = function(id, isPurchase) {
     rows.push(xr(r++, xc('A6', 'NSLF (IIC): ' + (f.nslf || '—'), 1) + xc('F6', 'NIVF (FIC): ' + (f.nivf || '—'), 1), 22));
     rows.push(xr(r++, xc('A7', 'Operatori: ' + (f.operatorCode || cfg.operatorCode || 'op123ab456') + '  |  TCR: ' + (f.tcrCode || cfg.tcrCode || 'ab123cd456'), 1) + xc('F7', 'Verifikimi DPT: ' + (f.fiscalQrUrl || 'efiskalizimi-app.tatime.gov.al'), 1), 22));
   } else {
-    rows.push(xr(r++, xc('A6', 'STATUSI: DOKUMENT I BRENDSHËM (JO-FISKALE)', 2) + xc('F6', 'Miratuar pa detyrim fiskalizimi', 2), 22));
+    
   }
   r++; // Spacing
 
