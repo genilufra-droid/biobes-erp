@@ -22048,10 +22048,10 @@ try { autoInitFiscalInvoices(); } catch(e) {}
 /* ==========================================================================
    SUITA E KARTELAVE FINANCIARE TË FURNITORËVE & KLIENTËVE (BIOBES ERP)
    - Filtra sipas intervalit të datave (Nga data - Deri më) dhe llojit të dokumentit
-   - Opsioni 1: Kartelë Përmbledhëse A4 (1-Fletë Sintetike / Akt-Rakordim Ekzekutiv)
+   - Opsioni 1: Kartelë Përmbledhëse A4 (1-Fletë Sintetike brenda A4 pa kapërcim faqeje)
    - Opsioni 2: Kartelë Analitike e Detajuar A4 (me çdo rresht dhe Saldo Progresive)
    - Eksport Excel i filtruar sipas periudhës me Saldo Progresive
-   - Printim i drejtpërdrejtë A4 pa asnjë faqe të bardhë (directPrintPartyDoc)
+   - Formulim standard i thjeshtë: "Detyrimi" pa togfjalësha të panevojshëm
    ========================================================================== */
 
 window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFilter) {
@@ -22128,7 +22128,7 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
       }
     });
 
-    // 3. Pagesat ndaj furnitorit
+    // 3. Pagesat
     (state.payments || []).filter(x => x && x.supplier === id && x.status !== 'Anuluar').forEach(x => {
       let valALL = toALL(x.amount, x.currency, x.exchangeRate || x.rate);
       rawRows.push({
@@ -22145,7 +22145,7 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
       });
     });
 
-    // 4. Kthimet te furnitori
+    // 4. Kthimet
     let sRets = (typeof supplierReturns === 'function' ? supplierReturns() : (state.supplierReturns || []));
     sRets.filter(x => x && x.supplier === id && x.status !== 'Anuluar').forEach(x => {
       let valALL = toALL(x.total, x.currency, x.exchangeRate || x.rate);
@@ -22154,7 +22154,7 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
         type: 'return',
         veprimi: 'Kthim malli',
         ref: x.id,
-        desc: 'Kthim te furnitori — ' + (x.reason || x.id),
+        desc: 'Kthim malli — ' + (x.reason || x.id),
         debit: 0,
         credit: valALL,
         status: x.status || 'Konfirmuar',
@@ -22238,7 +22238,7 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
   // Renditje kronologjike
   rawRows.sort((a, b) => String(a.date).localeCompare(String(b.date)));
 
-  // Initial opening balance nga regjistrimi fillestar i palës (openingBalance ose balance nga demo/migrim)
+  // Initial opening balance
   let initialOpening = 0;
   if (typeof obOf === 'function' && party.openingBalance != null && party.openingBalance !== '') {
     initialOpening = +obOf(party) || 0;
@@ -22303,15 +22303,15 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
   });
   let monthlySummary = Object.values(monthlyMap).sort((a, b) => a.month.localeCompare(b.month));
 
-  // Përcaktimi i etiketës dhe ngjyrës së saldos
+  // Përcaktimi i etiketës dhe ngjyrës së saldos — Thjesht "Detyrimi" pa togfjalësha të tjerë
   let balLabel = '';
   let balColor = '#1e293b';
   if (isSupplier) {
     if (closingBal > 0.009) {
-      balLabel = "🔴 DETYRIMI YNË NDAJ FURNITORIT (Për t'u paguar):";
+      balLabel = "🔴 DETYRIMI (Për t'u paguar):";
       balColor = '#b91c1c';
     } else if (closingBal < -0.009) {
-      balLabel = "🟢 PARAPAGIM I MBETUR NË FAVORIN TONË (Malli që ka për të sjellë):";
+      balLabel = "🟢 PARAPAGIM / TEPRICË (Në favor):";
       balColor = '#15803d';
     } else {
       balLabel = "⚖️ LLOGARIA E BARAZUAR (0.00 ALL)";
@@ -22319,10 +22319,10 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
     }
   } else {
     if (closingBal > 0.009) {
-      balLabel = "🔴 DETYRIMI I KLIENTIT NDAJ NESH (Për t'u arkëtuar):";
+      balLabel = "🔴 DETYRIMI (Për t'u arkëtuar):";
       balColor = '#b91c1c';
     } else if (closingBal < -0.009) {
-      balLabel = "🟢 PARAPAGIM I KLIENTIT NË FAVORIN E TIJ:";
+      balLabel = "🟢 PARAPAGIM / TEPRICË (Në favor të klientit):";
       balColor = '#15803d';
     } else {
       balLabel = "⚖️ LLOGARIA E BARAZUAR (0.00 ALL)";
@@ -22352,7 +22352,7 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
 };
 
 // --------------------------------------------------------------------------
-// 1. FORMATI A4 PËRMBLEDHËS (SINTETIK / 1-FLETË A4 EKZEKUTIVE)
+// 1. FORMATI A4 PËRMBLEDHËS (SINTETIK / 1-FLETË E PËRSHTATUR SAKTË BRENDA A4)
 // --------------------------------------------------------------------------
 window.renderPartySummaryA4Html = function(id, isSupplier, fromDate, toDate) {
   let ld = (typeof id === 'object' && id !== null && id.party) ? id : getPartyLedgerData(id, isSupplier, fromDate, toDate, 'all');
@@ -22361,136 +22361,133 @@ window.renderPartySummaryA4Html = function(id, isSupplier, fromDate, toDate) {
   let p = ld.party;
   let ci = (typeof companyInfo === 'function') ? companyInfo() : { name: 'BIOBES sh.p.k.', nipt: 'L43904401I', address: 'Fier, GRADISHTË SOPËS' };
 
-  let monthlyRows = ld.monthlySummary.map(m => `
-    <tr>
-      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: center;">${m.month}</td>
-      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: center;">${m.count}</td>
-      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: right;">${fmt2(m.debit)} ALL</td>
-      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: right;">${fmt2(m.credit)} ALL</td>
-      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: right; font-weight: bold;">${fmt2(m.net)} ALL</td>
-    </tr>
-  `).join('');
+  let monthlyRows = '';
+  if (ld.monthlySummary && ld.monthlySummary.length > 0 && ld.monthlySummary.length <= 4) {
+    monthlyRows = ld.monthlySummary.map(m => `
+      <tr>
+        <td style="border:1px solid #111;padding:2.5pt 4pt;text-align:center;">${m.month}</td>
+        <td style="border:1px solid #111;padding:2.5pt 4pt;text-align:center;">${m.count}</td>
+        <td style="border:1px solid #111;padding:2.5pt 4pt;text-align:right;">${fmt2(m.debit)} ALL</td>
+        <td style="border:1px solid #111;padding:2.5pt 4pt;text-align:right;">${fmt2(m.credit)} ALL</td>
+        <td style="border:1px solid #111;padding:2.5pt 4pt;text-align:right;font-weight:bold;">${fmt2(m.net)} ALL</td>
+      </tr>
+    `).join('');
+  }
 
   return `
-    <div class="a4-executive-summary" style="width: 100%; max-width: 190mm; margin: 0 auto; padding: 8mm 6mm; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.5pt; color: #111; line-height: 1.35; box-sizing: border-box; background: #fff;">
+    <div class="a4-executive-summary" style="width: 100%; max-width: 100%; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; font-size: 8.5pt; color: #000; line-height: 1.3; box-sizing: border-box; background: #fff; page-break-inside: avoid; break-inside: avoid;">
       
       <!-- Koka e dokumentit zyrtar -->
-      <table style="width: 100%; border-collapse: collapse; margin-bottom: 5mm; border-bottom: 2px solid #000; padding-bottom: 4mm;">
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 3mm; border-bottom: 2px solid #000; padding-bottom: 2mm;">
         <tr>
-          <td style="width: 55%; vertical-align: top;">
-            <div style="font-size: 15pt; font-weight: 900; letter-spacing: 0.5px; color: #0f172a; margin-bottom: 1mm;">${esc(ci.name || 'BIOBES SH.P.K.')}</div>
-            <div style="font-size: 8.5pt; color: #334155;">
-              <b>NIPT:</b> ${esc(ci.nipt || ci.vat || 'L43904401I')}<br>
-              <b>Adresa:</b> ${esc(ci.address || 'Fier, Gradishtë Sopës, Shqipëri')}<br>
+          <td style="width: 58%; vertical-align: top;">
+            <div style="font-size: 14pt; font-weight: 900; letter-spacing: 0.5px; color: #0f172a; line-height: 1.1; margin-bottom: 1mm;">${esc(ci.name || 'BIOBES SH.P.K.')}</div>
+            <div style="font-size: 8pt; color: #334155; line-height: 1.25;">
+              <b>NIPT:</b> ${esc(ci.nipt || ci.vat || 'L43904401I')} &nbsp;|&nbsp; <b>Adresa:</b> ${esc(ci.address || 'Fier, Gradishtë Sopës, Shqipëri')}<br>
               <b>Email:</b> ${esc(ci.email || 'info@biobes.al')} &nbsp;|&nbsp; <b>Tel:</b> ${esc(ci.phone || '+355 69 202 5110')}
             </div>
           </td>
-          <td style="width: 45%; vertical-align: top; text-align: right;">
-            <div style="font-size: 11pt; font-weight: 800; color: #1e293b; text-transform: uppercase;">KARTELË PËRMBLEDHËSE FINANCIARE</div>
-            <div style="font-size: 9pt; font-weight: bold; color: #047857; margin-top: 1mm;">1-FLETË EKZEKUTIVE / RAKORDIM</div>
-            <div style="font-size: 8pt; color: #64748b; margin-top: 1.5mm;">Gjeneruar më: ${new Date().toLocaleDateString('sq-AL')} ${new Date().toLocaleTimeString('sq-AL', {hour: '2-digit', minute:'2-digit'})}</div>
+          <td style="width: 42%; vertical-align: top; text-align: right;">
+            <div style="font-size: 10.5pt; font-weight: 900; color: #1e293b; text-transform: uppercase;">KARTELË PËRMBLEDHËSE FINANCIARE</div>
+            <div style="font-size: 8pt; font-weight: bold; color: #047857; margin-top: 1mm;">AKT-RAKORDIMI EKZEKUTIV</div>
+            <div style="font-size: 7.5pt; color: #64748b; margin-top: 1mm;">Data: ${new Date().toLocaleDateString('sq-AL')}</div>
           </td>
         </tr>
       </table>
 
       <!-- Kutia e Palës dhe Periudhës -->
-      <table style="width: 100%; border-collapse: collapse; margin-bottom: 5mm; border: 1.5px solid #000;">
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 3mm; border: 1.5px solid #000;">
         <tr style="background: #f1f5f9;">
-          <th style="border-right: 1.5px solid #000; padding: 4pt 6pt; text-align: left; font-size: 9pt; text-transform: uppercase; width: 50%;">TË DHËNAT E ${ld.isSupplier ? 'FURNITORIT' : 'KLIENTIT'}</th>
-          <th style="padding: 4pt 6pt; text-align: left; font-size: 9pt; text-transform: uppercase; width: 50%;">PERIUDHA & PARAMETRAT E KARTELËS</th>
+          <th style="border-right: 1.5px solid #000; padding: 3pt 5pt; text-align: left; font-size: 8pt; text-transform: uppercase; width: 50%;">TË DHËNAT E SUBJEKTIT</th>
+          <th style="padding: 3pt 5pt; text-align: left; font-size: 8pt; text-transform: uppercase; width: 50%;">PERIUDHA & PARAMETRAT</th>
         </tr>
         <tr>
-          <td style="border-right: 1.5px solid #000; padding: 6pt; vertical-align: top; font-size: 9pt;">
-            <div style="font-size: 11pt; font-weight: 800; margin-bottom: 1.5mm;">${esc(p.name || '—')}</div>
-            <div><b>Kodi i subjektit:</b> ${esc(p.code || '—')}</div>
-            <div><b>NIPT / VAT:</b> ${esc(p.vat || p.nipt || '—')}</div>
-            <div><b>Qyteti / Shteti:</b> ${esc([p.city, p.country].filter(Boolean).join(', ') || '—')}</div>
-            <div><b>Adresa:</b> ${esc(p.address || '—')}</div>
-            <div><b>Telefon:</b> ${esc(p.phone || '—')} &nbsp;|&nbsp; <b>Email:</b> ${esc(p.email || '—')}</div>
+          <td style="border-right: 1.5px solid #000; padding: 4pt 6pt; vertical-align: top; font-size: 8.5pt;">
+            <div style="font-size: 10pt; font-weight: 800; margin-bottom: 1mm;">${esc(p.name || '—')}</div>
+            <div><b>Kodi:</b> ${esc(p.code || '—')} &nbsp;·&nbsp; <b>NIPT/VAT:</b> ${esc(p.vat || p.nipt || '—')}</div>
+            <div><b>Vendi:</b> ${esc([p.city, p.country].filter(Boolean).join(', ') || '—')} &nbsp;·&nbsp; <b>Tel:</b> ${esc(p.phone || '—')}</div>
+            ${p.address ? `<div><b>Adresa:</b> ${esc(p.address)}</div>` : ''}
           </td>
-          <td style="padding: 6pt; vertical-align: top; font-size: 9pt;">
-            <div><b>Nga data:</b> <span style="font-weight: 800; font-size: 10pt; color: #0284c7;">${esc(ld.fromD)}</span></div>
-            <div><b>Deri më datë:</b> <span style="font-weight: 800; font-size: 10pt; color: #0284c7;">${esc(ld.toD)}</span></div>
-            <div style="margin-top: 2mm;"><b>Monedha e raportimit:</b> LEK (ALL)</div>
-            <div><b>Lloji i raportit:</b> Pasqyrë Ekzekutive e Konsoliduar</div>
-            <div style="margin-top: 2mm; font-size: 8pt; color: #475569;">Përfshin faturat tatimore, blerjet/shitjet, pagesat/arkëtimet dhe kthimet reciproke.</div>
+          <td style="padding: 4pt 6pt; vertical-align: top; font-size: 8.5pt;">
+            <div><b>Nga data:</b> <span style="font-weight: 800; font-size: 9pt; color: #0284c7;">${esc(ld.fromD)}</span></div>
+            <div><b>Deri më datë:</b> <span style="font-weight: 800; font-size: 9pt; color: #0284c7;">${esc(ld.toD)}</span></div>
+            <div style="margin-top: 1mm;"><b>Monedha e raportimit:</b> LEK (ALL)</div>
+            <div style="font-size: 7.5pt; color: #475569; margin-top: 1mm;">Pasqyrë zyrtare e rakordimit të llogarisë.</div>
           </td>
         </tr>
       </table>
 
-      <!-- TABELA E BALANCËS DHE REZULTATIT FINANCIAR (ZEMRA E DOKUMENTIT) -->
-      <div style="font-size: 10pt; font-weight: 900; text-transform: uppercase; margin-bottom: 1.5mm; color: #0f172a;">
-        I. REZULTATI DHE BALANCA FINANCIARE E PERIUDHËS
+      <!-- TABELA E BALANCËS DHE REZULTATIT FINANCIAR -->
+      <div style="font-size: 8.5pt; font-weight: 900; text-transform: uppercase; margin-bottom: 1mm; color: #0f172a;">
+        REZULTATI DHE BALANCA FINANCIARE E PERIUDHËS
       </div>
-      <table style="width: 100%; border-collapse: collapse; margin-bottom: 5mm; border: 1.5px solid #000;">
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 3.5mm; border: 1.5px solid #000;">
         <thead>
-          <tr style="background: #e2e8f0; font-size: 8.5pt;">
-            <th style="border: 1px solid #000; padding: 5pt; text-align: left;">TREGUESI FINANCIAR</th>
-            <th style="border: 1px solid #000; padding: 5pt; text-align: right; width: 35%;">VLERA NË LEK (ALL)</th>
+          <tr style="background: #e2e8f0; font-size: 8pt;">
+            <th style="border: 1px solid #000; padding: 3.5pt 5pt; text-align: left;">TREGUESI FINANCIAR</th>
+            <th style="border: 1px solid #000; padding: 3.5pt 5pt; text-align: right; width: 35%;">VLERA NË LEK (ALL)</th>
           </tr>
         </thead>
-        <tbody style="font-size: 9.5pt;">
+        <tbody style="font-size: 8.5pt;">
           <tr>
-            <td style="border: 1px solid #000; padding: 5pt 7pt;">Gjendja fillestare (Saldo e mbartur para datës së fillimit):</td>
-            <td style="border: 1px solid #000; padding: 5pt 7pt; text-align: right; font-weight: bold;">${fmt2(ld.openingBal)} ALL</td>
+            <td style="border: 1px solid #000; padding: 3.5pt 5pt;">Gjendja fillestare (Saldo e mbartur para datës së fillimit):</td>
+            <td style="border: 1px solid #000; padding: 3.5pt 5pt; text-align: right; font-weight: bold;">${fmt2(ld.openingBal)} ALL</td>
           </tr>
           <tr>
-            <td style="border: 1px solid #000; padding: 5pt 7pt;">${ld.isSupplier ? '(+) Totali i faturave të blerjes në periudhë:' : '(+) Totali i faturave të shitjes në periudhë:'}</td>
-            <td style="border: 1px solid #000; padding: 5pt 7pt; text-align: right; font-weight: bold; color: #0369a1;">${fmt2(ld.totalBilled)} ALL</td>
+            <td style="border: 1px solid #000; padding: 3.5pt 5pt;">${ld.isSupplier ? '(+) Totali i blerjeve / faturave në periudhë:' : '(+) Totali i shitjeve / faturave në periudhë:'}</td>
+            <td style="border: 1px solid #000; padding: 3.5pt 5pt; text-align: right; font-weight: bold; color: #0369a1;">${fmt2(ld.totalBilled)} ALL</td>
           </tr>
           <tr>
-            <td style="border: 1px solid #000; padding: 5pt 7pt;">${ld.isSupplier ? '(-) Totali i pagesave të kryera nga BioBes:' : '(-) Totali i arkëtimeve të marra nga Klienti:'}</td>
-            <td style="border: 1px solid #000; padding: 5pt 7pt; text-align: right; font-weight: bold; color: #166534;">${fmt2(ld.totalPayments + ld.totalPrepayments)} ALL</td>
+            <td style="border: 1px solid #000; padding: 3.5pt 5pt;">${ld.isSupplier ? '(-) Totali i pagesave / shlyerjeve të kryera:' : '(-) Totali i arkëtimeve të marra:'}</td>
+            <td style="border: 1px solid #000; padding: 3.5pt 5pt; text-align: right; font-weight: bold; color: #166534;">${fmt2(ld.totalPayments + ld.totalPrepayments)} ALL</td>
           </tr>
           ${ld.totalReturns > 0 ? `
           <tr>
-            <td style="border: 1px solid #000; padding: 5pt 7pt;">(-) Kthime malli / Nota krediti në periudhë:</td>
-            <td style="border: 1px solid #000; padding: 5pt 7pt; text-align: right; font-weight: bold; color: #991b1b;">${fmt2(ld.totalReturns)} ALL</td>
+            <td style="border: 1px solid #000; padding: 3.5pt 5pt;">(-) Kthime malli / Nota krediti në periudhë:</td>
+            <td style="border: 1px solid #000; padding: 3.5pt 5pt; text-align: right; font-weight: bold; color: #991b1b;">${fmt2(ld.totalReturns)} ALL</td>
           </tr>
           ` : ''}
-          <tr style="background: #f8fafc; font-size: 11pt; border-top: 2px solid #000;">
-            <td style="border: 1px solid #000; padding: 7pt; font-weight: 900; text-transform: uppercase;">
+          <tr style="background: #f8fafc; font-size: 9.5pt; border-top: 1.5px solid #000;">
+            <td style="border: 1px solid #000; padding: 4.5pt 5pt; font-weight: 900; text-transform: uppercase;">
               SALDO PËRFUNDIMTARE E PERIUDHËS:
             </td>
-            <td style="border: 1px solid #000; padding: 7pt; text-align: right; font-weight: 900; color: ${ld.balColor}; font-size: 12pt;">
+            <td style="border: 1px solid #000; padding: 4.5pt 5pt; text-align: right; font-weight: 900; color: ${ld.balColor}; font-size: 10.5pt;">
               ${fmt2(ld.closingBal)} ALL
             </td>
           </tr>
         </tbody>
       </table>
 
-      <!-- Kutia e Konkluzionit të Rakordimit -->
-      <div style="border: 2px solid ${ld.balColor}; background: #fafafa; padding: 8pt 10pt; margin-bottom: 5mm; border-radius: 4px;">
-        <div style="font-weight: 900; font-size: 10pt; color: ${ld.balColor}; text-transform: uppercase; margin-bottom: 1mm;">
+      <!-- Kutia e Detyrimit (Pa togfjalëshin furnitor) -->
+      <div style="border: 2px solid ${ld.balColor}; background: #fafafa; padding: 6pt 8pt; margin-bottom: 3.5mm; border-radius: 4px;">
+        <div style="font-weight: 900; font-size: 9pt; color: ${ld.balColor}; text-transform: uppercase; margin-bottom: 1mm;">
           ${ld.balLabel}
         </div>
-        <div style="font-size: 12pt; font-weight: 900; color: #0f172a;">
+        <div style="font-size: 12pt; font-weight: 900; color: #0f172a; line-height: 1.1;">
           ${fmt2(ld.closingBalAbs)} LEK
         </div>
-        <div style="font-size: 8.5pt; color: #475569; margin-top: 1.5mm;">
-          ${ld.isSupplier
-            ? (ld.closingBal > 0
-                ? 'Shuma e mësipërme përfaqëson detyrimin e pashlyer financiar të BioBes sh.p.k. ndaj furnitorit deri në datën ' + esc(ld.toD) + '.'
-                : 'Shuma e mësipërme përfaqëson parapagimin aktiv ose tepricën në favor të BioBes sh.p.k. në pritje të furnizimit me mall.')
-            : (ld.closingBal > 0
-                ? 'Shuma e mësipërme përfaqëson detyrimin e hapur të klientit për t\'u arkëtuar nga shoqëria BioBes sh.p.k. deri në datën ' + esc(ld.toD) + '.'
-                : 'Shuma e mësipërme përfaqëson parapagim të kryer nga klienti në favor të tij për lëvrim të mëvonshëm.')}
+        <div style="font-size: 7.5pt; color: #475569; margin-top: 1mm;">
+          ${ld.closingBal > 0
+            ? 'Shuma e mësipërme përfaqëson detyrimin financiar deri në datën ' + esc(ld.toD) + '.'
+            : (ld.closingBal < -0.009
+                ? 'Shuma e mësipërme përfaqëson tepricë / parapagim aktiv në favor deri në datën ' + esc(ld.toD) + '.'
+                : 'Llogaria financiare është e barazuar plotësisht (0.00 LEK).')}
         </div>
       </div>
 
-      <!-- Përmbledhja sipas muajve (nëse ka lëvizje) -->
+      <!-- Përmbledhja sipas muajve (vetëm nëse ka deri në 4 rreshta që të mos kapërcejë faqen) -->
       ${monthlyRows ? `
-      <div style="font-size: 9.5pt; font-weight: 800; text-transform: uppercase; margin-bottom: 1.5mm; color: #0f172a;">
-        II. SHPËRNDARJA E QARKULLIMIT SIPAS MUAJVE
+      <div style="font-size: 8pt; font-weight: 800; text-transform: uppercase; margin-bottom: 1mm; color: #0f172a;">
+        QARKULLIMI SIPAS MUAJVE
       </div>
-      <table style="width: 100%; border-collapse: collapse; margin-bottom: 6mm; font-size: 8.5pt; border: 1px solid #000;">
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 3.5mm; font-size: 7.5pt; border: 1px solid #000;">
         <thead>
           <tr style="background: #e2e8f0;">
-            <th style="border: 1px solid #000; padding: 4pt 6pt; text-align: center;">MUAJI</th>
-            <th style="border: 1px solid #000; padding: 4pt 6pt; text-align: center;">NR. DOKUMENTEVE</th>
-            <th style="border: 1px solid #000; padding: 4pt 6pt; text-align: right;">${ld.isSupplier ? 'BLERJE (DEBI)' : 'SHITJE (DEBI)'}</th>
-            <th style="border: 1px solid #000; padding: 4pt 6pt; text-align: right;">${ld.isSupplier ? 'PAGESA (KREDI)' : 'ARKËTIME (KREDI)'}</th>
-            <th style="border: 1px solid #000; padding: 4pt 6pt; text-align: right;">DIFERENCA NETO</th>
+            <th style="border: 1px solid #000; padding: 2.5pt 4pt; text-align: center;">MUAJI</th>
+            <th style="border: 1px solid #000; padding: 2.5pt 4pt; text-align: center;">NR. DOK</th>
+            <th style="border: 1px solid #000; padding: 2.5pt 4pt; text-align: right;">${ld.isSupplier ? 'BLERJE (DEBI)' : 'SHITJE (DEBI)'}</th>
+            <th style="border: 1px solid #000; padding: 2.5pt 4pt; text-align: right;">${ld.isSupplier ? 'PAGESA (KREDI)' : 'ARKËTIME (KREDI)'}</th>
+            <th style="border: 1px solid #000; padding: 2.5pt 4pt; text-align: right;">DIFERENCA NETO</th>
           </tr>
         </thead>
         <tbody>
@@ -22499,29 +22496,29 @@ window.renderPartySummaryA4Html = function(id, isSupplier, fromDate, toDate) {
       </table>
       ` : ''}
 
-      <!-- BLOKU I NËNSHKRIMEVE DHE MIRATIMIT ZYRTAR (AKT-RAKORDIMI) -->
-      <table style="width: 100%; border-collapse: collapse; margin-top: 6mm; page-break-inside: avoid;">
+      <!-- BLOKU I NËNSHKRIMEVE DHE MIRATIMIT ZYRTAR -->
+      <table style="width: 100%; border-collapse: collapse; margin-top: 4mm; page-break-inside: avoid; break-inside: avoid;">
         <tr>
           <td style="width: 33%; vertical-align: top; text-align: center; padding: 0 4mm;">
-            <div style="font-size: 8pt; font-weight: bold; color: #475569; text-transform: uppercase; margin-bottom: 14mm;">PËRGATITI (SEKTORI FINANCËS)</div>
-            <div style="border-top: 1px dashed #000; padding-top: 1.5mm; font-size: 8.5pt; font-weight: bold;">BioBes sh.p.k.</div>
-            <div style="font-size: 7.5pt; color: #64748b;">(Firma & Vula)</div>
+            <div style="font-size: 7.5pt; font-weight: bold; color: #475569; text-transform: uppercase; margin-bottom: 8mm;">PËRGATITI (FINANCA)</div>
+            <div style="border-top: 1px dashed #000; padding-top: 1mm; font-size: 8pt; font-weight: bold;">BioBes sh.p.k.</div>
+            <div style="font-size: 7pt; color: #64748b;">(Firma & Vula)</div>
           </td>
           <td style="width: 33%; vertical-align: top; text-align: center; padding: 0 4mm;">
-            <div style="font-size: 8pt; font-weight: bold; color: #475569; text-transform: uppercase; margin-bottom: 14mm;">MIRATOI (DREJTORIA)</div>
-            <div style="border-top: 1px dashed #000; padding-top: 1.5mm; font-size: 8.5pt; font-weight: bold;">Besnik Lufra</div>
-            <div style="font-size: 7.5pt; color: #64748b;">Administrator</div>
+            <div style="font-size: 7.5pt; font-weight: bold; color: #475569; text-transform: uppercase; margin-bottom: 8mm;">MIRATOI (DREJTORIA)</div>
+            <div style="border-top: 1px dashed #000; padding-top: 1mm; font-size: 8pt; font-weight: bold;">Besnik Lufra</div>
+            <div style="font-size: 7pt; color: #64748b;">Administrator</div>
           </td>
           <td style="width: 33%; vertical-align: top; text-align: center; padding: 0 4mm;">
-            <div style="font-size: 8pt; font-weight: bold; color: #475569; text-transform: uppercase; margin-bottom: 14mm;">NËNSHKRIMI I PALËS SË JASHTME</div>
-            <div style="border-top: 1px dashed #000; padding-top: 1.5mm; font-size: 8.5pt; font-weight: bold;">${esc(p.name || 'Pala')}</div>
-            <div style="font-size: 7.5pt; color: #64748b;">(Pranuar & Rakorduar)</div>
+            <div style="font-size: 7.5pt; font-weight: bold; color: #475569; text-transform: uppercase; margin-bottom: 8mm;">NËNSHKRIMI I PALËS</div>
+            <div style="border-top: 1px dashed #000; padding-top: 1mm; font-size: 8pt; font-weight: bold;">${esc(p.name || 'Pala')}</div>
+            <div style="font-size: 7pt; color: #64748b;">(Pranuar & Rakorduar)</div>
           </td>
         </tr>
       </table>
 
-      <div style="margin-top: 5mm; text-align: center; font-size: 7pt; color: #94a3b8; border-top: 0.5px solid #cbd5e1; padding-top: 2mm;">
-        Dokument i gjeneruar automatikisht nga sistemi BIOBES ERP · Pasqyra përmbledhëse vlen si akt-rakordimi financiar zyrtar midis palëve.
+      <div style="margin-top: 3mm; text-align: center; font-size: 6.5pt; color: #94a3b8; border-top: 0.5px solid #cbd5e1; padding-top: 1.5mm;">
+        Dokument i gjeneruar automatikisht nga sistemi BIOBES ERP · Vlen si akt-rakordimi zyrtar midis palëve.
       </div>
     </div>
   `;
@@ -22542,95 +22539,95 @@ window.renderPartyAnalyticalA4Html = function(id, isSupplier, fromDate, toDate, 
   if (ld.openingBal !== 0) {
     rowsHtml += `
       <tr style="background: #f1f5f9; font-weight: bold;">
-        <td style="border: 1px solid #000; padding: 4pt; text-align: center;">—</td>
-        <td style="border: 1px solid #000; padding: 4pt; text-align: center;">${esc(ld.fromD)}</td>
-        <td style="border: 1px solid #000; padding: 4pt; text-align: center;">HAPJE</td>
-        <td style="border: 1px solid #000; padding: 4pt; text-align: center;">—</td>
-        <td style="border: 1px solid #000; padding: 4pt;">Saldo e mbartur para periudhës</td>
-        <td style="border: 1px solid #000; padding: 4pt; text-align: right;">${ld.openingBal > 0 ? fmt2(ld.openingBal) : '—'}</td>
-        <td style="border: 1px solid #000; padding: 4pt; text-align: right;">${ld.openingBal < 0 ? fmt2(-ld.openingBal) : '—'}</td>
-        <td style="border: 1px solid #000; padding: 4pt; text-align: right; font-weight: 800; color: #166534;">${fmt2(ld.openingBal)} ALL</td>
+        <td style="border: 1px solid #000; padding: 3pt; text-align: center;">—</td>
+        <td style="border: 1px solid #000; padding: 3pt; text-align: center;">${esc(ld.fromD)}</td>
+        <td style="border: 1px solid #000; padding: 3pt; text-align: center;">HAPJE</td>
+        <td style="border: 1px solid #000; padding: 3pt; text-align: center;">—</td>
+        <td style="border: 1px solid #000; padding: 3pt;">Saldo e mbartur para periudhës</td>
+        <td style="border: 1px solid #000; padding: 3pt; text-align: right;">${ld.openingBal > 0 ? fmt2(ld.openingBal) : '—'}</td>
+        <td style="border: 1px solid #000; padding: 3pt; text-align: right;">${ld.openingBal < 0 ? fmt2(-ld.openingBal) : '—'}</td>
+        <td style="border: 1px solid #000; padding: 3pt; text-align: right; font-weight: 800; color: #166534;">${fmt2(ld.openingBal)} ALL</td>
       </tr>
     `;
   }
 
   rowsHtml += ld.periodRows.map((r, idx) => `
     <tr>
-      <td style="border: 1px solid #000; padding: 3.5pt 4pt; text-align: center;">${idx + 1}</td>
-      <td style="border: 1px solid #000; padding: 3.5pt 4pt; text-align: center;">${esc(r.date || '—')}</td>
-      <td style="border: 1px solid #000; padding: 3.5pt 4pt; text-align: center; font-size: 8pt;">${r.veprimi}</td>
-      <td style="border: 1px solid #000; padding: 3.5pt 4pt; text-align: center; font-weight: bold;">${esc(r.ref || '—')}</td>
-      <td style="border: 1px solid #000; padding: 3.5pt 4pt; font-size: 8.5pt;">${esc(r.desc || '—')}</td>
-      <td style="border: 1px solid #000; padding: 3.5pt 4pt; text-align: right;">${r.debit ? fmt2(r.debit) : '—'}</td>
-      <td style="border: 1px solid #000; padding: 3.5pt 4pt; text-align: right;">${r.credit ? fmt2(r.credit) : '—'}</td>
-      <td style="border: 1px solid #000; padding: 3.5pt 4pt; text-align: right; font-weight: bold; color: ${r.runningBalance > 0 ? '#991b1b' : (r.runningBalance < 0 ? '#166534' : '#111')};">
+      <td style="border: 1px solid #000; padding: 2.5pt 3pt; text-align: center;">${idx + 1}</td>
+      <td style="border: 1px solid #000; padding: 2.5pt 3pt; text-align: center;">${esc(r.date || '—')}</td>
+      <td style="border: 1px solid #000; padding: 2.5pt 3pt; text-align: center; font-size: 7.5pt;">${r.veprimi}</td>
+      <td style="border: 1px solid #000; padding: 2.5pt 3pt; text-align: center; font-weight: bold;">${esc(r.ref || '—')}</td>
+      <td style="border: 1px solid #000; padding: 2.5pt 4pt; font-size: 8pt;">${esc(r.desc || '—')}</td>
+      <td style="border: 1px solid #000; padding: 2.5pt 3pt; text-align: right;">${r.debit ? fmt2(r.debit) : '—'}</td>
+      <td style="border: 1px solid #000; padding: 2.5pt 3pt; text-align: right;">${r.credit ? fmt2(r.credit) : '—'}</td>
+      <td style="border: 1px solid #000; padding: 2.5pt 3pt; text-align: right; font-weight: bold; color: ${r.runningBalance > 0 ? '#991b1b' : (r.runningBalance < 0 ? '#166534' : '#111')};">
         ${fmt2(r.runningBalance)} ALL
       </td>
     </tr>
-  `).join('') || `<tr><td colspan="8" style="border: 1px solid #000; padding: 10pt; text-align: center; color: #64748b;">Nuk ka veprime të regjistruara në këtë periudhë</td></tr>`;
+  `).join('') || `<tr><td colspan="8" style="border: 1px solid #000; padding: 8pt; text-align: center; color: #64748b;">Nuk ka veprime të regjistruara në këtë periudhë</td></tr>`;
 
   return `
-    <div class="a4-analytical-ledger" style="width: 100%; max-width: 195mm; margin: 0 auto; padding: 8mm 5mm; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5pt; color: #111; line-height: 1.3; box-sizing: border-box; background: #fff;">
+    <div class="a4-analytical-ledger" style="width: 100%; max-width: 100%; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; font-size: 8pt; color: #000; line-height: 1.25; box-sizing: border-box; background: #fff;">
       
       <!-- Koka e dokumentit zyrtar -->
-      <table style="width: 100%; border-collapse: collapse; margin-bottom: 4mm; border-bottom: 2px solid #000; padding-bottom: 3mm;">
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 3mm; border-bottom: 2px solid #000; padding-bottom: 2mm;">
         <tr>
-          <td style="width: 55%; vertical-align: top;">
-            <div style="font-size: 14pt; font-weight: 900; color: #0f172a; margin-bottom: 1mm;">${esc(ci.name || 'BIOBES SH.P.K.')}</div>
-            <div style="font-size: 8pt; color: #334155;">
+          <td style="width: 58%; vertical-align: top;">
+            <div style="font-size: 13pt; font-weight: 900; color: #0f172a; margin-bottom: 1mm;">${esc(ci.name || 'BIOBES SH.P.K.')}</div>
+            <div style="font-size: 7.5pt; color: #334155;">
               <b>NIPT:</b> ${esc(ci.nipt || ci.vat || 'L43904401I')} &nbsp;|&nbsp; <b>Adresa:</b> ${esc(ci.address || 'Fier, Shqipëri')}<br>
               <b>Email:</b> ${esc(ci.email || 'info@biobes.al')} &nbsp;|&nbsp; <b>Tel:</b> ${esc(ci.phone || '+355 69 202 5110')}
             </div>
           </td>
-          <td style="width: 45%; vertical-align: top; text-align: right;">
-            <div style="font-size: 11pt; font-weight: 900; color: #1e293b; text-transform: uppercase;">KARTELË ANALITIKE E DETAJUAR</div>
-            <div style="font-size: 8.5pt; font-weight: bold; color: #0284c7; margin-top: 1mm;">LËVIZJET KRONOLOGJIKE ME SALDO PROGRESIVE</div>
-            <div style="font-size: 8pt; color: #64748b; margin-top: 1mm;">Data e printimit: ${new Date().toLocaleDateString('sq-AL')}</div>
+          <td style="width: 42%; vertical-align: top; text-align: right;">
+            <div style="font-size: 10.5pt; font-weight: 900; color: #1e293b; text-transform: uppercase;">KARTELË ANALITIKE E DETAJUAR</div>
+            <div style="font-size: 8pt; font-weight: bold; color: #0284c7; margin-top: 1mm;">LËVIZJET ME SALDO PROGRESIVE</div>
+            <div style="font-size: 7.5pt; color: #64748b; margin-top: 1mm;">Data e printimit: ${new Date().toLocaleDateString('sq-AL')}</div>
           </td>
         </tr>
       </table>
 
       <!-- Kutia e Palës dhe Periudhës -->
-      <table style="width: 100%; border-collapse: collapse; margin-bottom: 4mm; border: 1.5px solid #000; font-size: 8.5pt;">
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 3mm; border: 1.5px solid #000; font-size: 8pt;">
         <tr>
-          <td style="width: 60%; padding: 5pt; border-right: 1.5px solid #000; vertical-align: top;">
-            <div><b>Subjekti:</b> <span style="font-size: 10pt; font-weight: 800;">${esc(p.name || '—')}</span></div>
+          <td style="width: 60%; padding: 4pt 5pt; border-right: 1.5px solid #000; vertical-align: top;">
+            <div><b>Subjekti:</b> <span style="font-size: 9.5pt; font-weight: 800;">${esc(p.name || '—')}</span></div>
             <div><b>Kodi:</b> ${esc(p.code || '—')} &nbsp;·&nbsp; <b>NIPT:</b> ${esc(p.vat || p.nipt || '—')} &nbsp;·&nbsp; <b>Tel:</b> ${esc(p.phone || '—')}</div>
-            <div><b>Adresa / Vendndodhja:</b> ${esc([p.address, p.city, p.country].filter(Boolean).join(', ') || '—')}</div>
+            <div><b>Vendi:</b> ${esc([p.address, p.city, p.country].filter(Boolean).join(', ') || '—')}</div>
           </td>
-          <td style="width: 40%; padding: 5pt; vertical-align: top;">
-            <div><b>Periudha e kërkuar:</b> <span style="font-weight: 800; color: #0284c7;">${esc(ld.fromD)} — ${esc(ld.toD)}</span></div>
+          <td style="width: 40%; padding: 4pt 5pt; vertical-align: top;">
+            <div><b>Periudha:</b> <span style="font-weight: 800; color: #0284c7;">${esc(ld.fromD)} — ${esc(ld.toD)}</span></div>
             <div><b>Monedha:</b> LEK (ALL)</div>
-            <div><b>Saldo Përfundimtare:</b> <span style="font-weight: 900; color: ${ld.balColor}; font-size: 9.5pt;">${fmt2(ld.closingBal)} ALL</span></div>
+            <div><b>Saldo Përfundimtare:</b> <span style="font-weight: 900; color: ${ld.balColor}; font-size: 9pt;">${fmt2(ld.closingBal)} ALL</span></div>
           </td>
         </tr>
       </table>
 
       <!-- Tabela e plotë e lëvizjeve -->
-      <table style="width: 100%; border-collapse: collapse; margin-bottom: 4mm; font-size: 8pt; border: 1.5px solid #000;">
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 3mm; font-size: 7.5pt; border: 1.5px solid #000;">
         <thead>
           <tr style="background: #e2e8f0; font-weight: bold;">
-            <th style="border: 1px solid #000; padding: 4pt 3pt; width: 25px; text-align: center;">Nr.</th>
-            <th style="border: 1px solid #000; padding: 4pt 3pt; width: 70px; text-align: center;">Data</th>
-            <th style="border: 1px solid #000; padding: 4pt 3pt; width: 75px; text-align: center;">Lloji</th>
-            <th style="border: 1px solid #000; padding: 4pt 3pt; width: 85px; text-align: center;">Nr. Dok</th>
-            <th style="border: 1px solid #000; padding: 4pt 5pt; text-align: left;">Përshkrimi i Veprimit</th>
-            <th style="border: 1px solid #000; padding: 4pt 4pt; width: 80px; text-align: right;">Debi (ALL)</th>
-            <th style="border: 1px solid #000; padding: 4pt 4pt; width: 80px; text-align: right;">Kredi (ALL)</th>
-            <th style="border: 1px solid #000; padding: 4pt 4pt; width: 95px; text-align: right;">Saldo Progresive</th>
+            <th style="border: 1px solid #000; padding: 3pt 2pt; width: 22px; text-align: center;">Nr.</th>
+            <th style="border: 1px solid #000; padding: 3pt 2pt; width: 65px; text-align: center;">Data</th>
+            <th style="border: 1px solid #000; padding: 3pt 2pt; width: 70px; text-align: center;">Lloji</th>
+            <th style="border: 1px solid #000; padding: 3pt 2pt; width: 80px; text-align: center;">Nr. Dok</th>
+            <th style="border: 1px solid #000; padding: 3pt 4pt; text-align: left;">Përshkrimi i Veprimit</th>
+            <th style="border: 1px solid #000; padding: 3pt 3pt; width: 75px; text-align: right;">Debi (ALL)</th>
+            <th style="border: 1px solid #000; padding: 3pt 3pt; width: 75px; text-align: right;">Kredi (ALL)</th>
+            <th style="border: 1px solid #000; padding: 3pt 3pt; width: 90px; text-align: right;">Saldo Progresive</th>
           </tr>
         </thead>
         <tbody>
           ${rowsHtml}
         </tbody>
         <tfoot>
-          <tr style="background: #f1f5f9; font-weight: 800; border-top: 2px solid #000;">
-            <td colspan="5" style="border: 1px solid #000; padding: 5pt; text-align: right; text-transform: uppercase;">
+          <tr style="background: #f1f5f9; font-weight: 800; border-top: 1.5px solid #000;">
+            <td colspan="5" style="border: 1px solid #000; padding: 4pt 5pt; text-align: right; text-transform: uppercase;">
               QARKULLIMI I PERIUDHËS (${esc(ld.fromD)} — ${esc(ld.toD)}):
             </td>
-            <td style="border: 1px solid #000; padding: 5pt 4pt; text-align: right;">${fmt2(ld.periodDebit)}</td>
-            <td style="border: 1px solid #000; padding: 5pt 4pt; text-align: right;">${fmt2(ld.periodCredit)}</td>
-            <td style="border: 1px solid #000; padding: 5pt 4pt; text-align: right; font-size: 9pt; color: ${ld.balColor};">
+            <td style="border: 1px solid #000; padding: 4pt 3pt; text-align: right;">${fmt2(ld.periodDebit)}</td>
+            <td style="border: 1px solid #000; padding: 4pt 3pt; text-align: right;">${fmt2(ld.periodCredit)}</td>
+            <td style="border: 1px solid #000; padding: 4pt 3pt; text-align: right; font-size: 8.5pt; color: ${ld.balColor};">
               ${fmt2(ld.closingBal)} ALL
             </td>
           </tr>
@@ -22638,22 +22635,22 @@ window.renderPartyAnalyticalA4Html = function(id, isSupplier, fromDate, toDate, 
       </table>
 
       <!-- Shënimi mbi gjendjen dhe nënshkrimet -->
-      <table style="width: 100%; border-collapse: collapse; margin-top: 5mm; page-break-inside: avoid;">
+      <table style="width: 100%; border-collapse: collapse; margin-top: 4mm; page-break-inside: avoid; break-inside: avoid;">
         <tr>
-          <td style="width: 50%; vertical-align: top; padding-right: 10mm;">
-            <div style="font-size: 8pt; font-weight: bold; margin-bottom: 1mm; text-transform: uppercase;">Statusi i Llogarisë:</div>
-            <div style="font-size: 8.5pt; font-weight: bold; color: ${ld.balColor}; margin-bottom: 2mm;">${ld.balLabel} ${fmt2(ld.closingBalAbs)} ALL</div>
-            <div style="font-size: 7.5pt; color: #475569;">
-              Kjo kartelë analitike përmban të gjitha regjistrimet e llogarisë të verifikuara me faturat tatimore, mandatet e arkëtim/pagesave dhe deklaratat doganore/bankare.
+          <td style="width: 50%; vertical-align: top; padding-right: 8mm;">
+            <div style="font-size: 7.5pt; font-weight: bold; margin-bottom: 1mm; text-transform: uppercase;">Statusi i Llogarisë:</div>
+            <div style="font-size: 8pt; font-weight: bold; color: ${ld.balColor}; margin-bottom: 1.5mm;">${ld.balLabel} ${fmt2(ld.closingBalAbs)} ALL</div>
+            <div style="font-size: 7pt; color: #475569;">
+              Kjo kartelë analitike përmban të gjitha regjistrimet e llogarisë të verifikuara zyrtarisht midis palëve.
             </div>
           </td>
           <td style="width: 25%; vertical-align: top; text-align: center;">
-            <div style="font-size: 7.5pt; font-weight: bold; margin-bottom: 12mm; text-transform: uppercase;">Përgatiti Financieri</div>
-            <div style="border-top: 1px dashed #000; padding-top: 1mm; font-size: 8pt; font-weight: bold;">BioBes sh.p.k.</div>
+            <div style="font-size: 7.5pt; font-weight: bold; margin-bottom: 8mm; text-transform: uppercase;">Përgatiti Financieri</div>
+            <div style="border-top: 1px dashed #000; padding-top: 1mm; font-size: 7.5pt; font-weight: bold;">BioBes sh.p.k.</div>
           </td>
           <td style="width: 25%; vertical-align: top; text-align: center;">
-            <div style="font-size: 7.5pt; font-weight: bold; margin-bottom: 12mm; text-transform: uppercase;">Miratoi Subjekti</div>
-            <div style="border-top: 1px dashed #000; padding-top: 1mm; font-size: 8pt; font-weight: bold;">${esc(p.name || 'Pala')}</div>
+            <div style="font-size: 7.5pt; font-weight: bold; margin-bottom: 8mm; text-transform: uppercase;">Miratoi Subjekti</div>
+            <div style="border-top: 1px dashed #000; padding-top: 1mm; font-size: 7.5pt; font-weight: bold;">${esc(p.name || 'Pala')}</div>
           </td>
         </tr>
       </table>
@@ -22663,7 +22660,7 @@ window.renderPartyAnalyticalA4Html = function(id, isSupplier, fromDate, toDate, 
 };
 
 // --------------------------------------------------------------------------
-// 3. FUNKSIONET E PRINTOVE DHE EKSPORTIT NË EXCEL
+// 3. FUNKSIONI I PRINTIMIT DIREKT (IZOLUAR PËR FORMATIN A4 PA ASNJË GABIM)
 // --------------------------------------------------------------------------
 window.directPrintPartyDoc = function(htmlContent, title) {
   document.getElementById('biobesPrintFrame')?.remove();
@@ -22679,9 +22676,12 @@ window.directPrintPartyDoc = function(htmlContent, title) {
     + '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
     + '<title>' + esc(title || 'Dokument') + '</title>'
     + '<style>'
-    + '@page { size: A4 portrait; margin: 8mm 10mm; }'
+    + '@page { size: A4 portrait; margin: 8mm 10mm 8mm 10mm; }'
     + '* { box-sizing: border-box !important; }'
     + 'html, body { width: 100% !important; margin: 0 !important; padding: 0 !important; background: #fff !important; color: #000 !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }'
+    + 'table { border-collapse: collapse !important; }'
+    + 'thead { display: table-header-group !important; }'
+    + 'tr { page-break-inside: avoid !important; break-inside: avoid !important; }'
     + '@media print { body { margin: 0 !important; padding: 0 !important; } }'
     + '</style></head><body>'
     + htmlContent
@@ -22703,14 +22703,14 @@ window.directPrintPartyDoc = function(htmlContent, title) {
 window.printPartySummaryCard = function(id, isSupplier, fromDate, toDate) {
   let p = isSupplier ? by('suppliers', id) : by('customers', id);
   let html = renderPartySummaryA4Html(id, isSupplier, fromDate, toDate);
-  let title = (isSupplier ? 'Pasqyra-Permbledhese-Furnitori-' : 'Pasqyra-Permbledhese-Klienti-') + (p.code || id);
+  let title = 'Kartela-Permbledhese-' + (p.code || id);
   directPrintPartyDoc(html, title);
 };
 
 window.printPartyAnalyticalCard = function(id, isSupplier, fromDate, toDate, docTypeFilter) {
   let p = isSupplier ? by('suppliers', id) : by('customers', id);
   let html = renderPartyAnalyticalA4Html(id, isSupplier, fromDate, toDate, docTypeFilter);
-  let title = (isSupplier ? 'Kartela-Analitike-Furnitori-' : 'Kartela-Analitike-Klienti-') + (p.code || id);
+  let title = 'Kartela-Analitike-' + (p.code || id);
   directPrintPartyDoc(html, title);
 };
 
@@ -22804,7 +22804,7 @@ window.supplierCard = function(id, fromDate, toDate, docType) {
   if (!s?.id) return toast('Furnitori nuk u gjet');
 
   let ld = getPartyLedgerData(id, true, fromD, toD, docT);
-  if (!ld) return toast('Gabim gjatë ngarkimit të kartelës së furnitorit');
+  if (!ld) return toast('Gabim gjatë ngarkimit të kartelës');
 
   let headLine = [s.code, s.name, s.region || s.city, s.country].filter(Boolean).map(esc).join(' &nbsp;·&nbsp; ');
   let sub = [s.nipt ? ('NIPT: ' + esc(s.nipt)) : '', s.phone ? ('Tel: ' + esc(s.phone)) : '', s.address ? ('Adresa: ' + esc(s.address)) : ''].filter(Boolean).join(' &nbsp;·&nbsp; ');
@@ -22898,7 +22898,7 @@ window.supplierCard = function(id, fromDate, toDate, docType) {
     </div>
   </div>`;
 
-  modal('Kartela e Furnitorit — ' + esc(s.name), bodyHtml,
+  modal('Kartela — ' + esc(s.name), bodyHtml,
     `<button class="btn" onclick="closeModal()">Mbyll</button>
      <button class="btn" onclick="entityForm('supplier','${id}')">✎ Ndrysho</button>
      <button class="btn primary" onclick="purchaseInvoiceForm('${id}')">+ Faturë blerjeje</button>
@@ -23020,7 +23020,7 @@ window.customerCard = function(id, fromDate, toDate, docType) {
     </div>
   </div>`;
 
-  modal('Kartela e Klientit — ' + esc(c.name), bodyHtml,
+  modal('Kartela — ' + esc(c.name), bodyHtml,
     `<button class="btn" onclick="closeModal()">Mbyll</button>
      <button class="btn" onclick="customerForm('${id}')">✎ Ndrysho</button>
      <button class="btn primary" onclick="typeof saleInvoiceForCustomer === 'function' ? saleInvoiceForCustomer('${id}') : saleInvoiceForm()">+ Faturë shitjeje</button>
@@ -23035,6 +23035,7 @@ window.customerCard = function(id, fromDate, toDate, docType) {
 try {
   supplierCard = window.supplierCard;
   customerCard = window.customerCard;
-} catch(e) {}</script>
+} catch(e) {}
+</script>
 
 </body></html>

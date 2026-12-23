@@ -312,7 +312,7 @@ assert.ok(supSummaryHtml.includes('FURN-001'), 'Missing supplier code in summary
 assert.ok(supSummaryHtml.includes(ctx.fmt2(supFeb.openingBal)), 'Missing opening balance in summary HTML');
 assert.ok(supSummaryHtml.includes(ctx.fmt2(supFeb.totalBilled)), 'Missing period purchases in summary HTML');
 assert.ok(supSummaryHtml.includes(ctx.fmt2(supFeb.closingBal)), 'Missing closing balance in summary HTML');
-assert.ok(supSummaryHtml.includes('NËNSHKRIMI I PALËS SË JASHTME'), 'Missing external signature block');
+assert.ok(supSummaryHtml.includes('NËNSHKRIMI I PALËS'), 'Missing external signature block');
 assert.ok(supSummaryHtml.includes('MIRATOI (DREJTORIA)'), 'Missing management approval block');
 console.log('✓ 1-Page Summary A4 HTML format renders all financial totals, period headers, and signatures');
 
