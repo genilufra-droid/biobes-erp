@@ -20028,27 +20028,21 @@ window.renderUnifiedDptInvoiceHtml = function(f, isPurchase, isFiscal) {
   let cur = f.currency || 'ALL';
   let curLabel = (cur === 'ALL' || cur === 'LEK') ? 'LEK' : cur;
   let rate = f.exchangeRate || 1;
-  let invFiscalNum = isFiscal ? formatFiscalInvoiceNumber(f, cfg) : (f.invoiceNumber || f.supplierInvoiceNo || f.id || 'FB-001');
+  let invFiscalNum = isFiscal ? formatFiscalInvoiceNumber(f, cfg) : (f.invoiceNumber || f.supplierInvoiceNo || f.id || '1297');
   let dtFull = formatFiscalDate(f.fiscalDateTime || f.date, true);
 
-  let dObj = f.fiscalDateTime ? new Date(f.fiscalDateTime) : (f.date ? new Date(f.date) : new Date());
-  let m = dObj.getMonth() + 1;
-  let d = dObj.getDate();
-  let yShort = String(dObj.getFullYear()).slice(-2);
-  let dtPay = `${m}/${d}/${yShort} 00:00 AM`;
-
-  let ci = (typeof companyInfo === 'function') ? companyInfo() : { name: 'BIOBES sh.p.k.', nipt: 'L43904401I', address: 'Lagjja Kadri Qystri, rruga Llazar Prifti, nr.53, Fier, Albania' };
-  let biobesName = ci.name || 'BIOBES sh.p.k.';
+  let ci = (typeof companyInfo === 'function') ? companyInfo() : { name: 'Biobes shpk', nipt: 'L43904401I', address: 'Komuna Gradishte, fshati Sopes, lagjja e vjeter,nr 53 ne qender' };
+  let biobesName = ci.name || 'Biobes shpk';
   let biobesNipt = ci.nipt || 'L43904401I';
-  let biobesAddress = ci.address || ci.street || 'Lagjja Kadri Qystri, rruga Llazar Prifti, nr.53, Fier, Albania';
+  let biobesAddress = ci.address || ci.street || 'Komuna Gradishte, fshati Sopes, lagjja e vjeter,nr 53 ne qender';
 
   let sellerName = '', sellerAddress = '', sellerNipt = '';
   let buyerName = '', buyerAddress = '', buyerNipt = '';
 
   if (isPurchase) {
     let sup = by('suppliers', f.supplier);
-    sellerName = sup?.name || f.supplierName || 'Furnitor Bujk';
-    sellerAddress = sup?.address || (sup?.region ? (sup.region + ', Shqipëri') : 'Shqipëri');
+    sellerName = sup?.name || f.supplierName || 'Furnitor';
+    sellerAddress = sup?.address || (sup?.region ? (sup.region + ', Albania') : 'Shqipëri');
     sellerNipt = sup?.personalId || sup?.idNumber || sup?.nipt || sup?.vat || '—';
 
     buyerName = biobesName;
@@ -20066,198 +20060,212 @@ window.renderUnifiedDptInvoiceHtml = function(f, isPurchase, isFiscal) {
   }
 
   let goods = isPurchase
-    ? ((f.lines && f.lines.length) ? f.lines : [{ product: f.product, net: f.billable || f.physical, price: f.price, discount: f.discount }])
-    : ((typeof saleLinesOf === 'function') ? saleLinesOf(f) : (f.lines || [{ product: f.product, net: f.qty, price: f.price, discount: f.discount }]));
+    ? ((f.lines && f.lines.length) ? f.lines : [{ product: f.product, net: f.billable || f.physical, price: f.price, discount: f.discount, vat: f.vat, total: f.total }])
+    : ((typeof saleLinesOf === 'function') ? saleLinesOf(f) : (f.lines || [{ product: f.product, net: f.qty, price: f.price, discount: f.discount, vat: f.vat, total: f.total }]));
 
-  let vatRate = +(f.vat || 0);
-  let beforeVat = (+f.subtotal || 0) + (+f.palletCost || 0) + (+f.loadingCost || 0);
-  if (!beforeVat && goods.length) {
-    beforeVat = goods.reduce((acc, l) => acc + ((+l.net || 0) * (+l.price || 0)), 0);
-  }
-  let vatAmt = (+f.vatAmount || (beforeVat * vatRate / 100));
-  let total = (+f.total || (beforeVat + vatAmt));
-
-  // Shpërndarja dinamike e TVSH-së sipas normave reale
+  let vatRate = (f.vat !== undefined && f.vat !== null) ? +f.vat : 20;
+  let calcSubtotal = 0;
+  let calcVat = 0;
+  let calcTotal = 0;
   let vatGroups = {};
-  goods.forEach(l => {
-    let r = (l.vat !== undefined) ? +l.vat : vatRate;
-    let q = +l.net || 0;
-    let p = +l.price || 0;
+
+  let dptRows = goods.map(l => {
+    let p = by('products', l.product);
+    let qty = +l.net || +l.qty || +l.billable || +l.physical || +l.gross || 0;
+    let prc = +l.price || 0;
     let disc = +(l.discount || 0);
-    let base = q * p * (1 - disc / 100);
-    let v = base * r / 100;
+    let r = (l.vat !== undefined && l.vat !== null) ? +l.vat : vatRate;
+
+    let without = qty * prc * (1 - disc / 100);
+    let vatL = without * r / 100;
+    let totL = without + vatL;
+
+    calcSubtotal += without;
+    calcVat += vatL;
+    calcTotal += totL;
+
     if (!vatGroups[r]) vatGroups[r] = { rate: r, base: 0, vat: 0 };
-    vatGroups[r].base += base;
-    vatGroups[r].vat += v;
-  });
+    vatGroups[r].base += without;
+    vatGroups[r].vat += vatL;
+
+    let unitText = (typeof productUnitCode === 'function' ? productUnitCode(p?.unit) : p?.unit) || 'Copë';
+    let uLower = String(unitText).toLowerCase().trim();
+    if (uLower === 'kg' || uLower === 'kgm' || uLower === 'kilogram') unitText = 'kg';
+    else if (uLower === 'copë' || uLower === 'cope' || uLower === 'h87' || uLower === 'cop') unitText = 'Copë';
+
+    let pName = p?.name || l.description || 'Artikull';
+
+    return `<tr>
+      <td style="border: 1px solid #000; padding: 4px 6px; text-align: left; vertical-align: middle; word-break: break-word;">${esc(pName)}</td>
+      <td style="border: 1px solid #000; padding: 4px 3px; text-align: center; vertical-align: middle;">${esc(unitText)}</td>
+      <td style="border: 1px solid #000; padding: 4px 5px; text-align: right; vertical-align: middle;">${fmt2(qty)}</td>
+      <td style="border: 1px solid #000; padding: 4px 5px; text-align: right; vertical-align: middle;">${fmt2(prc)}</td>
+      <td style="border: 1px solid #000; padding: 4px 3px; text-align: center; vertical-align: middle;">${fmt2(disc)}</td>
+      <td style="border: 1px solid #000; padding: 4px 4px; text-align: center; vertical-align: middle;">${fmt2(r)}</td>
+      <td style="border: 1px solid #000; padding: 4px 5px; text-align: right; vertical-align: middle;">${fmt2(without)}</td>
+      <td style="border: 1px solid #000; padding: 4px 5px; text-align: right; vertical-align: middle;">${fmt2(vatL)}</td>
+      <td style="border: 1px solid #000; padding: 4px 5px; text-align: right; vertical-align: middle; font-weight: bold;">${fmt2(totL)}</td>
+    </tr>`;
+  }).join('');
+
+  let beforeVat = (+f.subtotal > 0) ? +f.subtotal : calcSubtotal;
+  let vatAmt = (+f.vatAmount > 0) ? +f.vatAmount : calcVat;
+  let total = (+f.total > 0) ? +f.total : (beforeVat + vatAmt);
+  if (!total && calcTotal > 0) total = calcTotal;
+
+  // Shpërndarja e TVSH-së
   let vatGroupKeys = Object.keys(vatGroups);
   let vatBreakdownRows = '';
   if (vatGroupKeys.length) {
     vatBreakdownRows = vatGroupKeys.map(k => {
       let g = vatGroups[k];
       return `<tr>
-        <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: center;">${fmt2(g.rate)}</td>
-        <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: right;">${fmt2(g.base)}</td>
-        <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: right;">${fmt2(g.vat)}</td>
+        <td style="border: 1px solid #000; padding: 4px 6px; text-align: center;">${fmt2(g.rate)}</td>
+        <td style="border: 1px solid #000; padding: 4px 6px; text-align: right;">${fmt2(g.base)}</td>
+        <td style="border: 1px solid #000; padding: 4px 6px; text-align: right;">${fmt2(g.vat)}</td>
       </tr>`;
     }).join('');
   } else {
     vatBreakdownRows = `<tr>
-      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: center;">${fmt2(vatRate)}</td>
-      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: right;">${fmt2(beforeVat)}</td>
-      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: right;">${fmt2(vatAmt)}</td>
+      <td style="border: 1px solid #000; padding: 4px 6px; text-align: center;">${fmt2(vatRate)}</td>
+      <td style="border: 1px solid #000; padding: 4px 6px; text-align: right;">${fmt2(beforeVat)}</td>
+      <td style="border: 1px solid #000; padding: 4px 6px; text-align: right;">${fmt2(vatAmt)}</td>
     </tr>`;
   }
 
-  let dptRows = goods.map(l => {
-    let p = by('products', l.product);
-    let qty = +l.net || 0;
-    let prc = +l.price || 0;
-    let disc = +(l.discount || 0);
-    let without = qty * prc * (1 - disc / 100);
-    let vatL = without * vatRate / 100;
-    let totL = without + vatL;
-    let unitCode = (typeof dptUnitCode === 'function') ? dptUnitCode(p?.unit, isFiscal) : ((p?.unit === 'kg' || !p?.unit) ? (isFiscal ? 'KGM' : 'kg') : (p?.unit || 'kg'));
-    let pName = p?.name || l.description || 'Artikull';
+  let paymentTypeLabel = (f.paymentMethod === 'Cash' || f.paymentType === 'Cash')
+    ? 'Faturë me para në dorë'
+    : 'Faturë pa para';
 
-    return `<tr>
-      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: left; vertical-align: middle;">${esc(pName)}</td>
-      <td style="border: 1px solid #000; padding: 4pt 3pt; text-align: center; vertical-align: middle;">${unitCode}</td>
-      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: right; vertical-align: middle;">${fmt2(qty)}</td>
-      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: right; vertical-align: middle;">${fmt2(prc)}</td>
-      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: right; vertical-align: middle;">${disc ? fmt2(disc) : '0,00'}</td>
-      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: right; vertical-align: middle;">${fmt2(vatRate)}</td>
-      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: right; vertical-align: middle;">${fmt2(without)}</td>
-      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: right; vertical-align: middle;">${fmt2(vatL)}</td>
-      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: right; vertical-align: middle; font-weight: bold;">${fmt2(totL)}</td>
-    </tr>`;
-  }).join('');
+  let paymentMethodDesc = (f.paymentMethod === 'Cash' || f.paymentType === 'Cash')
+    ? 'Para në dorë'
+    : 'Llogari e transaksionit';
 
   let finData = (typeof getPartyFinancialSummary === 'function')
     ? getPartyFinancialSummary(isPurchase ? f.supplier : f.customer, isPurchase, f)
     : null;
-  let finSummaryHtml = (typeof renderPartyFinancialSummaryBoxHtml === 'function')
+  let finSummaryHtml = (typeof renderPartyFinancialSummaryBoxHtml === 'function' && finData)
     ? renderPartyFinancialSummaryBoxHtml(finData, curLabel)
     : '';
-  let titleDoc = isFiscal
-    ? 'FATURË'
-    : (isPurchase ? 'FATURË BLERJEJE (DOKUMENT I BRENDSHËM / VETËFATURIM)' : 'FATURË SHITJEJE (DOKUMENT I BRENDSHËM)');
 
-  let invoiceTypeLabel = isFiscal
-    ? (isPurchase
-        ? (f.paymentMethod === 'Cash' ? 'Vetëfaturim nga Blerësi (Faturë me para në dorë)' : 'Vetëfaturim nga Blerësi (Faturë pa para)')
-        : (f.paymentMethod === 'Cash' ? 'Faturë me para në dorë' : 'Faturë pa para'))
-    : (isPurchase ? 'Vetëfaturim Blerjeje (Dokument i Brendshëm Kontabël)' : 'Faturë e Brendshme Shitjeje (Pa Tatime)');
+  return `<div id="printUnifiedDpt_${esc(f.id)}" class="dpt-invoice-wrap" style="width: 100%; max-width: 100%; margin: 0; padding: 0; background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; line-height: 1.35; box-sizing: border-box;">
 
-  return `<div id="printUnifiedDpt_${esc(f.id)}" class="dpt-invoice-wrap" style="width: 100%; max-width: 100%; margin: 0; padding: 0; background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; font-size: 9.5pt; line-height: 1.4; box-sizing: border-box;">
-  
-  ${isFiscal ? '<div style="text-align: center; font-family: Arial, sans-serif; font-size: 9pt; font-weight: bold; color: #166534; margin-bottom: 6pt; letter-spacing: 0.5px;">E FISKALIZUAR NË DREJTORINË E PËRGJITHSHME TË TATIMEVE (DPT)</div>' : '<div style="text-align: center; font-family: Arial, sans-serif; font-size: 8.5pt; font-weight: bold; color: #475569; margin-bottom: 6pt; letter-spacing: 0.5px; border-bottom: 1px dashed #cbd5e1; padding-bottom: 4px;">DOKUMENT I BRENDSHËM KONTABËL (JO-FISKALE)</div>'}
-  <div style="text-align: center; font-size: 18pt; font-weight: bold; margin: 0 0 10pt 0; font-family: Arial, Helvetica, sans-serif; letter-spacing: 0.5px;">
-    ${titleDoc}
+  <div style="text-align: center; font-size: 19pt; font-weight: bold; margin: 0 0 12pt 0; font-family: Arial, Helvetica, sans-serif; letter-spacing: 0.5px;">
+    FATURË
   </div>
 
-  <div style="border: 1px solid #000; padding: 5pt 8pt; margin-bottom: 6pt; font-family: Arial, Helvetica, sans-serif; font-size: 9.5pt; line-height: 1.45;">
+  <div style="border: 1px solid #000; padding: 5pt 8pt; margin-bottom: 7pt; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; line-height: 1.4;">
     <table style="width: 100%; border-collapse: collapse; border: none;">
       <tr style="border: none;">
-        <td style="width: 220pt; border: none; padding: 1pt 0; vertical-align: top;">Shitësi:</td>
-        <td style="border: none; padding: 1pt 0; vertical-align: top;">${esc(sellerName)}</td>
+        <td style="width: 235pt; border: none; padding: 1.5pt 0; vertical-align: top;">Shitësi:</td>
+        <td style="border: none; padding: 1.5pt 0; vertical-align: top;">${esc(sellerName)}</td>
       </tr>
       <tr style="border: none;">
-        <td style="width: 220pt; border: none; padding: 1pt 0; vertical-align: top;">Adresa:</td>
-        <td style="border: none; padding: 1pt 0; vertical-align: top;">${esc(sellerAddress)}</td>
+        <td style="width: 235pt; border: none; padding: 1.5pt 0; vertical-align: top;">Adresa:</td>
+        <td style="border: none; padding: 1.5pt 0; vertical-align: top;">${esc(sellerAddress)}</td>
       </tr>
       <tr style="border: none;">
-        <td style="width: 220pt; border: none; padding: 1pt 0; vertical-align: top;">Numri Unik i Identifikimit :</td>
-        <td style="border: none; padding: 1pt 0; vertical-align: top;">${esc(sellerNipt)}</td>
+        <td style="width: 235pt; border: none; padding: 1.5pt 0; vertical-align: top;">Numri Unik i Identifikimit :</td>
+        <td style="border: none; padding: 1.5pt 0; vertical-align: top;">${esc(sellerNipt)}</td>
       </tr>
     </table>
   </div>
 
-  <div style="border: 1px solid #000; padding: 5pt 8pt; margin-bottom: 6pt; font-family: Arial, Helvetica, sans-serif; font-size: 9.5pt; line-height: 1.45;">
+  <div style="border: 1px solid #000; padding: 5pt 8pt; margin-bottom: 7pt; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; line-height: 1.4;">
     <table style="width: 100%; border-collapse: collapse; border: none;">
       <tr style="border: none;">
-        <td style="width: 220pt; border: none; padding: 1pt 0; vertical-align: top;">Data dhe ora e lëshimit të faturës:</td>
-        <td style="border: none; padding: 1pt 0; vertical-align: top;">${dtFull}</td>
+        <td style="width: 235pt; border: none; padding: 1.5pt 0; vertical-align: top;">Data dhe ora e lëshimit të faturës:</td>
+        <td style="border: none; padding: 1.5pt 0; vertical-align: top;">${dtFull}</td>
       </tr>
       <tr style="border: none;">
-        <td style="width: 220pt; border: none; padding: 1pt 0; vertical-align: top;">Numri i Faturës:</td>
-        <td style="border: none; padding: 1pt 0; vertical-align: top;">${esc(invFiscalNum)}</td>
-      </tr>
-      ${isFiscal ? `
-      <tr style="border: none;">
-        <td style="width: 220pt; border: none; padding: 1pt 0; vertical-align: top;">Operatori:</td>
-        <td style="border: none; padding: 1pt 0; vertical-align: top;">${esc(f.fiscalOperator || cfg.operatorCode || 'op912kd334')}</td>
+        <td style="width: 235pt; border: none; padding: 1.5pt 0; vertical-align: top;">Numri i Faturës:</td>
+        <td style="border: none; padding: 1.5pt 0; vertical-align: top;">${esc(invFiscalNum)}</td>
       </tr>
       <tr style="border: none;">
-        <td style="width: 220pt; border: none; padding: 1pt 0; vertical-align: top;">Kodin e vendit të ushtrimit të veprimtarisë:</td>
-        <td style="border: none; padding: 1pt 0; vertical-align: top;">${esc(f.fiscalBusinessUnit || cfg.businessUnitCode || 'bb934al551')}</td>
-      </tr>` : ''}
+        <td style="width: 235pt; border: none; padding: 1.5pt 0; vertical-align: top;">Operatori:</td>
+        <td style="border: none; padding: 1.5pt 0; vertical-align: top;">${esc(f.fiscalOperator || cfg.operatorCode || 'op912kd334')}</td>
+      </tr>
       <tr style="border: none;">
-        <td style="width: 220pt; border: none; padding: 1pt 0; vertical-align: top;">Lloji i Faturës:</td>
-        <td style="border: none; padding: 1pt 0; vertical-align: top;">${invoiceTypeLabel}</td>
+        <td style="width: 235pt; border: none; padding: 1.5pt 0; vertical-align: top;">Kodin e vendit të ushtrimit të veprimtarisë:</td>
+        <td style="border: none; padding: 1.5pt 0; vertical-align: top;">${esc(f.fiscalBusinessUnit || cfg.businessUnitCode || 'bb934al551')}</td>
+      </tr>
+      <tr style="border: none;">
+        <td style="width: 235pt; border: none; padding: 1.5pt 0; vertical-align: top;">Lloji i Faturës:</td>
+        <td style="border: none; padding: 1.5pt 0; vertical-align: top;">${paymentTypeLabel}</td>
       </tr>
     </table>
   </div>
 
-  <div style="border: 1px solid #000; padding: 5pt 8pt; margin-bottom: 10pt; font-family: Arial, Helvetica, sans-serif; font-size: 9.5pt; line-height: 1.45;">
+  <div style="border: 1px solid #000; padding: 5pt 8pt; margin-bottom: 10pt; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; line-height: 1.4;">
     <table style="width: 100%; border-collapse: collapse; border: none;">
       <tr style="border: none;">
-        <td style="width: 220pt; border: none; padding: 1pt 0; vertical-align: top;">Blerësi:</td>
-        <td style="border: none; padding: 1pt 0; vertical-align: top;">${esc(buyerName)}</td>
+        <td style="width: 235pt; border: none; padding: 1.5pt 0; vertical-align: top;">Blerësi:</td>
+        <td style="border: none; padding: 1.5pt 0; vertical-align: top;">${esc(buyerName)}</td>
       </tr>
       <tr style="border: none;">
-        <td style="width: 220pt; border: none; padding: 1pt 0; vertical-align: top;">Adresa:</td>
-        <td style="border: none; padding: 1pt 0; vertical-align: top;">${esc(buyerAddress)}</td>
+        <td style="width: 235pt; border: none; padding: 1.5pt 0; vertical-align: top;">Adresa:</td>
+        <td style="border: none; padding: 1.5pt 0; vertical-align: top;">${esc(buyerAddress)}</td>
       </tr>
       <tr style="border: none;">
-        <td style="width: 220pt; border: none; padding: 1pt 0; vertical-align: top;">Numri Unik i Identifikimit:</td>
-        <td style="border: none; padding: 1pt 0; vertical-align: top;">${esc(buyerNipt)}</td>
+        <td style="width: 235pt; border: none; padding: 1.5pt 0; vertical-align: top;">Numri Unik i Identifikimit:</td>
+        <td style="border: none; padding: 1.5pt 0; vertical-align: top;">${esc(buyerNipt)}</td>
       </tr>
     </table>
   </div>
 
-  <table style="width: 100%; border-collapse: collapse; font-family: Arial, Helvetica, sans-serif; font-size: 8.5pt; margin-bottom: 10pt;">
+  <table style="width: 100%; border-collapse: collapse; font-family: Arial, Helvetica, sans-serif; font-size: 8.2pt; table-layout: fixed; margin-bottom: 10pt;">
+    <colgroup>
+      <col style="width: 24%;">
+      <col style="width: 7%;">
+      <col style="width: 8%;">
+      <col style="width: 10%;">
+      <col style="width: 6%;">
+      <col style="width: 8%;">
+      <col style="width: 12%;">
+      <col style="width: 11%;">
+      <col style="width: 14%;">
+    </colgroup>
     <thead>
       <tr>
-        <th style="border: 1px solid #000; padding: 5pt 3pt; text-align: center; font-weight: normal; width: 25%;">Përshkrimi i Mallit ose Shërbimit</th>
-        <th style="border: 1px solid #000; padding: 5pt 3pt; text-align: center; font-weight: normal; width: 6%;">Njësia e Matjes</th>
-        <th style="border: 1px solid #000; padding: 5pt 3pt; text-align: center; font-weight: normal; width: 11%;">Sasia</th>
-        <th style="border: 1px solid #000; padding: 5pt 3pt; text-align: center; font-weight: normal; width: 11%;">Çmimi për njësi pa %</th>
-        <th style="border: 1px solid #000; padding: 5pt 3pt; text-align: center; font-weight: normal; width: 6%;">Zbritje %</th>
-        <th style="border: 1px solid #000; padding: 5pt 3pt; text-align: center; font-weight: normal; width: 8%;">Norma e TVSH</th>
-        <th style="border: 1px solid #000; padding: 5pt 3pt; text-align: center; font-weight: normal; width: 11%;">Vlera pa TVSH<br>(sasi x çmimi)</th>
-        <th style="border: 1px solid #000; padding: 5pt 3pt; text-align: center; font-weight: normal; width: 9%;">TVSH<br>(vlera)</th>
-        <th style="border: 1px solid #000; padding: 5pt 3pt; text-align: center; font-weight: normal; width: 13%;">Vlera Totale</th>
+        <th style="border: 1px solid #000; padding: 4pt 3pt; text-align: center; font-weight: normal;">Përshkrimi i Mallit ose<br>Shërbimit</th>
+        <th style="border: 1px solid #000; padding: 4pt 2pt; text-align: center; font-weight: normal;">Njësia e<br>Matjes</th>
+        <th style="border: 1px solid #000; padding: 4pt 3pt; text-align: center; font-weight: normal;">Sasia</th>
+        <th style="border: 1px solid #000; padding: 4pt 3pt; text-align: center; font-weight: normal;">Çmimi për<br>njësi pa<br>tvsh</th>
+        <th style="border: 1px solid #000; padding: 4pt 2pt; text-align: center; font-weight: normal;">Zbritje<br>%</th>
+        <th style="border: 1px solid #000; padding: 4pt 3pt; text-align: center; font-weight: normal;">Norma e TVSH</th>
+        <th style="border: 1px solid #000; padding: 4pt 3pt; text-align: center; font-weight: normal;">Vlera pa TVSH<br>(sasi x çmimi)</th>
+        <th style="border: 1px solid #000; padding: 4pt 3pt; text-align: center; font-weight: normal;">TVSH<br>(vlera)</th>
+        <th style="border: 1px solid #000; padding: 4pt 3pt; text-align: center; font-weight: normal;">Vlera Totale</th>
       </tr>
     </thead>
     <tbody>
       ${dptRows || '<tr><td colspan="9" style="border: 1px solid #000; padding: 8pt; text-align: center;">— Pa artikuj —</td></tr>'}
       <tr>
-        <td colspan="6" style="border-left: 1px solid #000; border-bottom: 1px solid #000; border-top: 1px solid #000; border-right: none;"></td>
+        <td colspan="6" style="border: 1px solid #000; background: #fff;"></td>
         <td colspan="2" style="border: 1px solid #000; text-align: right; padding: 4pt 6pt; font-weight: normal;">Vlera pa TVSH</td>
         <td style="border: 1px solid #000; text-align: right; padding: 4pt 6pt;">${fmt2(beforeVat)}</td>
       </tr>
       <tr>
-        <td colspan="6" style="border-left: 1px solid #000; border-bottom: 1px solid #000; border-top: none; border-right: none;"></td>
+        <td colspan="6" style="border: 1px solid #000; background: #fff;"></td>
         <td colspan="2" style="border: 1px solid #000; text-align: right; padding: 4pt 6pt; font-weight: normal;">Vlera totale e TVSH-së</td>
         <td style="border: 1px solid #000; text-align: right; padding: 4pt 6pt;">${fmt2(vatAmt)}</td>
       </tr>
-      <tr>
-        <td colspan="6" style="border-left: 1px solid #000; border-bottom: 1px solid #000; border-top: none; border-right: none;"></td>
-        <td colspan="2" style="border: 1px solid #000; text-align: right; padding: 4pt 6pt; font-weight: bold;">Totali per tu paguar (${curLabel})</td>
-        <td style="border: 1px solid #000; text-align: right; padding: 4pt 6pt; font-weight: bold;">${fmt2(total)}</td>
+      <tr style="font-weight: bold;">
+        <td colspan="6" style="border: 1px solid #000; background: #fff;"></td>
+        <td colspan="2" style="border: 1px solid #000; text-align: right; padding: 5pt 6pt; font-weight: bold;">Totali per tu paguar (${curLabel})</td>
+        <td style="border: 1px solid #000; text-align: right; padding: 5pt 6pt; font-weight: bold; font-size: 9.2pt;">${fmt2(total)}</td>
       </tr>
     </tbody>
   </table>
 
-  <div style="font-family: Arial, Helvetica, sans-serif; margin-bottom: 10pt;">
-    <div style="font-size: 9.5pt; font-weight: normal; margin-bottom: 3pt;">Shpërndarja e TVSH-së</div>
-    <table style="width: 65%; border-collapse: collapse; font-size: 8.5pt;">
+  <div style="font-family: Arial, Helvetica, sans-serif; margin-top: 8pt; margin-bottom: 10pt;">
+    <div style="font-size: 9pt; font-weight: normal; margin-bottom: 3pt;">Shpërndarja e TVSH-së</div>
+    <table style="width: 58%; border-collapse: collapse; font-size: 8.2pt;">
       <thead>
-        <tr>
+        <tr style="background-color: #dbeafe !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
           <th style="border: 1px solid #000; padding: 4pt 6pt; text-align: center; font-weight: normal; width: 30%;">Norma e TVSH-së</th>
           <th style="border: 1px solid #000; padding: 4pt 6pt; text-align: right; font-weight: normal; width: 35%;">Baza e tatueshme (${curLabel})</th>
-          <th style="border: 1px solid #000; padding: 4pt 6pt; text-align: right; font-weight: normal; width: 35%;">Vlera e TVSH-së (${curLabel})</th>
+          <th style="border: 1px solid #000; padding: 4pt 6pt; text-align: right; font-weight: normal; width: 35%;">Vlera e TVSH-së(${curLabel})</th>
         </tr>
       </thead>
       <tbody>
@@ -20266,30 +20274,21 @@ window.renderUnifiedDptInvoiceHtml = function(f, isPurchase, isFiscal) {
     </table>
   </div>
 
-  ${finSummaryHtml}
-
-  <div style="font-family: Arial, Helvetica, sans-serif; font-size: 9.5pt; line-height: 1.55; margin: 8pt 0 14pt 0;">
-    <table style="width: 100%; border-collapse: collapse; border: none;">
-      <tr style="border: none;">
-        <td style="width: 320pt; border: none; padding: 1pt 0; vertical-align: top;">Data dhe ora e kryerjes së pagesës:</td>
-        <td style="border: none; padding: 1pt 0; vertical-align: top;">${dtPay}</td>
-      </tr>
-      ${isFiscal ? `
-      <tr style="border: none;">
-        <td style="width: 320pt; border: none; padding: 1pt 0; vertical-align: top;">Numri i sigurisë së lëshuesit të faturës (NSLF / IIC):</td>
-        <td style="border: none; padding: 1pt 0; vertical-align: top; word-break: break-all;">${esc(f.fiscalIIC || f.nslf || '—')}</td>
-      </tr>
-      <tr style="border: none;">
-        <td style="width: 320pt; border: none; padding: 1pt 0; vertical-align: top;">Numri identifikues të veçantë të faturës (NIVF / FIC):</td>
-        <td style="border: none; padding: 1pt 0; vertical-align: top; word-break: break-all;">${esc(f.fiscalFIC || f.nivf || '—')}</td>
-      </tr>` : ''}
-    </table>
+  <div style="font-family: Arial, Helvetica, sans-serif; font-size: 8.5pt; line-height: 1.5; margin: 8pt 0 10pt 0;">
+    <div style="margin-bottom: 2pt;">
+      <span style="display: inline-block; width: 240pt;">Numri i sigurisë së lëshuesit të faturës (NSLF):</span>
+      <span style="font-family: Arial, Helvetica, sans-serif; font-weight: normal;">${esc(f.fiscalIIC || f.nslf || '—')}</span>
+    </div>
+    <div>
+      <span style="display: inline-block; width: 240pt;">Numri identifikues të veçantë të faturës (NIVF):</span>
+      <span style="font-family: Arial, Helvetica, sans-serif; font-weight: normal;">${esc(f.fiscalFIC || f.nivf || '—')}</span>
+    </div>
   </div>
 
-  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 14pt; font-family: Arial, Helvetica, sans-serif;">
-    <div style="width: 48%;">
-      <div style="font-size: 9.5pt; font-weight: normal; margin-bottom: 3pt;">Mënyrën e pagesës:</div>
-      <table style="width: 100%; border-collapse: collapse; font-size: 8.5pt;">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 8pt; font-family: Arial, Helvetica, sans-serif;">
+    <div style="width: 50%;">
+      <div style="font-size: 9pt; font-weight: normal; margin-bottom: 3pt;">Mënyrën e pagesës:</div>
+      <table style="width: 100%; border-collapse: collapse; font-size: 8.2pt;">
         <thead>
           <tr style="background-color: #dbeafe !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;">
             <th style="border: 1px solid #000; padding: 4pt 6pt; text-align: center; width: 60%; font-weight: normal;">Lloji</th>
@@ -20298,32 +20297,22 @@ window.renderUnifiedDptInvoiceHtml = function(f, isPurchase, isFiscal) {
         </thead>
         <tbody>
           <tr>
-            <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: center;">${f.paymentMethod === 'Cash' ? 'Para në dorë' : 'Llogari e transaksionit'}</td>
+            <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: center;">${paymentMethodDesc}</td>
             <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: right; font-weight: bold;">${fmt2(total)}</td>
           </tr>
         </tbody>
       </table>
     </div>
-    <div style="width: 48%; display: flex; flex-direction: column; align-items: flex-end;">
-      ${isFiscal ? `
+    <div style="width: 45%; display: flex; flex-direction: column; align-items: flex-end;">
       <div id="unifiedQrBox_${esc(f.id)}" class="ep-qr-box" style="width: 110px; height: 110px; display: flex; align-items: center; justify-content: center;"></div>
-      <div style="font-size: 6.5pt; color: #444; margin-top: 2pt; text-align: center; width: 100%;">KODI QR ZYRTAR I DREJTORISË SË PËRGJITHSHME TË TATIMEVE</div>
-      ` : `
-      <div style="border: 1px dashed #475569; padding: 12pt 16pt; text-align: center; border-radius: 4px; background: #f8fafc; width: 190pt; box-sizing: border-box; margin-top: 4pt;">
-        <div style="font-size: 8.5pt; font-weight: bold; color: #1e293b; margin-bottom: 24pt;">DOKUMENT I BRENDSHËM (JO-FISKALE)</div>
-        <div style="font-size: 8pt; color: #475569; border-top: 1px solid #94a3b8; padding-top: 4pt;">Përpunoi &amp; Miratoi (Nënshkrimi / Vula)</div>
-      </div>
-      `}
-      <div style="font-size: 8pt; color: #333; margin-top: 3pt; text-align: right; width: 100%;">1/1</div>
     </div>
   </div>
+
+  ${finSummaryHtml ? `<div style="margin-top: 10pt;">${finSummaryHtml}</div>` : ''}
 
 </div>`;
 };
 
-// ==========================================================================
-// 7b. FORMATI easyPOS STANDARD A4 1-FLETË - IDENTIK ME FOTON 1
-// ==========================================================================
 window.renderEasyPosInvoiceHtml = function(f, isPurchase, isFiscal) {
   let cfg = (typeof fiscalConfig === 'function') ? fiscalConfig() : {};
   if (isFiscal && typeof ensureFiscalized === 'function') ensureFiscalized(f, cfg);

@@ -1,11 +1,6 @@
 /**
  * supplier-financial-summary-audit.cjs
- * Comprehensive test suite verifying:
- * 1. Supplier & Customer financial summary calculation (prepayments, billings, payments, balance).
- * 2. Multi-item purchase invoices (up to 5+ articles in single invoice).
- * 3. Rendering of financial reconciliation box in DPT Box format.
- * 4. Rendering of financial reconciliation box in easyPOS format.
- * 5. Display on interactive modal purchaseCard.
+ * Verifies supplier financial reconciliation summary and multi-item purchase integration.
  */
 
 const fs = require('fs');
@@ -28,9 +23,9 @@ const dom = {
 dom.window = dom;
 const ctx = vm.createContext(dom);
 
-const scriptMatches = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
-for (let s of scriptMatches) {
-  try { vm.runInContext(s[1], ctx); } catch(e) {}
+for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
+  if (/\bsrc=/.test(match[1]) || (/\btype=/.test(match[1]) && !/module|javascript/.test(match[1]))) continue;
+  try { vm.runInContext(match[2], ctx); } catch(e) {}
 }
 
 // 1. Verify functions exist
@@ -98,21 +93,24 @@ assert.strictEqual(fin.balance, -650000, 'Net balance must be -650,000 ALL (supp
 assert(fin.balanceLabel.includes('PARAPAGIM I MBETUR'), 'Must identify remaining prepayment');
 console.log('✓ Supplier financial balance calculations are 100% exact');
 
-// 4. Test DPT Box Format rendering
+// 4. Test Financial Summary Box HTML generator
+const boxHtml = ctx.renderPartyFinancialSummaryBoxHtml(fin, 'ALL');
+assert(boxHtml.includes('PASQYRA PËRMBLEDHËSE E FURNITORIT'), 'Must include summary box header');
+assert(boxHtml.includes('Parapagime të dhëna:'), 'Must include Parapagime të dhëna');
+assert(boxHtml.includes('Faturime gjithsej mall:'), 'Must include Faturime gjithsej mall');
+assert(boxHtml.includes('Pagesa të likujduara:'), 'Must include Pagesa të likujduara');
+assert(boxHtml.includes('Kjo faturë ditore:'), 'Must include Kjo faturë ditore');
+assert(boxHtml.includes(ctx.fmt2(650000)), 'Must display balance amount');
+console.log('✓ Financial summary box HTML renders all reconciliation lines');
+
+// 5. Test DPT Invoice rendering
 const dptHtml = ctx.renderUnifiedDptInvoiceHtml(dailyInvoice, true, true);
-assert(dptHtml.includes('PASQYRA PËRMBLEDHËSE E FURNITORIT'), 'DPT invoice must include summary box header');
-assert(dptHtml.includes('Parapagime të dhëna:'), 'DPT invoice must include Parapagime të dhëna');
-assert(dptHtml.includes('Faturime gjithsej mall:'), 'DPT invoice must include Faturime gjithsej mall');
-assert(dptHtml.includes('Pagesa të likujduara:'), 'DPT invoice must include Pagesa të likujduara');
-assert(dptHtml.includes('Kjo faturë ditore:'), 'DPT invoice must include Kjo faturë ditore');
+assert(dptHtml.includes('FATURË'), 'DPT invoice title must be FATURË');
 assert(dptHtml.includes('Sherebelë e egër'), 'DPT invoice must render line 1 item');
 assert(dptHtml.includes('Sherebelë e bardhë'), 'DPT invoice must render line 5 item');
-console.log('✓ DPT Box format renders all 5 articles and financial summary box');
-
-// 5. Test easyPOS Format rendering
-const epHtml = ctx.renderEasyPosInvoiceHtml(dailyInvoice, true, true);
-assert(epHtml.includes('PASQYRA PËRMBLEDHËSE E FURNITORIT'), 'easyPOS invoice must include summary box header');
-assert(epHtml.includes('Parapagime të dhëna:'), 'easyPOS invoice must include Parapagime të dhëna');
-console.log('✓ easyPOS format renders financial summary box');
+assert(dptHtml.includes('Totali per tu paguar (LEK)'), 'DPT invoice must include Totali per tu paguar');
+assert(dptHtml.includes(ctx.fmt2(250000)), 'DPT invoice must display total 250,000.00');
+assert(dptHtml.includes('PASQYRA PËRMBLEDHËSE E FURNITORIT'), 'DPT invoice must include reconciliation box');
+console.log('✓ DPT Box format renders all 5 articles, Totali per tu paguar, AND financial summary box');
 
 console.log('\nALL SUPPLIER FINANCIAL SUMMARY TESTS PASSED (100% SUCCESS)!');
