@@ -22,7 +22,7 @@
 <meta http-equiv="Expires" content="0">
 <title>BioBes ERP</title>
 <style>
-:root{--brand:#176b49;--brand2:#21825c;--accent:#8bbf3f;--ink:#27332e;--muted:#718079;--bg:#f3f5f4;--card:#fff;--line:#dfe6e2;--danger:#b63c46;--warn:#d28b13;--shadow:0 3px 16px #173b2b12}*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Arial;color:var(--ink);background:var(--bg)}html,body{overflow-x:hidden;width:100%;max-width:100%}.top{max-width:100vw;overflow-x:auto}.top-actions{overflow-x:auto;flex-shrink:1}button,input,select,textarea{font:inherit}.top{height:60px;background:var(--brand);color:#fff;display:flex;align-items:center;padding:0 18px;gap:14px;position:sticky;top:0;z-index:30}.logo{font-size:22px;font-weight:800}.logo span{color:#b7dc74}.top-search{flex:1;max-width:620px;position:relative}.top-search input{width:100%;border:0;border-radius:8px;padding:10px 14px;background:#ffffff20;color:#fff;outline:none}.top-search input::placeholder{color:#dcece4}.top-actions{margin-left:auto;display:flex;gap:8px}.icon-btn{border:0;background:#ffffff16;color:#fff;border-radius:7px;padding:9px 11px;cursor:pointer}.shell{display:flex;min-height:calc(100vh - 60px)}aside{width:230px;background:#fff;border-right:1px solid var(--line);padding:13px 9px;position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto}.nav-title{padding:8px 12px;color:var(--muted);font-size:11px;text-transform:uppercase;font-weight:700}.nav button{width:100%;border:0;background:transparent;padding:10px 12px;border-radius:7px;text-align:left;color:#34433c;cursor:pointer;display:flex;gap:10px;align-items:center}.nav button:hover,.nav button.active{background:#e8f3ed;color:var(--brand);font-weight:650}.nav .ico{width:22px;text-align:center;font-size:16px}main{flex:1;padding:24px;min-width:0}.page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.page-head h1{font-size:25px;margin:0}.page-head p{margin:4px 0 0;color:var(--muted)}.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:9px 13px;cursor:pointer;color:var(--ink)}.btn:hover{background:#f7faf8}.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}.btn.danger{color:var(--danger)}.btn.small{padding:6px 9px;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:15px}.app{background:#fff;border:1px solid var(--line);border-radius:10px;padding:19px 12px;text-align:center;cursor:pointer;box-shadow:var(--shadow)}.app:hover{transform:translateY(-2px);border-color:#a8cdbb}.app i{display:grid;place-items:center;width:55px;height:55px;margin:0 auto 10px;border-radius:13px;background:#e8f4ed;font-style:normal;font-size:27px}.app b{display:block}.app small{color:var(--muted)}.kpis{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:14px;margin-bottom:20px}.kpi{background:#fff;border:1px solid var(--line);border-radius:9px;padding:16px;box-shadow:var(--shadow)}.kpi small{color:var(--muted)}.kpi strong{display:block;font-size:26px;margin-top:4px}.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}.card{background:#fff;border:1px solid var(--line);border-radius:9px;padding:16px;box-shadow:var(--shadow);margin-bottom:16px}.card h3{margin:0 0 13px;font-size:16px}.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.toolbar input,.toolbar select{border:1px solid var(--line);background:#fff;border-radius:7px;padding:9px 10px}.toolbar input{min-width:240px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;background:#fff}th{background:#f5f8f6;text-align:left;color:#5d6e65;font-size:12px;white-space:nowrap}th,td{padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}tr:hover td{background:#fbfdfc}.link{color:var(--brand);font-weight:650;cursor:pointer;text-decoration:none}.pill{display:inline-block;border-radius:99px;padding:3px 8px;font-size:11px;font-weight:700;background:#edf1ef;color:#526158}.pill.green{background:#e1f4e8;color:#167044}.pill.orange{background:#fff0d4;color:#975e00}.pill.red{background:#fbe5e7;color:#a32934}.pill.blue{background:#e4effb;color:#29649b}.modal-bg{display:none;position:fixed;inset:0;background:#13251d88;z-index:80;align-items:flex-start;justify-content:center;padding:35px 14px;overflow:auto}.modal-bg.above-lock{z-index:100001}.modal-bg.open{display:flex}.modal{background:#fff;width:min(900px,100%);border-radius:11px;box-shadow:0 20px 70px #0004}.modal-head{padding:16px 19px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.modal-head h2{margin:0;font-size:20px}.modal-body{padding:19px}.modal-foot{padding:14px 19px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:700;color:#596961}.field input,.field select,.field textarea{border:1px solid #cfd9d4;border-radius:7px;padding:10px;background:#fff;width:100%}.field textarea{min-height:75px;resize:vertical}.hint{font-size:11px;color:var(--muted)}.totals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.total{background:#f1f6f3;padding:10px;border-radius:7px}.total small{color:var(--muted);display:block}.total b{font-size:17px}.stepbar{display:flex;gap:4px;margin:0 0 18px;overflow:auto}.step{padding:7px 12px;background:#edf1ef;color:#617068;white-space:nowrap;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%,8px 50%)}.step.on{background:var(--brand);color:#fff}.empty{text-align:center;padding:40px;color:var(--muted)}.rack-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.rack{border:1px solid var(--line);border-radius:8px;padding:12px;background:#fff}.rack b{display:block}.rack .bar{height:7px;background:#e8ecea;border-radius:8px;margin:9px 0}.rack .bar span{display:block;height:100%;border-radius:8px;background:var(--accent)}.timeline{border-left:2px solid #bad7c8;margin-left:7px;padding-left:18px}.event{position:relative;padding:0 0 15px}.event:before{content:'';position:absolute;width:10px;height:10px;background:var(--brand);border-radius:50%;left:-24px;top:4px}.event small{color:var(--muted)}.toast{position:fixed;right:18px;bottom:18px;background:#243d31;color:#fff;padding:12px 16px;border-radius:8px;display:none;z-index:100002}.toast.show{display:block}.mobile-nav{display:none}@media(max-width:900px){aside{width:74px}.nav-title{display:none}.nav button{justify-content:center}.nav button span:last-child{display:none}.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}@media(max-width:620px){.top{padding:0 10px}.top-search{display:none}.shell{display:block}aside{display:none}main{padding:15px 12px 78px}.page-head{align-items:flex-start}.page-head h1{font-size:21px}.kpis{grid-template-columns:1fr 1fr;gap:9px}.kpi{padding:12px}.kpi strong{font-size:21px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.totals{grid-template-columns:1fr 1fr}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:40;justify-content:space-around;padding:7px}.mobile-nav button{border:0;background:none;font-size:11px;color:#516158}.mobile-nav i{display:block;font-style:normal;font-size:20px}.apps{grid-template-columns:repeat(3,1fr);gap:8px}.app{padding:12px 5px}.app i{width:43px;height:43px;font-size:21px}.app small{display:none}}
+:root{--brand:#176b49;--brand2:#21825c;--accent:#8bbf3f;--ink:#27332e;--muted:#718079;--bg:#f3f5f4;--card:#fff;--line:#dfe6e2;--danger:#b63c46;--warn:#d28b13;--shadow:0 3px 16px #173b2b12}*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Arial;color:var(--ink);background:var(--bg)}html,body{overflow-x:hidden;width:100%;max-width:100%}.top{max-width:100vw;overflow-x:auto}.top-actions{overflow-x:auto;flex-shrink:1}button,input,select,textarea{font:inherit}.top{height:60px;background:var(--brand);color:#fff;display:flex;align-items:center;padding:0 18px;gap:14px;position:sticky;top:0;z-index:30}.logo{font-size:22px;font-weight:800}.logo span{color:#b7dc74}.top-search{flex:1;max-width:620px;position:relative}.top-search input{width:100%;border:0;border-radius:8px;padding:10px 14px;background:#ffffff20;color:#fff;outline:none}.top-search input::placeholder{color:#dcece4}.top-actions{margin-left:auto;display:flex;gap:8px}.icon-btn{border:0;background:#ffffff16;color:#fff;border-radius:7px;padding:9px 11px;cursor:pointer}.shell{display:flex;min-height:calc(100vh - 60px)}aside{width:230px;background:#fff;border-right:1px solid var(--line);padding:13px 9px;position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto}.nav-title{padding:8px 12px;color:var(--muted);font-size:11px;text-transform:uppercase;font-weight:700}.nav button{width:100%;border:0;background:transparent;padding:10px 12px;border-radius:7px;text-align:left;color:#34433c;cursor:pointer;display:flex;gap:10px;align-items:center}.nav button:hover,.nav button.active{background:#e8f3ed;color:var(--brand);font-weight:650}.nav .ico{width:22px;text-align:center;font-size:16px}main{flex:1;padding:24px;min-width:0}.page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.page-head h1{font-size:25px;margin:0}.page-head p{margin:4px 0 0;color:var(--muted)}.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:9px 13px;cursor:pointer;color:var(--ink)}.btn:hover{background:#f7faf8}.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}.btn.danger{color:var(--danger)}.btn.small{padding:6px 9px;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:15px}.app{background:#fff;border:1px solid var(--line);border-radius:10px;padding:19px 12px;text-align:center;cursor:pointer;box-shadow:var(--shadow)}.app:hover{transform:translateY(-2px);border-color:#a8cdbb}.app i{display:grid;place-items:center;width:55px;height:55px;margin:0 auto 10px;border-radius:13px;background:#e8f4ed;font-style:normal;font-size:27px}.app b{display:block}.app small{color:var(--muted)}.kpis{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:14px;margin-bottom:20px}.kpi{background:#fff;border:1px solid var(--line);border-radius:9px;padding:16px;box-shadow:var(--shadow)}.kpi small{color:var(--muted)}.kpi strong{display:block;font-size:26px;margin-top:4px}.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}.card{background:#fff;border:1px solid var(--line);border-radius:9px;padding:16px;box-shadow:var(--shadow);margin-bottom:16px}.card h3{margin:0 0 13px;font-size:16px}.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.toolbar input,.toolbar select{border:1px solid var(--line);background:#fff;border-radius:7px;padding:9px 10px}.toolbar input{min-width:240px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;background:#fff}th{background:#f5f8f6;text-align:left;color:#5d6e65;font-size:12px;white-space:nowrap}th,td{padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}tr:hover td{background:#fbfdfc}.link{color:var(--brand);font-weight:650;cursor:pointer;text-decoration:none}.pill{display:inline-block;border-radius:99px;padding:3px 8px;font-size:11px;font-weight:700;background:#edf1ef;color:#526158}.pill.green{background:#e1f4e8;color:#167044}.pill.orange{background:#fff0d4;color:#975e00}.pill.red{background:#fbe5e7;color:#a32934}.pill.blue{background:#e4effb;color:#29649b}.modal-bg{display:none;position:fixed;inset:0;background:#13251d88;z-index:80;align-items:flex-start;justify-content:center;padding:35px 14px;overflow:auto}.modal-bg.above-lock{z-index:100001}.modal-bg.open{display:flex}.modal{background:#fff;width:min(900px,100%);border-radius:11px;box-shadow:0 20px 70px #0004}.modal-head{padding:16px 19px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.modal-head h2{margin:0;font-size:20px}.modal-body{padding:19px}.modal-foot{padding:14px 19px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:700;color:#596961}.field input,.field select,.field textarea{border:1px solid #cfd9d4;border-radius:7px;padding:10px;background:#fff;width:100%}.field textarea{min-height:75px;resize:vertical}.hint{font-size:11px;color:var(--muted)}.totals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.total{background:#f1f6f3;padding:10px;border-radius:7px}.total small{color:var(--muted);display:block}.total b{font-size:17px}.stepbar{display:flex;gap:4px;margin:0 0 18px;overflow:auto}.step{padding:7px 12px;background:#edf1ef;color:#617068;white-space:nowrap;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%,8px 50%)}.step.on{background:var(--brand);color:#fff}.empty{text-align:center;padding:40px;color:var(--muted)}.rack-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.rack{border:1px solid var(--line);border-radius:8px;padding:12px;background:#fff}.rack b{display:block}.rack .bar{height:7px;background:#e8ecea;border-radius:8px;margin:9px 0}.rack .bar span{display:block;height:100%;border-radius:8px;background:var(--accent)}.timeline{border-left:2px solid #bad7c8;margin-left:7px;padding-left:18px}.event{position:relative;padding:0 0 15px}.event:before{content:'';position:absolute;width:10px;height:10px;background:var(--brand);border-radius:50%;left:-24px;top:4px}.event small{color:var(--muted)}.toast{position:fixed;right:18px;bottom:18px;background:#243d31;color:#fff;padding:12px 16px;border-radius:8px;display:none;z-index:100002}.toast.show{display:block}.mobile-nav{display:none}@media(max-width:900px){aside{width:74px}.nav-title{display:none}.nav button{justify-content:center}.nav button span:last-child{display:none}.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}@media(max-width:620px){#biobesFloatingAssistant{bottom:72px!important;right:12px!important;padding:6px 12px!important;font-size:11.5px!important}.top{padding:0 10px}.top-search{display:none}.shell{display:block}aside{display:none}main{padding:15px 12px 78px}.page-head{align-items:flex-start}.page-head h1{font-size:21px}.kpis{grid-template-columns:1fr 1fr;gap:9px}.kpi{padding:12px}.kpi strong{font-size:21px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.totals{grid-template-columns:1fr 1fr}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:40;justify-content:space-around;padding:7px}.mobile-nav button{border:0;background:none;font-size:11px;color:#516158}.mobile-nav i{display:block;font-style:normal;font-size:20px}.apps{grid-template-columns:repeat(3,1fr);gap:8px}.app{padding:12px 5px}.app i{width:43px;height:43px;font-size:21px}.app small{display:none}}
 @media print{.top,aside,.mobile-nav,.page-head .actions,.toolbar{display:none!important}main{padding:0}.card{box-shadow:none;border:0}.shell{display:block}}
 </style></head>
 <body>
@@ -58,7 +58,7 @@
   }
 })();
 </script>
-<header class="top"><div class="logo">Bio<span>Bes</span></div><div class="top-search"><input id="globalSearch" placeholder="Kërko lot, furnitor, produkt, porosi, faturë..."></div><div class="top-actions"><button class="btn small" style="background:#8bbf3f;color:#123524;font-weight:700;border:none;margin-right:4px;" onclick="go('fiscalization')">⚡ Fiskalizimi</button><button class="btn small" style="background:#ffffff22;color:#fff;border:1px solid #ffffff44;margin-right:6px;" onclick="go('accounting')">∑ Kontabiliteti</button><button class="icon-btn" onclick="backup()" title="Backup">⇩</button><button class="icon-btn" onclick="document.getElementById('importFile').click()" title="Import">⇧</button><button class="icon-btn" id="userChip" onclick="userMenu()">Admin ▾</button><input id="importFile" type="file" accept=".json" hidden onchange="restore(this)"></div></header>
+<header class="top"><div class="logo">Bio<span>Bes</span></div><div class="top-search"><input id="globalSearch" placeholder="Kërko lot, furnitor, produkt, porosi, faturë..."></div><div class="top-actions"><button class="btn small" id="topBioBesAssistantBtn" style="background:linear-gradient(135deg,#10b981,#047857);color:#fff;font-weight:800;border:none;margin-right:6px;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 6px rgba(0,0,0,0.18);cursor:pointer;padding:7px 12px;border-radius:7px;" onclick="openBioBesAssistant()" title="BioBes Asistenti Inteligjent — Blerje të përsëritura me 1-klik & kontrolle"><span style="font-size:14px">🤖</span> Asistenti</button><button class="btn small" style="background:#8bbf3f;color:#123524;font-weight:700;border:none;margin-right:4px;" onclick="go('fiscalization')">⚡ Fiskalizimi</button><button class="btn small" style="background:#ffffff22;color:#fff;border:1px solid #ffffff44;margin-right:6px;" onclick="go('accounting')">∑ Kontabiliteti</button><button class="icon-btn" onclick="backup()" title="Backup">⇩</button><button class="icon-btn" onclick="document.getElementById('importFile').click()" title="Import">⇧</button><button class="icon-btn" id="userChip" onclick="userMenu()">Admin ▾</button><input id="importFile" type="file" accept=".json" hidden onchange="restore(this)"></div></header>
 <div class="shell"><aside><div class="nav" id="nav"></div></aside><main id="main"></main></div>
 <nav class="mobile-nav"><button onclick="go('dashboard')"><i>⌂</i>Kreu</button><button onclick="go('weighings')"><i>⚖</i>Peshime</button><button onclick="go('warehouse')"><i>▦</i>Magazinë</button><button onclick="go('orders')"><i>☷</i>Porosi</button><button onclick="go('shipments')"><i>🚚</i>Ngarkesa</button><button onclick="go('fiscalization')"><i>⚡</i>Fiskal</button><button onclick="userMenu()"><i>👤</i>Llogaria</button></nav>
 <div class="modal-bg" id="modal"><div class="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button class="btn small" onclick="closeModal()">✕</button></div><div class="modal-body" id="modalBody"></div><div class="modal-foot" id="modalFoot"></div></div></div><div class="toast" id="toast"></div>
@@ -7125,7 +7125,7 @@ savePurchase=function(id,confirmIt){
 };
 
 /* ---------------- 1c) Formulari i faturës së blerjes pa peshim ------------------ */
-function purchaseInvoiceForm(supplierId){
+function purchaseInvoiceForm(supplierId, autoFillLast){
   try{
     let cur=supplierId||'';
     modal('Faturë blerjeje e re (ditore / shumë artikuj / pa peshim)',
@@ -7136,6 +7136,7 @@ function purchaseInvoiceForm(supplierId){
       +'<div class="field"><label>Data e faturës</label><input id="fifDate" type="date" value="'+new Date().toISOString().slice(0,10)+'"></div>'
       +'<div class="field"><label>Furnitori</label><select id="fifSupplier" onchange="fifSupplierChanged()"><option value="">Zgjidh...</option>'+opts(state.suppliers,x=>x.code+' — '+x.name,cur)+'</select></div>'
       +'<div class="field full" id="fifSupplierBalanceWrap" style="display:none;margin-top:-6px;margin-bottom:6px"></div>'
+      +'<div class="field full" id="fifAssistantWrap" style="display:none;margin-top:-4px;margin-bottom:8px"></div>'
       +'<div class="field"><label>Numri i faturës së furnitorit</label><input id="fifNo" placeholder="p.sh. 2026-114"></div>'
       +'<div class="field fif-standard"><label>Monedha</label><select id="fifCurrency" onchange="fifCalc()"><option>ALL</option><option>EUR</option><option>USD</option></select></div>'
       +'<div class="field fif-standard"><label>Kursi në ALL</label><input id="fifRate" type="number" step="0.0001" min="0" value="1" oninput="fifCalc()"></div>'
@@ -7162,7 +7163,7 @@ function purchaseInvoiceForm(supplierId){
     setTimeout(()=>{
       try{enhanceEntitySelects()}catch(e){}
       fifTogglePrepay();
-      if(cur) fifSupplierChanged();
+      if(cur) { fifSupplierChanged(); if(autoFillLast && typeof fifAutofillFromLastPurchase === 'function') setTimeout(()=>fifAutofillFromLastPurchase(cur), 50); }
     },30);
   }catch(e){console.error(e);try{toast('Gabimi: '+(e&&e.message))}catch(_){}}
 }
@@ -7184,6 +7185,7 @@ window.fifAddRow = function(){
     c.appendChild(div);
     try{enhanceEntitySelects()}catch(e){}
     fifCalc();
+    try{ if(typeof renderFifAssistantBanner==='function') renderFifAssistantBanner(supId); }catch(_a){}
   }catch(e){}
 };
 window.fifSupplierChanged = function(){
@@ -7191,7 +7193,7 @@ window.fifSupplierChanged = function(){
     let supId = $val('fifSupplier');
     let wrap = document.getElementById('fifSupplierBalanceWrap');
     if (!wrap) return;
-    if (!supId) { wrap.style.display = 'none'; wrap.innerHTML = ''; fifCalc(); return; }
+    if (!supId) { wrap.style.display = 'none'; wrap.innerHTML = ''; let aWrap = document.getElementById('fifAssistantWrap'); if(aWrap){ aWrap.style.display='none'; aWrap.innerHTML=''; } fifCalc(); return; }
     let fin = (typeof getPartyFinancialSummary === 'function') ? getPartyFinancialSummary(supId, true, null) : null;
     if (!fin) { wrap.style.display = 'none'; return; }
     wrap.style.display = 'block';
@@ -22873,6 +22875,8 @@ window.supplierCard = function(id, fromDate, toDate, docType) {
       ${ld.balLabel} ${fmt2(ld.closingBalAbs)} ALL
     </div>
 
+    ${(typeof renderSupplierCardAssistantBox==='function')?renderSupplierCardAssistantBox(id):''}
+
     <!-- Tabela me Lëvizjet dhe Saldon Progresive -->
     <div class="card" style="padding:0;margin:0">
       <div class="table-wrap" style="border:0;max-height:380px;overflow-y:auto">
@@ -22901,6 +22905,7 @@ window.supplierCard = function(id, fromDate, toDate, docType) {
   modal('Kartela — ' + esc(s.name), bodyHtml,
     `<button class="btn" onclick="closeModal()">Mbyll</button>
      <button class="btn" onclick="entityForm('supplier','${id}')">✎ Ndrysho</button>
+     <button class="btn" style="background:linear-gradient(135deg,#059669,#047857);color:#fff;font-weight:bold" onclick="repeatLastPurchaseForSupplier('${id}')">⚡ Përsërit Blerjen (1-klik)</button>
      <button class="btn primary" onclick="purchaseInvoiceForm('${id}')">+ Faturë blerjeje</button>
      <button class="btn" onclick="paymentForSupplier('${id}')">+ Pagesë</button>
      <button class="btn" onclick="exportPartyLedgerXlsx('${id}', true, '${fromD}', '${toD}', '${docT}')">📊 Eksporto Excel</button>
@@ -23038,4 +23043,705 @@ try {
 } catch(e) {}
 </script>
 
+
+<script id="biobes-smart-assistant-engine">
+/* ==========================================================================
+   BIOBES ASISTENTI INTELIGJENT & BLERJET E PËRSËRITURA (1-KLIK)
+   - getSupplierLastPurchaseData(supId): Merr artikujt, sasitë dhe çmimet e blerjes së fundit ose shabllonit
+   - renderFifAssistantBanner(supId): Afishon shiritin inteligjent të asistentit në formularin e faturës
+   - fifAutofillFromLastPurchase(supId): Mbush automatikisht të gjithë artikujt, sasitë dhe çmimet me 1 klik
+   - fifSaveAsStandardTemplate(supId): Ruan sasitë aktuale si shabllon standard për furnitorin
+   - repeatLastPurchaseForSupplier(supId): Hap faturën dhe ngarkon sasitë e zakonshme me 1 klik
+   - renderSupplierCardAssistantBox(id): Shton bllokun e asistentit brenda kartelës së furnitorit
+   - openBioBesAssistant(tab): Hap modalin interaktiv të Asistentit Inteligjent BioBes
+   - runBioBesAssistantQuery(): Ekzekuton kërkimet dhe komandat inteligjente
+   ========================================================================== */
+
+// 1. Zbulimi i blerjes së fundit ose shabllonit standard të furnitorit
+window.getSupplierLastPurchaseData = function(supId) {
+  try {
+    if (!supId) return null;
+    let sup = (typeof by === 'function' ? by('suppliers', supId) : null) || (state.suppliers || []).find(s => s && s.id === supId);
+    if (!sup) return null;
+
+    // A. Kontrollo nëse furnitori ka shabllon standard të ruajtur
+    let tpl = sup.standardTemplate || (state.supplierTemplates && state.supplierTemplates[supId]);
+    if (tpl && Array.isArray(tpl.items) && tpl.items.length > 0) {
+      return {
+        supId: supId,
+        supplier: sup,
+        source: 'shabllon',
+        date: tpl.savedAt || '',
+        currency: tpl.currency || 'ALL',
+        exchangeRate: +tpl.exchangeRate || 1,
+        items: tpl.items.filter(it => it && it.product && +it.qty > 0)
+      };
+    }
+
+    // B. Kërko faturat e mëparshme të blerjes
+    let invs = (typeof purchaseInvoices === 'function' ? purchaseInvoices() : (state.purchaseInvoices || []))
+      .filter(f => f && f.supplier === supId && f.status !== 'Anuluar' && !f.isPrepayment);
+
+    invs.sort((a, b) => String(b.invoiceDate || b.date || '').localeCompare(String(a.invoiceDate || a.date || '')) || String(b.id).localeCompare(String(a.id)));
+
+    for (let f of invs) {
+      let items = [];
+      if (Array.isArray(f.lines) && f.lines.length > 0) {
+        items = f.lines.filter(l => l && l.product && (+l.net > 0 || +l.billable > 0 || +l.qty > 0)).map(l => ({
+          product: l.product,
+          qty: +l.net || +l.billable || +l.qty || 0,
+          price: +l.price || 0,
+          discount: +l.discount || 0
+        }));
+      } else if (f.product && (+f.billable > 0 || +f.physical > 0)) {
+        items = [{
+          product: f.product,
+          qty: +f.billable || +f.physical || 0,
+          price: +f.price || 0,
+          discount: +f.discount || 0
+        }];
+      }
+      if (items.length > 0) {
+        return {
+          supId: supId,
+          supplier: sup,
+          source: 'fatura',
+          date: f.invoiceDate || f.date || f.id,
+          currency: f.currency || 'ALL',
+          exchangeRate: +f.exchangeRate || 1,
+          items: items,
+          invoiceId: f.id
+        };
+      }
+    }
+
+    // C. Kërko në peshime nëse nuk ka faturë
+    let weighs = (state.weighings || []).filter(w => w && w.supplier === supId && w.status !== 'Anuluar');
+    weighs.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.id).localeCompare(String(a.id)));
+    if (weighs.length > 0 && weighs[0].product && (+weighs[0].billable > 0 || +weighs[0].net > 0)) {
+      let w = weighs[0];
+      let p = (typeof by === 'function' ? by('products', w.product) : null);
+      return {
+        supId: supId,
+        supplier: sup,
+        source: 'peshim',
+        date: w.date || w.id,
+        currency: 'ALL',
+        exchangeRate: 1,
+        items: [{
+          product: w.product,
+          qty: +w.billable || +w.net || 0,
+          price: +w.price || +(p && p.purchasePrice) || 0,
+          discount: +w.discount || 0
+        }],
+        weighingId: w.id
+      };
+    }
+
+    // D. Kërko në lotet e magazinës
+    let lots = (state.lots || []).filter(l => l && l.supplier === supId);
+    if (lots.length > 0 && lots[0].product && +lots[0].net > 0) {
+      let l = lots[0];
+      let p = (typeof by === 'function' ? by('products', l.product) : null);
+      return {
+        supId: supId,
+        supplier: sup,
+        source: 'lot',
+        date: l.date || l.code || '',
+        currency: 'ALL',
+        exchangeRate: 1,
+        items: [{
+          product: l.product,
+          qty: +l.net || 0,
+          price: +(p && p.purchasePrice) || 0,
+          discount: 0
+        }]
+      };
+    }
+
+    return null;
+  } catch(e) {
+    console.error('getSupplierLastPurchaseData error', e);
+    return null;
+  }
+};
+
+// 2. Afishimi i shiritit inteligjent në formularin e faturës së blerjes
+window.renderFifAssistantBanner = function(supId) {
+  try {
+    let wrap = document.getElementById('fifAssistantWrap');
+    if (!wrap) {
+      let bWrap = document.getElementById('fifSupplierBalanceWrap');
+      if (bWrap && bWrap.parentNode) {
+        wrap = document.createElement('div');
+        wrap.id = 'fifAssistantWrap';
+        wrap.className = 'field full';
+        wrap.style.cssText = 'margin-top:4px;margin-bottom:8px';
+        bWrap.parentNode.insertBefore(wrap, bWrap.nextSibling);
+      }
+    }
+    if (!wrap) return;
+
+    if (!supId) {
+      wrap.style.display = 'none';
+      wrap.innerHTML = '';
+      return;
+    }
+
+    let pData = getSupplierLastPurchaseData(supId);
+    if (pData && pData.items && pData.items.length) {
+      wrap.style.display = 'block';
+      let itmTxt = pData.items.map(it => {
+        let pr = (typeof by === 'function' ? by('products', it.product) : null);
+        let pName = pr ? (pr.code ? pr.code + ' ' : '') + pr.name : it.product;
+        return `<b>${esc(pName)}</b>: <span style="color:#0f172a;font-weight:700">${n(it.qty)} kg</span>` + (it.price ? ` @ ${fmt2(it.price)} ${pData.currency || 'ALL'}` : '');
+      }).join(' &nbsp;·&nbsp; ');
+
+      let isTemplate = (pData.source === 'shabllon');
+      let titleTxt = isTemplate ? '⭐ Shablloni Standard i Ruajtur' : `🕒 Blerja e Fundit e Furnitorit (${esc(pData.date || 'më parë')})`;
+
+      wrap.innerHTML = `
+        <div style="background:linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);border:1.5px solid #10b981;border-radius:8px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 1px 4px rgba(16,185,129,0.12)">
+          <div style="display:flex;align-items:center;gap:9px;min-width:240px;flex:1">
+            <span style="font-size:22px">🤖</span>
+            <div>
+              <div style="font-weight:800;font-size:12px;color:#065f46;display:flex;align-items:center;gap:6px">
+                <span>Asistenti BioBes: ${titleTxt}</span>
+                <span style="background:#10b981;color:#fff;font-size:9.5px;padding:1px 6px;border-radius:4px;font-weight:700">1-KLIK</span>
+              </div>
+              <div style="font-size:11.5px;color:#047857;margin-top:2px;line-height:1.3">${itmTxt}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <button type="button" class="btn small" style="background:#059669;color:#fff;font-weight:800;border:none;padding:6px 12px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,0.15);cursor:pointer;display:flex;align-items:center;gap:4px" onclick="fifAutofillFromLastPurchase('${supId}')">
+              ⚡ Plotëso Sasitë me 1-Klik
+            </button>
+            <button type="button" class="btn small" style="background:#fff;color:#065f46;border:1px solid #10b981;font-weight:600;padding:6px 9px;border-radius:6px;cursor:pointer" onclick="fifSaveAsStandardTemplate('${supId}')" title="Ruaj artikujt & sasitë e tabelës si shabllon standard për këtë furnitor">
+              💾 Ruaj si Shabllon
+            </button>
+          </div>
+        </div>
+      `;
+    } else {
+      wrap.style.display = 'block';
+      wrap.innerHTML = `
+        <div style="background:#f8fafc;border:1px dashed #94a3b8;border-radius:7px;padding:7px 10px;font-size:11.5px;color:#475569;display:flex;justify-content:space-between;align-items:center;flex-wrap:gap:6px">
+          <span>🤖 <b>Asistenti BioBes:</b> Plotësoni artikujt & sasitë e rregullta një herë dhe shtypni "Ruaj si shabllon" për t'i ngarkuar automatikisht me 1-klik herët e tjera.</span>
+          <button type="button" class="btn small" style="border:1px solid #cbd5e1;padding:3px 8px;font-size:11px" onclick="fifSaveAsStandardTemplate('${supId}')">💾 Ruaj si shabllon</button>
+        </div>
+      `;
+    }
+  } catch(e) {
+    console.error('renderFifAssistantBanner error', e);
+  }
+};
+
+// 3. Plotësimi automatik me 1-klik i artikujve, sasive dhe çmimeve
+window.fifAutofillFromLastPurchase = function(supId) {
+  try {
+    let pData = getSupplierLastPurchaseData(supId);
+    if (!pData || !pData.items || !pData.items.length) {
+      return toast('Nuk u gjetën sasi ose blerje të mëparshme për këtë furnitor');
+    }
+    let c = document.getElementById('fifRowsContainer');
+    if (!c) return;
+    c.innerHTML = ''; // Pastro rreshtat bosh ekzistues
+
+    if (pData.currency && document.getElementById('fifCurrency')) {
+      document.getElementById('fifCurrency').value = pData.currency;
+    }
+    if (pData.exchangeRate && document.getElementById('fifRate')) {
+      document.getElementById('fifRate').value = pData.exchangeRate;
+    }
+
+    pData.items.forEach(it => {
+      let div = document.createElement('div');
+      div.className = 'fif-row';
+      div.style.cssText = 'display:flex;gap:6px;align-items:center;margin-bottom:6px;background:#f8fafc;padding:6px 8px;border-radius:6px;border:1px solid #cbd5e1';
+      div.innerHTML = `<select class="fif-row-prod" style="flex:2"><option value="">— Zgjidh produktin —</option>${opts(state.products, x => x.code + ' — ' + x.name, it.product)}</select>`
+        + `<input class="fif-row-qty" type="number" step="0.001" min="0" placeholder="Sasia kg" style="flex:1" value="${+it.qty || ''}" oninput="fifCalc()">`
+        + `<input class="fif-row-price" type="number" step="0.0001" min="0" placeholder="Çmimi/kg" style="flex:1" value="${+it.price || ''}" oninput="fifCalc()">`
+        + `<input class="fif-row-disc" type="number" step="0.01" min="0" max="100" placeholder="Zbritje %" style="width:75px" value="${+it.discount || 0}" oninput="fifCalc()">`
+        + `<span class="fif-row-sub" style="width:110px;text-align:right;font-weight:bold;font-size:12px">0 ALL</span>`
+        + `<button type="button" class="btn small danger" onclick="this.closest('.fif-row').remove();fifCalc()" style="padding:2px 8px;line-height:1">✕</button>`;
+      c.appendChild(div);
+    });
+
+    try { if (typeof enhanceEntitySelects === 'function') enhanceEntitySelects(); } catch(e) {}
+    if (typeof fifCalc === 'function') fifCalc();
+
+    let srcName = pData.source === 'shabllon' ? 'nga shablloni standard' : 'nga blerja e fundit';
+    toast(`✨ Asistenti: U plotësuan ${pData.items.length} artikuj & sasitë automatike ${srcName} me 1-klik!`);
+  } catch(e) {
+    console.error('fifAutofillFromLastPurchase error', e);
+    toast('Gabim gjatë autoplotësimit: ' + (e && e.message));
+  }
+};
+
+// 4. Ruajtja e artikujve aktualë si shabllon standard fiks
+window.fifSaveAsStandardTemplate = function(supId) {
+  try {
+    let sup = (typeof by === 'function' ? by('suppliers', supId) : null) || (state.suppliers || []).find(s => s && s.id === supId);
+    if (!sup) return toast('Zgjidhni furnitorin fillimisht');
+
+    let rows = [...document.querySelectorAll('#fifRowsContainer .fif-row')];
+    let items = [];
+    for (let r of rows) {
+      let pId = r.querySelector('.fif-row-prod')?.value || '';
+      let q = Math.max(0, +r.querySelector('.fif-row-qty')?.value || 0);
+      let prc = Math.max(0, +r.querySelector('.fif-row-price')?.value || 0);
+      let d = Math.max(0, Math.min(100, +r.querySelector('.fif-row-disc')?.value || 0));
+      if (pId && q > 0) {
+        items.push({ product: pId, qty: q, price: prc, discount: d });
+      }
+    }
+
+    if (!items.length) {
+      return toast('Vendosni të paktën një artikull me sasi për ta ruajtur si shabllon standard');
+    }
+
+    let cur = (document.getElementById('fifCurrency')?.value) || 'ALL';
+    let rate = Math.max(0, +document.getElementById('fifRate')?.value || 1) || 1;
+    let tpl = {
+      savedAt: new Date().toLocaleDateString('sq-AL'),
+      currency: cur,
+      exchangeRate: rate,
+      items: items
+    };
+
+    sup.standardTemplate = tpl;
+    if (!state.supplierTemplates) state.supplierTemplates = {};
+    state.supplierTemplates[supId] = tpl;
+
+    if (typeof save === 'function') save();
+    renderFifAssistantBanner(supId);
+    toast(`✅ Asistenti: Shablloni standard me ${items.length} artikuj u ruajt me sukses për ${sup.name || sup.code}!`);
+  } catch(e) {
+    console.error('fifSaveAsStandardTemplate error', e);
+    toast('Gabim gjatë ruajtjes së shabllonit: ' + (e && e.message));
+  }
+};
+
+// 5. Përsëritja e menjëhershme me 1-klik për furnitorin e zgjedhur
+window.repeatLastPurchaseForSupplier = function(supId) {
+  try {
+    let sup = (typeof by === 'function' ? by('suppliers', supId) : null) || (state.suppliers || []).find(s => s && s.id === supId);
+    if (!sup) return toast('Furnitori nuk u gjet');
+
+    if (typeof closeModal === 'function') closeModal();
+
+    if (typeof purchaseInvoiceForm === 'function') {
+      purchaseInvoiceForm(supId, true);
+    }
+  } catch(e) {
+    console.error('repeatLastPurchaseForSupplier error', e);
+  }
+};
+
+// 6. Kutia e Asistentit brenda kartelës së furnitorit
+window.renderSupplierCardAssistantBox = function(id) {
+  try {
+    let pData = getSupplierLastPurchaseData(id);
+    if (!pData || !pData.items || !pData.items.length) return '';
+
+    let itmTxt = pData.items.map(it => {
+      let pr = (typeof by === 'function' ? by('products', it.product) : null);
+      let pName = pr ? (pr.code ? pr.code + ' ' : '') + pr.name : it.product;
+      return `<b>${esc(pName)}</b>: <span style="color:#0f172a;font-weight:700">${n(it.qty)} kg</span>` + (it.price ? ` @ ${fmt2(it.price)} ${pData.currency || 'ALL'}` : '');
+    }).join(' &nbsp;·&nbsp; ');
+
+    let isTpl = (pData.source === 'shabllon');
+    let title = isTpl ? '⭐ Shablloni Standard i Ruajtur' : `🕒 Blerja e Fundit (${esc(pData.date || 'Fundit')})`;
+
+    return `
+      <div style="background:linear-gradient(135deg,#f0fdf4 0%,#ecfdf5 100%);border:1.5px solid #10b981;border-radius:8px;padding:9px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 1px 3px rgba(16,185,129,0.15)">
+        <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:230px">
+          <span style="font-size:22px">🤖</span>
+          <div>
+            <div style="font-weight:800;font-size:12px;color:#065f46;display:flex;align-items:center;gap:6px">
+              <span>Asistenti: Blerje e Përsëritur — ${title}</span>
+              <span style="background:#10b981;color:#fff;font-size:9.5px;padding:1px 6px;border-radius:4px;font-weight:700">1-KLIK</span>
+            </div>
+            <div style="font-size:11.5px;color:#047857;margin-top:2px;line-height:1.3">${itmTxt}</div>
+          </div>
+        </div>
+        <button class="btn small" style="background:#059669;color:#fff;font-weight:800;border:none;padding:7px 14px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,0.15);cursor:pointer;display:flex;align-items:center;gap:5px" onclick="repeatLastPurchaseForSupplier('${id}')">
+          ⚡ Krijo Faturë me 1-Klik
+        </button>
+      </div>
+    `;
+  } catch(e) {
+    return '';
+  }
+};
+
+// 7. Modali Global i Asistentit Inteligjent BioBes
+window.openBioBesAssistant = function(activeTab) {
+  let tab = activeTab || 'repeat';
+
+  let contentHtml = `
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1e293b">
+      
+      <!-- Koka e Asistentit -->
+      <div style="background:linear-gradient(135deg, #065f46 0%, #047857 50%, #0f766e 100%);color:#fff;padding:14px 18px;border-radius:10px;margin-bottom:14px;box-shadow:0 4px 12px rgba(4,120,87,0.25);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="font-size:30px;background:rgba(255,255,255,0.2);width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center">🤖</div>
+          <div>
+            <div style="font-size:16px;font-weight:900;letter-spacing:0.3px">BioBes Asistenti Inteligjent</div>
+            <div style="font-size:12px;color:#d1fae5;margin-top:2px">Automatizim me 1-klik për furnitorët me sasi fikse, kontrollet financiare dhe stokun</div>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,0.18);padding:5px 12px;border-radius:20px;font-size:11.5px;font-weight:800;letter-spacing:0.2px">
+          ⚡ 1-Klik Blerje të Shpejta
+        </div>
+      </div>
+
+      <!-- Shiriti i Kërkimit / Komandës së Asistentit -->
+      <div style="margin-bottom:14px">
+        <div style="display:flex;gap:8px">
+          <input id="biobesAssistantInput" type="text" placeholder="Shkruani një kërkesë (p.sh. blero nga Sokoli, detyrimet, perserit blerjen, stoku)..." style="flex:1;border:1.5px solid #059669;border-radius:8px;padding:9px 12px;font-size:13px;outline:none" onkeydown="if(event.keyCode===13)runBioBesAssistantQuery()">
+          <button class="btn primary" style="background:#059669;border-color:#059669;font-weight:700;padding:9px 16px" onclick="runBioBesAssistantQuery()">Ekzekuto</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+          <span style="font-size:11px;color:#64748b;align-self:center">Sugjerime:</span>
+          <button type="button" class="btn small" style="background:${tab==='repeat'?'#059669':'#ecfdf5'};border:1px solid #a7f3d0;color:${tab==='repeat'?'#fff':'#065f46'};font-weight:700;border-radius:20px;padding:4px 11px;font-size:11.5px" onclick="biobesAssistantSetTab('repeat')">⚡ Blerje të Përsëritura (1-Klik)</button>
+          <button type="button" class="btn small" style="background:${tab==='debts'?'#b91c1c':'#fef2f2'};border:1px solid #fecaca;color:${tab==='debts'?'#fff':'#991b1b'};font-weight:700;border-radius:20px;padding:4px 11px;font-size:11.5px" onclick="biobesAssistantSetTab('debts')">🔴 Kontrollo Detyrimet</button>
+          <button type="button" class="btn small" style="background:${tab==='stock'?'#1e40af':'#eff6ff'};border:1px solid #bfdbfe;color:${tab==='stock'?'#fff':'#1e40af'};font-weight:700;border-radius:20px;padding:4px 11px;font-size:11.5px" onclick="biobesAssistantSetTab('stock')">📦 Stoku i Bimëve</button>
+          <button type="button" class="btn small" style="background:${tab==='recent'?'#6b21a8':'#faf5ff'};border:1px solid #e9d5ff;color:${tab==='recent'?'#fff':'#6b21a8'};font-weight:700;border-radius:20px;padding:4px 11px;font-size:11.5px" onclick="biobesAssistantSetTab('recent')">📋 Faturat e Fundit</button>
+        </div>
+      </div>
+
+      <!-- Përmbajtja Dinamike e Asistentit -->
+      <div id="biobesAssistantBody">
+        ${renderBioBesAssistantBody(tab)}
+      </div>
+
+    </div>
+  `;
+
+  modal('🤖 Asistenti Inteligjent BioBes', contentHtml,
+    `<button class="btn" onclick="closeModal()">Mbyll Asistentin</button>`
+  );
+};
+
+window.biobesAssistantSetTab = function(tab) {
+  let b = document.getElementById('biobesAssistantBody');
+  if (b) {
+    b.innerHTML = renderBioBesAssistantBody(tab);
+  }
+};
+
+window.renderBioBesAssistantBody = function(tab) {
+  try {
+    if (tab === 'repeat') {
+      let supList = (state.suppliers || []).map(s => {
+        return { supplier: s, pData: getSupplierLastPurchaseData(s.id) };
+      }).filter(x => x.pData && x.pData.items && x.pData.items.length);
+
+      let cardsHtml = '';
+      if (!supList.length) {
+        cardsHtml = `
+          <div style="background:#f8fafc;border:1px dashed #cbd5e1;padding:24px;border-radius:8px;text-align:center;color:#64748b">
+            <div style="font-size:26px;margin-bottom:6px">📋</div>
+            <div style="font-weight:bold;font-size:13px;color:#334155">Nuk ka ende blerje të regjistruara</div>
+            <div style="font-size:12px;margin-top:4px">Krijoni një faturë blerjeje ose zgjidhni një furnitor më poshtë për t'i caktuar sasi standarde me 1-klik.</div>
+          </div>
+        `;
+      } else {
+        cardsHtml = supList.map(item => {
+          let s = item.supplier;
+          let pData = item.pData;
+          let isTpl = pData.source === 'shabllon';
+
+          let badges = pData.items.map(it => {
+            let pr = (typeof by === 'function' ? by('products', it.product) : null);
+            let pName = pr ? pr.name : it.product;
+            return `
+              <span style="background:#f1f5f9;border:1px solid #cbd5e1;padding:3px 8px;border-radius:5px;font-size:11px;color:#334155">
+                🌿 <b>${esc(pName)}</b>: <b style="color:#0f172a">${n(it.qty)} kg</b> ${it.price ? (`@ ${fmt2(it.price)} ${pData.currency || 'ALL'}`) : ''}
+              </span>
+            `;
+          }).join('');
+
+          return `
+            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,0.04);transition:all .15s" onmouseover="this.style.borderColor='#10b981'" onmouseout="this.style.borderColor='#e2e8f0'">
+              <div style="flex:1;min-width:240px">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span style="font-weight:900;font-size:13.5px;color:#0f172a">${esc(s.name)}</span>
+                  <span class="pill" style="font-size:10.5px">${esc(s.code || s.id)}</span>
+                  <span style="background:${isTpl?'#fef3c7':'#e0f2fe'};color:${isTpl?'#92400e':'#0369a1'};font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px">
+                    ${isTpl?'⭐ Shabllon Fiks':(`🕒 ${esc(pData.date || 'Blerja e fundit')}`)}
+                  </span>
+                </div>
+                <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:5px">
+                  ${badges}
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center">
+                <button class="btn small" style="background:#059669;color:#fff;font-weight:800;border:none;padding:7px 14px;border-radius:6px;box-shadow:0 2px 4px rgba(4,120,87,0.2);cursor:pointer;display:flex;align-items:center;gap:5px" onclick="repeatLastPurchaseForSupplier('${s.id}')">
+                  ⚡ Krijo Faturë me 1-Klik
+                </button>
+                <button class="btn small" onclick="closeModal();supplierCard('${s.id}')">
+                  Kartela
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      return `
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div style="font-weight:800;font-size:12.5px;color:#0f172a;text-transform:uppercase">
+              FURNITORËT ME SASI TË NJËJTA / TË RREGULLTA (${supList.length})
+            </div>
+            <div style="font-size:11.5px;color:#64748b">Kliko butonin jeshil për të hapur faturën menjëherë të mbushur</div>
+          </div>
+
+          <div style="max-height:360px;overflow-y:auto;padding-right:2px">
+            ${cardsHtml}
+          </div>
+
+          <div style="margin-top:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <div style="font-size:12px;color:#475569">
+              <b>Zgjidh një furnitor tjetër për t'i përsëritur blerjen me 1-klik:</b>
+            </div>
+            <select style="border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;font-size:12px" onchange="if(this.value)repeatLastPurchaseForSupplier(this.value)">
+              <option value="">Zgjidh furnitorin...</option>
+              ${opts(state.suppliers, x => (x.code ? x.code + ' — ' : '') + x.name)}
+            </select>
+          </div>
+        </div>
+      `;
+    }
+
+    if (tab === 'debts') {
+      let debts = (state.suppliers || []).map(s => {
+        let ld = (typeof getPartyLedgerData === 'function') ? getPartyLedgerData(s.id, true) : null;
+        let bal = ld ? ld.closingBal : (typeof supplierBalance === 'function' ? supplierBalance(s.id) : (+s.balance || 0));
+        return { supplier: s, balance: bal };
+      }).filter(x => x.balance > 0.009).sort((a, b) => b.balance - a.balance);
+
+      let totalDebt = debts.reduce((a, x) => a + x.balance, 0);
+
+      let rows = debts.map((d, i) => `
+        <tr>
+          <td style="padding:6px 8px;text-align:center">${i+1}</td>
+          <td style="padding:6px 8px;font-weight:bold">${esc(d.supplier.name)}</td>
+          <td style="padding:6px 8px;color:#64748b">${esc(d.supplier.code || d.supplier.id)}</td>
+          <td style="padding:6px 8px;text-align:right;font-weight:900;color:#b91c1c">${fmt2(d.balance)} ALL</td>
+          <td style="padding:6px 8px;text-align:center">
+            <button class="btn small" style="background:#059669;color:#fff;font-weight:bold;padding:4px 9px" onclick="repeatLastPurchaseForSupplier('${d.supplier.id}')">⚡ Blerje 1-Klik</button>
+            <button class="btn small" style="padding:4px 9px" onclick="closeModal();supplierCard('${d.supplier.id}')">Kartela</button>
+          </td>
+        </tr>
+      `).join('');
+
+      return `
+        <div>
+          <div style="background:#fef2f2;border-left:4px solid #b91c1c;padding:8px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:900;color:#991b1b;font-size:13px">🔴 DETYRIMET AKTUALE NDAJ FURNITORËVE</div>
+              <div style="font-size:11.5px;color:#7f1d1d">Janë ${debts.length} furnitorë me detyrim të hapur për t'u shlyer.</div>
+            </div>
+            <div style="font-size:15px;font-weight:900;color:#991b1b">
+              TOTALI: ${fmt2(totalDebt)} ALL
+            </div>
+          </div>
+          <div class="table-wrap" style="max-height:320px;overflow-y:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:35px;text-align:center">#</th>
+                  <th>Furnitori</th>
+                  <th>Kodi</th>
+                  <th style="text-align:right">Detyrimi (Për t'u paguar)</th>
+                  <th style="text-align:center">Veprime</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows || '<tr><td colspan="5" style="text-align:center;padding:20px;color:#64748b">Nuk ka detyrime të hapura! Të gjitha llogaritë janë të barazuara.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    if (tab === 'stock') {
+      let lotMap = {};
+      (state.lots || []).filter(l => l && l.status !== 'I mbyllur').forEach(l => {
+        if (!lotMap[l.product]) lotMap[l.product] = { qty: 0, lots: 0 };
+        lotMap[l.product].qty += (+l.net || 0);
+        lotMap[l.product].lots += 1;
+      });
+
+      let stockRows = Object.keys(lotMap).map(pId => {
+        let p = (typeof by === 'function' ? by('products', pId) : null);
+        return {
+          product: p,
+          pId: pId,
+          qty: lotMap[pId].qty,
+          lotsCount: lotMap[pId].lots
+        };
+      }).sort((a, b) => b.qty - a.qty);
+
+      let rows = stockRows.map((s, i) => `
+        <tr>
+          <td style="padding:6px 8px;text-align:center">${i+1}</td>
+          <td style="padding:6px 8px;font-weight:bold">${esc(s.product ? s.product.name : s.pId)}</td>
+          <td style="padding:6px 8px;color:#64748b">${esc(s.product ? s.product.code : '')}</td>
+          <td style="padding:6px 8px;color:#64748b">${esc(s.product ? (s.product.category || 'Gjethe') : '—')}</td>
+          <td style="padding:6px 8px;text-align:right;font-weight:900;color:#047857">${n(s.qty)} kg</td>
+          <td style="padding:6px 8px;text-align:center"><span class="pill green">${s.lotsCount} lote</span></td>
+        </tr>
+      `).join('');
+
+      return `
+        <div>
+          <div style="font-weight:800;font-size:12.5px;color:#0f172a;margin-bottom:8px;text-transform:uppercase">
+            GJENDJA E STOKUT TË BIMËVE MJEKËSORE NË MAGAZINË
+          </div>
+          <div class="table-wrap" style="max-height:340px;overflow-y:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:35px;text-align:center">#</th>
+                  <th>Produkti / Bima</th>
+                  <th>Kodi</th>
+                  <th>Kategoria</th>
+                  <th style="text-align:right">Sasia në Stok</th>
+                  <th style="text-align:center">Lote Aktive</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows || '<tr><td colspan="6" style="text-align:center;padding:20px;color:#64748b">Magazina nuk ka lote aktive në magazinim.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    if (tab === 'recent') {
+      let invs = (typeof purchaseInvoices === 'function' ? purchaseInvoices() : (state.purchaseInvoices || []))
+        .filter(f => f && f.status !== 'Anuluar').slice(-10).reverse();
+
+      let rows = invs.map(f => {
+        let sup = (typeof by === 'function' ? by('suppliers', f.supplier) : null);
+        let itemsCount = Array.isArray(f.lines) && f.lines.length ? f.lines.length : 1;
+        return `
+          <tr>
+            <td style="padding:6px 8px;font-weight:bold">${esc(f.id)}</td>
+            <td style="padding:6px 8px">${esc(f.invoiceDate || f.date)}</td>
+            <td style="padding:6px 8px;font-weight:bold">${esc(sup ? sup.name : f.supplier)}</td>
+            <td style="padding:6px 8px;text-align:center">${itemsCount} artikuj</td>
+            <td style="padding:6px 8px;text-align:right;font-weight:bold">${fmt2(f.total)} ${esc(f.currency||'ALL')}</td>
+            <td style="padding:6px 8px;text-align:center"><span class="pill ${f.status==='Konfirmuar'?'green':'orange'}">${esc(f.status)}</span></td>
+            <td style="padding:6px 8px;text-align:center">
+              <button class="btn small" style="background:#059669;color:#fff;font-weight:bold;padding:4px 8px" onclick="repeatLastPurchaseForSupplier('${f.supplier}')">⚡ Përsërit (1-Klik)</button>
+              <button class="btn small" style="padding:4px 8px" onclick="closeModal();purchaseCard('${f.id}')">Hap</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div>
+          <div style="font-weight:800;font-size:12.5px;color:#0f172a;margin-bottom:8px;text-transform:uppercase">
+            FATURAT E FUNDIT TË BLERJES
+          </div>
+          <div class="table-wrap" style="max-height:340px;overflow-y:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fatura</th>
+                  <th>Data</th>
+                  <th>Furnitori</th>
+                  <th style="text-align:center">Artikuj</th>
+                  <th style="text-align:right">Vlera</th>
+                  <th style="text-align:center">Statusi</th>
+                  <th style="text-align:center">Veprime</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows || '<tr><td colspan="7" style="text-align:center;padding:20px;color:#64748b">Nuk ka faturat të fundit të blerjes.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    return '';
+  } catch(e) {
+    console.error('renderBioBesAssistantBody error', e);
+    return '<div class="card">Gabim: ' + esc(e.message) + '</div>';
+  }
+};
+
+// 8. Ekzekutimi i kërkimeve inteligjente me gjuhë natyrore
+window.runBioBesAssistantQuery = function() {
+  try {
+    let inp = document.getElementById('biobesAssistantInput');
+    if (!inp) return;
+    let q = (inp.value || '').trim().toLowerCase();
+    if (!q) return;
+
+    if (q.includes('detyrim') || q.includes('borxh') || q.includes('paguj') || q.includes('shlyej')) {
+      biobesAssistantSetTab('debts');
+      return;
+    }
+    if (q.includes('stok') || q.includes('magazin') || q.includes('bime') || q.includes('kg')) {
+      biobesAssistantSetTab('stock');
+      return;
+    }
+    if (q.includes('fatur') || q.includes('fundit')) {
+      biobesAssistantSetTab('recent');
+      return;
+    }
+
+    let matchedSup = (state.suppliers || []).find(s => {
+      let name = (s.name || '').toLowerCase();
+      let code = (s.code || '').toLowerCase();
+      return name.includes(q) || q.includes(name) || code === q;
+    });
+
+    if (matchedSup) {
+      repeatLastPurchaseForSupplier(matchedSup.id);
+      return;
+    }
+
+    biobesAssistantSetTab('repeat');
+  } catch(e) {
+    console.error('runBioBesAssistantQuery error', e);
+  }
+};
+
+// 9. Auto-sugjerimi i produktit të zakonshëm gjatë peshimit
+document.addEventListener('change', function(e) {
+  try {
+    if (e.target && e.target.id === 'wSupplier') {
+      let supId = e.target.value;
+      let prodSel = document.getElementById('wProduct');
+      if (supId && prodSel && !prodSel.value) {
+        let pData = getSupplierLastPurchaseData(supId);
+        if (pData && pData.items && pData.items.length && pData.items[0].product) {
+          prodSel.value = pData.items[0].product;
+          let pr = (typeof by === 'function' ? by('products', pData.items[0].product) : null);
+          if (typeof toast === 'function') {
+            toast(`🤖 Asistenti: U zgjodh automatikisht produkti i zakonshëm (${pr ? pr.name : pData.items[0].product})`);
+          }
+        }
+      }
+    }
+  } catch(err) {}
+});
+
+console.log('biobes-smart-assistant-engine aktiv');
+
+</script>
+
+<div id="biobesFloatingAssistant" onclick="openBioBesAssistant()" style="position:fixed;bottom:24px;right:24px;z-index:9999;background:linear-gradient(135deg,#059669,#047857);color:#fff;border-radius:50px;padding:9px 16px;box-shadow:0 8px 24px rgba(4,120,87,0.35);cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;border:1.5px solid rgba(255,255,255,0.3);transition:all .2s ease;" title="Asistenti BioBes — Veprime & Blerje me 1 Klik" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"><span style="font-size:18px">🤖</span> Asistenti BioBes</div>
 </body></html>
