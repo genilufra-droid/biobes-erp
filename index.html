@@ -22043,4 +22043,958 @@ try { autoInitFiscalInvoices(); } catch(e) {}
 })();
 </script>
 
+
+<script id="biobes-party-cards-engine">
+/* ==========================================================================
+   SUITA E KARTELAVE FINANCIARE TË FURNITORËVE & KLIENTËVE (BIOBES ERP)
+   - Filtra sipas intervalit të datave (Nga data - Deri më) dhe llojit të dokumentit
+   - Opsioni 1: Kartelë Përmbledhëse A4 (1-Fletë Sintetike / Akt-Rakordim Ekzekutiv)
+   - Opsioni 2: Kartelë Analitike e Detajuar A4 (me çdo rresht dhe Saldo Progresive)
+   - Eksport Excel i filtruar sipas periudhës me Saldo Progresive
+   ========================================================================== */
+
+window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFilter) {
+  let party = isSupplier ? by('suppliers', id) : by('customers', id);
+  if (!party || !party.id) return null;
+
+  let fromD = fromDate ? String(fromDate).trim() : '';
+  let toD = toDate ? String(toDate).trim() : '';
+  let docFilter = docTypeFilter || 'all';
+
+  let rawRows = [];
+
+  if (isSupplier) {
+    // Faturat e blerjes (dhe parapagimet e konfirmuara)
+    (typeof purchaseInvoices === 'function' ? purchaseInvoices() : []).filter(f => f.supplier === id && f.status === 'Konfirmuar').forEach(f => {
+      let p = by('products', f.product);
+      let pName = (p?.code ? p.code + ' ' : '') + (p?.name || 'Blerje');
+      let dt = f.invoiceDate || f.date || '2026-01-01';
+      let valALL = toALL(f.total, f.currency, f.exchangeRate);
+
+      if (f.isPrepayment) {
+        rawRows.push({
+          date: dt,
+          type: 'prepayment',
+          veprimi: 'Parapagim',
+          ref: f.id,
+          desc: 'Parapagim i dhënë — Fat: ' + (f.supplierInvoiceNo || f.id),
+          debit: 0,
+          credit: valALL,
+          status: f.status,
+          isPrepayment: true,
+          docId: f.id
+        });
+      } else {
+        rawRows.push({
+          date: dt,
+          type: 'invoice',
+          veprimi: 'Faturë blerjeje',
+          ref: f.id,
+          desc: pName + (f.supplierInvoiceNo ? ' — Fat: ' + f.supplierInvoiceNo : ''),
+          debit: valALL,
+          credit: 0,
+          status: f.status,
+          isPrepayment: false,
+          docId: f.id
+        });
+      }
+    });
+
+    // Pagesat
+    (state.payments || []).filter(x => x.supplier === id && (x.status || 'Konfirmuar') === 'Konfirmuar').forEach(x => {
+      let valALL = toALL(x.amount, x.currency, x.exchangeRate);
+      rawRows.push({
+        date: x.date || '2026-01-01',
+        type: x.isPrepayment ? 'prepayment' : 'payment',
+        veprimi: x.isPrepayment ? 'Parapagim' : 'Pagesë',
+        ref: x.id,
+        desc: (x.method || 'Pagesë') + (x.note ? ' — ' + x.note : ''),
+        debit: 0,
+        credit: valALL,
+        status: x.status || 'Konfirmuar',
+        isPrepayment: !!x.isPrepayment,
+        docId: x.id
+      });
+    });
+
+    // Kthimet te furnitori
+    if (typeof supplierReturns === 'function') {
+      supplierReturns().filter(x => x.supplier === id && x.status === 'Konfirmuar').forEach(x => {
+        let valALL = toALL(x.total, x.currency, x.exchangeRate);
+        rawRows.push({
+          date: x.date || '2026-01-01',
+          type: 'return',
+          veprimi: 'Kthim malli',
+          ref: x.id,
+          desc: 'Kthim te furnitori — ' + (x.reason || x.id),
+          debit: 0,
+          credit: valALL,
+          status: x.status,
+          isPrepayment: false,
+          docId: x.id
+        });
+      });
+    }
+
+  } else {
+    // Klientët
+    // Faturat e shitjes
+    (typeof salesInvoices === 'function' ? salesInvoices() : []).filter(f => f.customer === id && (f.status || 'Konfirmuar') === 'Konfirmuar').forEach(f => {
+      let dt = f.date || '2026-01-01';
+      let valALL = toALL(f.total, f.currency, f.exchangeRate);
+      if (f.isPrepayment) {
+        rawRows.push({
+          date: dt,
+          type: 'prepayment',
+          veprimi: 'Parapagim klient',
+          ref: f.invoiceNumber || f.id,
+          desc: 'Parapagim i arkëtuar nga klienti',
+          debit: 0,
+          credit: valALL,
+          status: f.status,
+          isPrepayment: true,
+          docId: f.id
+        });
+      } else {
+        rawRows.push({
+          date: dt,
+          type: 'invoice',
+          veprimi: 'Faturë shitjeje',
+          ref: f.invoiceNumber || f.id,
+          desc: 'Shitje malli — Fatura ' + (f.invoiceNumber || f.id),
+          debit: valALL,
+          credit: 0,
+          status: f.status,
+          isPrepayment: false,
+          docId: f.id
+        });
+      }
+    });
+
+    // Arkëtimet nga klienti
+    (typeof customerPayments === 'function' ? customerPayments() : (state.customerPayments || [])).filter(x => x.customer === id && (x.status || 'Konfirmuar') === 'Konfirmuar').forEach(x => {
+      let valALL = toALL(x.amount, x.currency, x.rate);
+      rawRows.push({
+        date: x.date || '2026-01-01',
+        type: 'payment',
+        veprimi: 'Arkëtim',
+        ref: x.id,
+        desc: (x.method || 'Arkëtim') + (x.note ? ' — ' + x.note : ''),
+        debit: 0,
+        credit: valALL,
+        status: x.status || 'Konfirmuar',
+        isPrepayment: false,
+        docId: x.id
+      });
+    });
+
+    // Kthimet nga klienti
+    (typeof customerReturns === 'function' ? customerReturns() : []).filter(x => x.customer === id && x.status === 'Konfirmuar').forEach(x => {
+      let valALL = toALL(x.total, x.currency, x.exchangeRate);
+      rawRows.push({
+        date: x.date || '2026-01-01',
+        type: 'return',
+        veprimi: 'Kthim malli',
+        ref: x.id,
+        desc: 'Kthim nga klienti — ' + (x.reason || x.id),
+        debit: 0,
+        credit: valALL,
+        status: x.status,
+        isPrepayment: false,
+        docId: x.id
+      });
+    });
+  }
+
+  // Renditje kronologjike
+  rawRows.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+  // Initial opening balance nga regjistrimi fillestar i palës
+  let initialOpening = (typeof obOf === 'function' ? (+obOf(party) || 0) : (+party.openingBalance || 0));
+  let openingBal = initialOpening;
+  let periodRows = [];
+
+  rawRows.forEach(r => {
+    let d = r.date || '2026-01-01';
+    if (fromD && d < fromD) {
+      openingBal += ((+r.debit || 0) - (+r.credit || 0));
+    } else if (!toD || d <= toD) {
+      if (docFilter === 'all'
+          || (docFilter === 'invoice' && r.type === 'invoice')
+          || (docFilter === 'payment' && (r.type === 'payment' || r.type === 'prepayment'))
+          || (docFilter === 'return' && r.type === 'return')) {
+        periodRows.push(r);
+      }
+    }
+  });
+
+  // Llogaritja e Saldos Progresive për çdo rresht të periudhës
+  let curRunning = openingBal;
+  let periodDebit = 0;
+  let periodCredit = 0;
+  let totalBilled = 0;
+  let totalPrepayments = 0;
+  let totalPayments = 0;
+  let totalReturns = 0;
+
+  periodRows.forEach(r => {
+    let deb = +r.debit || 0;
+    let cred = +r.credit || 0;
+    periodDebit += deb;
+    periodCredit += cred;
+
+    if (r.type === 'invoice') totalBilled += deb;
+    else if (r.type === 'prepayment') totalPrepayments += cred;
+    else if (r.type === 'payment') totalPayments += cred;
+    else if (r.type === 'return') totalReturns += cred;
+
+    curRunning += (deb - cred);
+    r.runningBalance = curRunning;
+  });
+
+  let closingBal = curRunning;
+
+  // Përmbledhja mujore
+  let monthlyMap = {};
+  periodRows.forEach(r => {
+    let m = (r.date || '2026-01').slice(0, 7);
+    if (!monthlyMap[m]) monthlyMap[m] = { month: m, count: 0, debit: 0, credit: 0, net: 0 };
+    monthlyMap[m].count++;
+    monthlyMap[m].debit += (+r.debit || 0);
+    monthlyMap[m].credit += (+r.credit || 0);
+    monthlyMap[m].net += ((+r.debit || 0) - (+r.credit || 0));
+  });
+  let monthlySummary = Object.values(monthlyMap).sort((a, b) => a.month.localeCompare(b.month));
+
+  // Përcaktimi i etiketës dhe ngjyrës së saldos
+  let balLabel = '';
+  let balColor = '#1e293b';
+  if (isSupplier) {
+    if (closingBal > 0.009) {
+      balLabel = "🔴 DETYRIMI YNË NDAJ FURNITORIT (Për t'u paguar):";
+      balColor = '#b91c1c';
+    } else if (closingBal < -0.009) {
+      balLabel = "🟢 PARAPAGIM I MBETUR NË FAVORIN TONË (Malli që ka për të sjellë):";
+      balColor = '#15803d';
+    } else {
+      balLabel = "⚖️ LLOGARIA E BARAZUAR (0.00 ALL)";
+      balColor = '#0f766e';
+    }
+  } else {
+    if (closingBal > 0.009) {
+      balLabel = "🔴 DETYRIMI I KLIENTIT NDAJ NESH (Për t'u arkëtuar):";
+      balColor = '#b91c1c';
+    } else if (closingBal < -0.009) {
+      balLabel = "🟢 PARAPAGIM I KLIENTIT NË FAVORIN E TIJ:";
+      balColor = '#15803d';
+    } else {
+      balLabel = "⚖️ LLOGARIA E BARAZUAR (0.00 ALL)";
+      balColor = '#0f766e';
+    }
+  }
+
+  return {
+    party,
+    isSupplier,
+    fromD: fromD || (periodRows[0]?.date || 'Fillimi'),
+    toD: toD || (periodRows[periodRows.length - 1]?.date || 'Sot'),
+    openingBal,
+    periodRows,
+    periodDebit,
+    periodCredit,
+    closingBal,
+    closingBalAbs: Math.abs(closingBal),
+    totalBilled,
+    totalPrepayments,
+    totalPayments,
+    totalReturns,
+    monthlySummary,
+    balLabel,
+    balColor
+  };
+};
+
+// --------------------------------------------------------------------------
+// 1. FORMATI A4 PËRMBLEDHËS (SINTETIK / 1-FLETË A4 EKZEKUTIVE)
+// --------------------------------------------------------------------------
+window.renderPartySummaryA4Html = function(id, isSupplier, fromDate, toDate) {
+  let ld = (typeof id === 'object' && id !== null && id.party) ? id : getPartyLedgerData(id, isSupplier, fromDate, toDate, 'all');
+  if (!ld) return '<div class="card">Nuk ka të dhëna</div>';
+
+  let p = ld.party;
+  let ci = (typeof companyInfo === 'function') ? companyInfo() : { name: 'BIOBES sh.p.k.', nipt: 'L43904401I', address: 'Fier, GRADISHTË SOPËS' };
+  let titleDoc = ld.isSupplier
+    ? 'PASQYRA PËRMBLEDHËSE E FURNITORIT (AKT-RAKORDIMI)'
+    : 'PASQYRA PËRMBLEDHËSE E KLIENTIT (AKT-RAKORDIMI)';
+
+  let monthlyRows = ld.monthlySummary.map(m => `
+    <tr>
+      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: center;">${m.month}</td>
+      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: center;">${m.count}</td>
+      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: right;">${fmt2(m.debit)} ALL</td>
+      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: right;">${fmt2(m.credit)} ALL</td>
+      <td style="border: 1px solid #000; padding: 4pt 6pt; text-align: right; font-weight: bold;">${fmt2(m.net)} ALL</td>
+    </tr>
+  `).join('');
+
+  return `
+    <div class="a4-executive-summary" style="width: 100%; max-width: 190mm; margin: 0 auto; padding: 8mm 6mm; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.5pt; color: #111; line-height: 1.35; box-sizing: border-box; background: #fff;">
+      
+      <!-- Koka e dokumentit zyrtar -->
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 5mm; border-bottom: 2px solid #000; padding-bottom: 4mm;">
+        <tr>
+          <td style="width: 55%; vertical-align: top;">
+            <div style="font-size: 15pt; font-weight: 900; letter-spacing: 0.5px; color: #0f172a; margin-bottom: 1mm;">${esc(ci.name || 'BIOBES SH.P.K.')}</div>
+            <div style="font-size: 8.5pt; color: #334155;">
+              <b>NIPT:</b> ${esc(ci.nipt || ci.vat || 'L43904401I')}<br>
+              <b>Adresa:</b> ${esc(ci.address || 'Fier, Gradishtë Sopës, Shqipëri')}<br>
+              <b>Email:</b> ${esc(ci.email || 'info@biobes.al')} &nbsp;|&nbsp; <b>Tel:</b> ${esc(ci.phone || '+355 69 202 5110')}
+            </div>
+          </td>
+          <td style="width: 45%; vertical-align: top; text-align: right;">
+            <div style="font-size: 11pt; font-weight: 800; color: #1e293b; text-transform: uppercase;">KARTELË PËRMBLEDHËSE FINANCIARE</div>
+            <div style="font-size: 9pt; font-weight: bold; color: #047857; margin-top: 1mm;">1-FLETË EKZEKUTIVE / RAKORDIM</div>
+            <div style="font-size: 8pt; color: #64748b; margin-top: 1.5mm;">Gjeneruar më: ${new Date().toLocaleDateString('sq-AL')} ${new Date().toLocaleTimeString('sq-AL', {hour: '2-digit', minute:'2-digit'})}</div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Kutia e Palës dhe Periudhës -->
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 5mm; border: 1.5px solid #000;">
+        <tr style="background: #f1f5f9;">
+          <th style="border-right: 1.5px solid #000; padding: 4pt 6pt; text-align: left; font-size: 9pt; text-transform: uppercase; width: 50%;">TË DHËNAT E ${ld.isSupplier ? 'FURNITORIT' : 'KLIENTIT'}</th>
+          <th style="padding: 4pt 6pt; text-align: left; font-size: 9pt; text-transform: uppercase; width: 50%;">PERIUDHA & PARAMETRAT E KARTELËS</th>
+        </tr>
+        <tr>
+          <td style="border-right: 1.5px solid #000; padding: 6pt; vertical-align: top; font-size: 9pt;">
+            <div style="font-size: 11pt; font-weight: 800; margin-bottom: 1.5mm;">${esc(p.name || '—')}</div>
+            <div><b>Kodi i subjektit:</b> ${esc(p.code || '—')}</div>
+            <div><b>NIPT / VAT:</b> ${esc(p.vat || p.nipt || '—')}</div>
+            <div><b>Qyteti / Shteti:</b> ${esc([p.city, p.country].filter(Boolean).join(', ') || '—')}</div>
+            <div><b>Adresa:</b> ${esc(p.address || '—')}</div>
+            <div><b>Telefon:</b> ${esc(p.phone || '—')} &nbsp;|&nbsp; <b>Email:</b> ${esc(p.email || '—')}</div>
+          </td>
+          <td style="padding: 6pt; vertical-align: top; font-size: 9pt;">
+            <div><b>Nga data:</b> <span style="font-weight: 800; font-size: 10pt; color: #0284c7;">${esc(ld.fromD)}</span></div>
+            <div><b>Deri më datë:</b> <span style="font-weight: 800; font-size: 10pt; color: #0284c7;">${esc(ld.toD)}</span></div>
+            <div style="margin-top: 2mm;"><b>Monedha e raportimit:</b> LEK (ALL)</div>
+            <div><b>Lloji i raportit:</b> Pasqyrë Ekzekutive e Konsoliduar</div>
+            <div style="margin-top: 2mm; font-size: 8pt; color: #475569;">Përfshin faturat e konfirmuara, pagesat/arkëtimet bankare & cash, dhe kthimet reciproke.</div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- TABELA E BALANCËS DHE REZULTATIT FINANCIAR (ZEMRA E DOKUMENTIT) -->
+      <div style="font-size: 10pt; font-weight: 900; text-transform: uppercase; margin-bottom: 1.5mm; color: #0f172a;">
+        I. REZULTATI DHE BALANCA FINANCIARE E PERIUDHËS
+      </div>
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 5mm; border: 1.5px solid #000;">
+        <thead>
+          <tr style="background: #e2e8f0; font-size: 8.5pt;">
+            <th style="border: 1px solid #000; padding: 5pt; text-align: left;">TREGUESI FINANCIAR</th>
+            <th style="border: 1px solid #000; padding: 5pt; text-align: right; width: 35%;">VLERA NË LEK (ALL)</th>
+          </tr>
+        </thead>
+        <tbody style="font-size: 9.5pt;">
+          <tr>
+            <td style="border: 1px solid #000; padding: 5pt 7pt;">Gjendja fillestare (Saldo e mbartur para datës së fillimit):</td>
+            <td style="border: 1px solid #000; padding: 5pt 7pt; text-align: right; font-weight: bold;">${fmt2(ld.openingBal)} ALL</td>
+          </tr>
+          <tr>
+            <td style="border: 1px solid #000; padding: 5pt 7pt;">${ld.isSupplier ? '(+) Totali i faturave të blerjes në periudhë:' : '(+) Totali i faturave të shitjes në periudhë:'}</td>
+            <td style="border: 1px solid #000; padding: 5pt 7pt; text-align: right; font-weight: bold; color: #0369a1;">${fmt2(ld.totalBilled)} ALL</td>
+          </tr>
+          <tr>
+            <td style="border: 1px solid #000; padding: 5pt 7pt;">${ld.isSupplier ? '(-) Totali i pagesave të kryera nga BioBes:' : '(-) Totali i arkëtimeve të marra nga Klienti:'}</td>
+            <td style="border: 1px solid #000; padding: 5pt 7pt; text-align: right; font-weight: bold; color: #166534;">${fmt2(ld.totalPayments + ld.totalPrepayments)} ALL</td>
+          </tr>
+          ${ld.totalReturns > 0 ? `
+          <tr>
+            <td style="border: 1px solid #000; padding: 5pt 7pt;">(-) Kthime malli / Nota krediti në periudhë:</td>
+            <td style="border: 1px solid #000; padding: 5pt 7pt; text-align: right; font-weight: bold; color: #991b1b;">${fmt2(ld.totalReturns)} ALL</td>
+          </tr>
+          ` : ''}
+          <tr style="background: #f8fafc; font-size: 11pt; border-top: 2px solid #000;">
+            <td style="border: 1px solid #000; padding: 7pt; font-weight: 900; text-transform: uppercase;">
+              SALDO PËRFUNDIMTARE E PERIUDHËS:
+            </td>
+            <td style="border: 1px solid #000; padding: 7pt; text-align: right; font-weight: 900; color: ${ld.balColor}; font-size: 12pt;">
+              ${fmt2(ld.closingBal)} ALL
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Kutia e Konkluzionit të Rakordimit -->
+      <div style="border: 2px solid ${ld.balColor}; background: #fafafa; padding: 8pt 10pt; margin-bottom: 5mm; border-radius: 4px;">
+        <div style="font-weight: 900; font-size: 10pt; color: ${ld.balColor}; text-transform: uppercase; margin-bottom: 1mm;">
+          ${ld.balLabel}
+        </div>
+        <div style="font-size: 12pt; font-weight: 900; color: #0f172a;">
+          ${fmt2(ld.closingBalAbs)} LEK
+        </div>
+        <div style="font-size: 8.5pt; color: #475569; margin-top: 1.5mm;">
+          ${ld.isSupplier
+            ? (ld.closingBal > 0
+                ? 'Shuma e mësipërme përfaqëson detyrimin e pashlyer financiar të BioBes sh.p.k. ndaj furnitorit deri në datën ' + esc(ld.toD) + '.'
+                : 'Shuma e mësipërme përfaqëson parapagimin aktiv ose tepricën në favor të BioBes sh.p.k. në pritje të furnizimit me mall.')
+            : (ld.closingBal > 0
+                ? 'Shuma e mësipërme përfaqëson detyrimin e hapur të klientit për t\'u arkëtuar nga shoqëria BioBes sh.p.k. deri në datën ' + esc(ld.toD) + '.'
+                : 'Shuma e mësipërme përfaqëson parapagim të kryer nga klienti në favor të tij për lëvrim të mëvonshëm.')}
+        </div>
+      </div>
+
+      <!-- Përmbledhja sipas muajve (nëse ka lëvizje) -->
+      ${monthlyRows ? `
+      <div style="font-size: 9.5pt; font-weight: 800; text-transform: uppercase; margin-bottom: 1.5mm; color: #0f172a;">
+        II. SHPËRNDARJA E QARKULLIMIT SIPAS MUAJVE
+      </div>
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 6mm; font-size: 8.5pt; border: 1px solid #000;">
+        <thead>
+          <tr style="background: #e2e8f0;">
+            <th style="border: 1px solid #000; padding: 4pt 6pt; text-align: center;">MUAJI</th>
+            <th style="border: 1px solid #000; padding: 4pt 6pt; text-align: center;">NR. DOKUMENTEVE</th>
+            <th style="border: 1px solid #000; padding: 4pt 6pt; text-align: right;">${ld.isSupplier ? 'BLERJE (DEBI)' : 'SHITJE (DEBI)'}</th>
+            <th style="border: 1px solid #000; padding: 4pt 6pt; text-align: right;">${ld.isSupplier ? 'PAGESA (KREDI)' : 'ARKËTIME (KREDI)'}</th>
+            <th style="border: 1px solid #000; padding: 4pt 6pt; text-align: right;">DIFERENCA NETO</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${monthlyRows}
+        </tbody>
+      </table>
+      ` : ''}
+
+      <!-- BLOKU I NËNSHKRIMEVE DHE MIRATIMIT ZYRTAR (AKT-RAKORDIMI) -->
+      <table style="width: 100%; border-collapse: collapse; margin-top: 6mm; page-break-inside: avoid;">
+        <tr>
+          <td style="width: 33%; vertical-align: top; text-align: center; padding: 0 4mm;">
+            <div style="font-size: 8pt; font-weight: bold; color: #475569; text-transform: uppercase; margin-bottom: 14mm;">PËRGATITI (SEKTORI FINANCËS)</div>
+            <div style="border-top: 1px dashed #000; padding-top: 1.5mm; font-size: 8.5pt; font-weight: bold;">BioBes sh.p.k.</div>
+            <div style="font-size: 7.5pt; color: #64748b;">(Firma & Vula)</div>
+          </td>
+          <td style="width: 33%; vertical-align: top; text-align: center; padding: 0 4mm;">
+            <div style="font-size: 8pt; font-weight: bold; color: #475569; text-transform: uppercase; margin-bottom: 14mm;">MIRATOI (DREJTORIA)</div>
+            <div style="border-top: 1px dashed #000; padding-top: 1.5mm; font-size: 8.5pt; font-weight: bold;">Besnik Lufra</div>
+            <div style="font-size: 7.5pt; color: #64748b;">Administrator</div>
+          </td>
+          <td style="width: 33%; vertical-align: top; text-align: center; padding: 0 4mm;">
+            <div style="font-size: 8pt; font-weight: bold; color: #475569; text-transform: uppercase; margin-bottom: 14mm;">NËNSHKRIMI I PALËS SË JASHTME</div>
+            <div style="border-top: 1px dashed #000; padding-top: 1.5mm; font-size: 8.5pt; font-weight: bold;">${esc(p.name || 'Pala')}</div>
+            <div style="font-size: 7.5pt; color: #64748b;">(Pranuar & Rakorduar)</div>
+          </td>
+        </tr>
+      </table>
+
+      <div style="margin-top: 5mm; text-align: center; font-size: 7pt; color: #94a3b8; border-top: 0.5px solid #cbd5e1; padding-top: 2mm;">
+        Dokument i gjeneruar automatikisht nga sistemi BIOBES ERP · Pasqyra përmbledhëse vlen si akt-rakordimi financiar zyrtar midis palëve.
+      </div>
+    </div>
+  `;
+};
+
+// --------------------------------------------------------------------------
+// 2. FORMATI A4 ANALITIK (I DETAJUAR ME TË GJITHA VEPRIMET & SALDO PROGRESIVE)
+// --------------------------------------------------------------------------
+window.renderPartyAnalyticalA4Html = function(id, isSupplier, fromDate, toDate, docTypeFilter) {
+  let ld = (typeof id === 'object' && id !== null && id.party) ? id : getPartyLedgerData(id, isSupplier, fromDate, toDate, docTypeFilter);
+  if (!ld) return '<div class="card">Nuk ka të dhëna</div>';
+
+  let p = ld.party;
+  let ci = (typeof companyInfo === 'function') ? companyInfo() : { name: 'BIOBES sh.p.k.', nipt: 'L43904401I', address: 'Fier, GRADISHTË SOPËS' };
+
+  let rowsHtml = '';
+
+  if (ld.openingBal !== 0) {
+    rowsHtml += `
+      <tr style="background: #f1f5f9; font-weight: bold;">
+        <td style="border: 1px solid #000; padding: 4pt; text-align: center;">—</td>
+        <td style="border: 1px solid #000; padding: 4pt; text-align: center;">${esc(ld.fromD)}</td>
+        <td style="border: 1px solid #000; padding: 4pt; text-align: center;">HAPJE</td>
+        <td style="border: 1px solid #000; padding: 4pt; text-align: center;">—</td>
+        <td style="border: 1px solid #000; padding: 4pt;">Saldo e mbartur para periudhës</td>
+        <td style="border: 1px solid #000; padding: 4pt; text-align: right;">${ld.openingBal > 0 ? fmt2(ld.openingBal) : '—'}</td>
+        <td style="border: 1px solid #000; padding: 4pt; text-align: right;">${ld.openingBal < 0 ? fmt2(-ld.openingBal) : '—'}</td>
+        <td style="border: 1px solid #000; padding: 4pt; text-align: right; font-weight: 800; color: #166534;">${fmt2(ld.openingBal)} ALL</td>
+      </tr>
+    `;
+  }
+
+  rowsHtml += ld.periodRows.map((r, idx) => `
+    <tr>
+      <td style="border: 1px solid #000; padding: 3.5pt 4pt; text-align: center;">${idx + 1}</td>
+      <td style="border: 1px solid #000; padding: 3.5pt 4pt; text-align: center;">${esc(r.date || '—')}</td>
+      <td style="border: 1px solid #000; padding: 3.5pt 4pt; text-align: center; font-size: 8pt;">${r.veprimi}</td>
+      <td style="border: 1px solid #000; padding: 3.5pt 4pt; text-align: center; font-weight: bold;">${esc(r.ref || '—')}</td>
+      <td style="border: 1px solid #000; padding: 3.5pt 4pt; font-size: 8.5pt;">${esc(r.desc || '—')}</td>
+      <td style="border: 1px solid #000; padding: 3.5pt 4pt; text-align: right;">${r.debit ? fmt2(r.debit) : '—'}</td>
+      <td style="border: 1px solid #000; padding: 3.5pt 4pt; text-align: right;">${r.credit ? fmt2(r.credit) : '—'}</td>
+      <td style="border: 1px solid #000; padding: 3.5pt 4pt; text-align: right; font-weight: bold; color: ${r.runningBalance > 0 ? '#991b1b' : (r.runningBalance < 0 ? '#166534' : '#111')};">
+        ${fmt2(r.runningBalance)} ALL
+      </td>
+    </tr>
+  `).join('') || `<tr><td colspan="8" style="border: 1px solid #000; padding: 10pt; text-align: center; color: #64748b;">Nuk ka veprime të regjistruara në këtë periudhë</td></tr>`;
+
+  return `
+    <div class="a4-analytical-ledger" style="width: 100%; max-width: 195mm; margin: 0 auto; padding: 8mm 5mm; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.5pt; color: #111; line-height: 1.3; box-sizing: border-box; background: #fff;">
+      
+      <!-- Koka e dokumentit zyrtar -->
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 4mm; border-bottom: 2px solid #000; padding-bottom: 3mm;">
+        <tr>
+          <td style="width: 55%; vertical-align: top;">
+            <div style="font-size: 14pt; font-weight: 900; color: #0f172a; margin-bottom: 1mm;">${esc(ci.name || 'BIOBES SH.P.K.')}</div>
+            <div style="font-size: 8pt; color: #334155;">
+              <b>NIPT:</b> ${esc(ci.nipt || ci.vat || 'L43904401I')} &nbsp;|&nbsp; <b>Adresa:</b> ${esc(ci.address || 'Fier, Shqipëri')}<br>
+              <b>Email:</b> ${esc(ci.email || 'info@biobes.al')} &nbsp;|&nbsp; <b>Tel:</b> ${esc(ci.phone || '+355 69 202 5110')}
+            </div>
+          </td>
+          <td style="width: 45%; vertical-align: top; text-align: right;">
+            <div style="font-size: 11pt; font-weight: 900; color: #1e293b; text-transform: uppercase;">KARTELË ANALITIKE E DETAJUAR</div>
+            <div style="font-size: 8.5pt; font-weight: bold; color: #0284c7; margin-top: 1mm;">LËVIZJET KRONOLOGJIKE ME SALDO PROGRESIVE</div>
+            <div style="font-size: 8pt; color: #64748b; margin-top: 1mm;">Data e printimit: ${new Date().toLocaleDateString('sq-AL')}</div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Kutia e Palës dhe Periudhës -->
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 4mm; border: 1.5px solid #000; font-size: 8.5pt;">
+        <tr>
+          <td style="width: 60%; padding: 5pt; border-right: 1.5px solid #000; vertical-align: top;">
+            <div><b>Subjekti:</b> <span style="font-size: 10pt; font-weight: 800;">${esc(p.name || '—')}</span></div>
+            <div><b>Kodi:</b> ${esc(p.code || '—')} &nbsp;·&nbsp; <b>NIPT:</b> ${esc(p.vat || p.nipt || '—')} &nbsp;·&nbsp; <b>Tel:</b> ${esc(p.phone || '—')}</div>
+            <div><b>Adresa / Vendndodhja:</b> ${esc([p.address, p.city, p.country].filter(Boolean).join(', ') || '—')}</div>
+          </td>
+          <td style="width: 40%; padding: 5pt; vertical-align: top;">
+            <div><b>Periudha e kërkuar:</b> <span style="font-weight: 800; color: #0284c7;">${esc(ld.fromD)} — ${esc(ld.toD)}</span></div>
+            <div><b>Monedha:</b> LEK (ALL)</div>
+            <div><b>Saldo Përfundimtare:</b> <span style="font-weight: 900; color: ${ld.balColor}; font-size: 9.5pt;">${fmt2(ld.closingBal)} ALL</span></div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Tabela e plotë e lëvizjeve -->
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 4mm; font-size: 8pt; border: 1.5px solid #000;">
+        <thead>
+          <tr style="background: #e2e8f0; font-weight: bold;">
+            <th style="border: 1px solid #000; padding: 4pt 3pt; width: 25px; text-align: center;">Nr.</th>
+            <th style="border: 1px solid #000; padding: 4pt 3pt; width: 70px; text-align: center;">Data</th>
+            <th style="border: 1px solid #000; padding: 4pt 3pt; width: 75px; text-align: center;">Lloji</th>
+            <th style="border: 1px solid #000; padding: 4pt 3pt; width: 85px; text-align: center;">Nr. Dok</th>
+            <th style="border: 1px solid #000; padding: 4pt 5pt; text-align: left;">Përshkrimi i Veprimit</th>
+            <th style="border: 1px solid #000; padding: 4pt 4pt; width: 80px; text-align: right;">Debi (ALL)</th>
+            <th style="border: 1px solid #000; padding: 4pt 4pt; width: 80px; text-align: right;">Kredi (ALL)</th>
+            <th style="border: 1px solid #000; padding: 4pt 4pt; width: 95px; text-align: right;">Saldo Progresive</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+        </tbody>
+        <tfoot>
+          <tr style="background: #f1f5f9; font-weight: 800; border-top: 2px solid #000;">
+            <td colspan="5" style="border: 1px solid #000; padding: 5pt; text-align: right; text-transform: uppercase;">
+              QARKULLIMI I PERIUDHËS (${esc(ld.fromD)} — ${esc(ld.toD)}):
+            </td>
+            <td style="border: 1px solid #000; padding: 5pt 4pt; text-align: right;">${fmt2(ld.periodDebit)}</td>
+            <td style="border: 1px solid #000; padding: 5pt 4pt; text-align: right;">${fmt2(ld.periodCredit)}</td>
+            <td style="border: 1px solid #000; padding: 5pt 4pt; text-align: right; font-size: 9pt; color: ${ld.balColor};">
+              ${fmt2(ld.closingBal)} ALL
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <!-- Shënimi mbi gjendjen dhe nënshkrimet -->
+      <table style="width: 100%; border-collapse: collapse; margin-top: 5mm; page-break-inside: avoid;">
+        <tr>
+          <td style="width: 50%; vertical-align: top; padding-right: 10mm;">
+            <div style="font-size: 8pt; font-weight: bold; margin-bottom: 1mm; text-transform: uppercase;">Statusi i Llogarisë:</div>
+            <div style="font-size: 8.5pt; font-weight: bold; color: ${ld.balColor}; margin-bottom: 2mm;">${ld.balLabel} ${fmt2(ld.closingBalAbs)} ALL</div>
+            <div style="font-size: 7.5pt; color: #475569;">
+              Kjo kartelë analitike përmban të gjitha regjistrimet e llogarisë të verifikuara me faturat tatimore, mandatet e arkëtim/pagesave dhe deklaratat doganore/bankare.
+            </div>
+          </td>
+          <td style="width: 25%; vertical-align: top; text-align: center;">
+            <div style="font-size: 7.5pt; font-weight: bold; margin-bottom: 12mm; text-transform: uppercase;">Përgatiti Financieri</div>
+            <div style="border-top: 1px dashed #000; padding-top: 1mm; font-size: 8pt; font-weight: bold;">BioBes sh.p.k.</div>
+          </td>
+          <td style="width: 25%; vertical-align: top; text-align: center;">
+            <div style="font-size: 7.5pt; font-weight: bold; margin-bottom: 12mm; text-transform: uppercase;">Miratoi Subjekti</div>
+            <div style="border-top: 1px dashed #000; padding-top: 1mm; font-size: 8pt; font-weight: bold;">${esc(p.name || 'Pala')}</div>
+          </td>
+        </tr>
+      </table>
+
+    </div>
+  `;
+};
+
+// --------------------------------------------------------------------------
+// 3. FUNKSIONET E PRINTOVE DHE EKSPORTIT NË EXCEL
+// --------------------------------------------------------------------------
+window.printPartySummaryCard = function(id, isSupplier, fromDate, toDate) {
+  let p = isSupplier ? by('suppliers', id) : by('customers', id);
+  let html = renderPartySummaryA4Html(id, isSupplier, fromDate, toDate);
+
+  let printDiv = document.getElementById('tempPartyPrintBox');
+  if (!printDiv) {
+    printDiv = document.createElement('div');
+    printDiv.id = 'tempPartyPrintBox';
+    printDiv.style.display = 'none';
+    document.body.appendChild(printDiv);
+  }
+  printDiv.innerHTML = html;
+
+  let title = (isSupplier ? 'Kartela-Permbledhese-Furnitor-' : 'Kartela-Permbledhese-Klient-') + (p.code || id);
+  if (typeof printOnly === 'function') {
+    printOnly('tempPartyPrintBox', title);
+  } else {
+    window.print();
+  }
+};
+
+window.printPartyAnalyticalCard = function(id, isSupplier, fromDate, toDate, docTypeFilter) {
+  let p = isSupplier ? by('suppliers', id) : by('customers', id);
+  let html = renderPartyAnalyticalA4Html(id, isSupplier, fromDate, toDate, docTypeFilter);
+
+  let printDiv = document.getElementById('tempPartyPrintBox');
+  if (!printDiv) {
+    printDiv = document.createElement('div');
+    printDiv.id = 'tempPartyPrintBox';
+    printDiv.style.display = 'none';
+    document.body.appendChild(printDiv);
+  }
+  printDiv.innerHTML = html;
+
+  let title = (isSupplier ? 'Kartela-Analitike-Furnitor-' : 'Kartela-Analitike-Klient-') + (p.code || id);
+  if (typeof printOnly === 'function') {
+    printOnly('tempPartyPrintBox', title);
+  } else {
+    window.print();
+  }
+};
+
+window.exportPartyLedgerXlsx = function(id, isSupplier, fromDate, toDate, docTypeFilter) {
+  let ld = getPartyLedgerData(id, isSupplier, fromDate, toDate, docTypeFilter);
+  if (!ld) return toast('Gabim gjatë eksportimit të kartelës');
+
+  let headers = [
+    'Nr',
+    'Data',
+    'Lloji',
+    'Nr. Dok',
+    'Përshkrimi',
+    'Debi (ALL)',
+    'Kredi (ALL)',
+    'Saldo Progresive (ALL)',
+    'Statusi',
+    'Saldo Numerike'
+  ];
+
+  let data = [];
+  if (ld.openingBal !== 0) {
+    data.push([
+      0,
+      ld.fromD,
+      'HAPJE',
+      '—',
+      'Saldo e mbartur para periudhës',
+      ld.openingBal > 0 ? ld.openingBal : 0,
+      ld.openingBal < 0 ? -ld.openingBal : 0,
+      fmt2(ld.openingBal) + ' ALL',
+      'Konfirmuar',
+      ld.openingBal
+    ]);
+  }
+
+  ld.periodRows.forEach((r, idx) => {
+    data.push([
+      idx + 1,
+      r.date || '',
+      r.veprimi || '',
+      r.ref || '',
+      (r.desc || '').replace(/<[^>]+>/g, ''),
+      +r.debit || 0,
+      +r.credit || 0,
+      fmt2(r.runningBalance) + ' ALL',
+      r.status || 'Konfirmuar',
+      +r.runningBalance || 0
+    ]);
+  });
+
+  let filename = (isSupplier ? 'Kartela-Furnitor-' : 'Kartela-Klient-') + (ld.party.code || id) + (ld.fromD ? '-' + ld.fromD : '') + '.xlsx';
+  if (typeof makeXlsx === 'function') {
+    makeXlsx(filename, headers, data);
+    toast('Kartela Excel u shkarkua me sukses');
+  } else {
+    toast('Moduli Excel nuk është i gatshëm');
+  }
+};
+
+window.updatePartyCardFilter = function(id, isSupplier) {
+  let prefix = isSupplier ? 'sc' : 'cc';
+  let fD = document.getElementById(prefix + 'DateFrom')?.value || '';
+  let tD = document.getElementById(prefix + 'DateTo')?.value || '';
+  let docT = document.getElementById(prefix + 'DocType')?.value || 'all';
+
+  if (isSupplier) {
+    supplierCard(id, fD, tD, docT);
+  } else {
+    customerCard(id, fD, tD, docT);
+  }
+};
+
+window.resetPartyCardFilter = function(id, isSupplier) {
+  if (isSupplier) {
+    supplierCard(id, '', '', 'all');
+  } else {
+    customerCard(id, '', '', 'all');
+  }
+};
+
+// --------------------------------------------------------------------------
+// 4. KARTELA E FURNITORIT ME FILTRA PERIUDHE DHE PRINT DUAL
+// --------------------------------------------------------------------------
+window.supplierCard = function(id, fromDate, toDate, docType) {
+  let fromD = fromDate || '';
+  let toD = toDate || '';
+  let docT = docType || 'all';
+
+  let s = by('suppliers', id);
+  if (!s?.id) return toast('Furnitori nuk u gjet');
+
+  let ld = getPartyLedgerData(id, true, fromD, toD, docT);
+  if (!ld) return toast('Gabim gjatë ngarkimit të kartelës së furnitorit');
+
+  let headLine = [s.code, s.name, s.region || s.city, s.country].filter(Boolean).map(esc).join(' &nbsp;·&nbsp; ');
+  let sub = [s.nipt ? ('NIPT: ' + esc(s.nipt)) : '', s.phone ? ('Tel: ' + esc(s.phone)) : '', s.address ? ('Adresa: ' + esc(s.address)) : ''].filter(Boolean).join(' &nbsp;·&nbsp; ');
+
+  let tableRows = '';
+  if (ld.openingBal !== 0) {
+    tableRows += `
+      <tr style="background:#f8fafc;font-weight:bold">
+        <td>—</td>
+        <td>${ld.fromD}</td>
+        <td>HAPJE</td>
+        <td colspan="2">Saldo e mbartur para periudhës</td>
+        <td class="text-right">${ld.openingBal > 0 ? fmt2(ld.openingBal) : '—'}</td>
+        <td class="text-right">${ld.openingBal < 0 ? fmt2(-ld.openingBal) : '—'}</td>
+        <td class="text-right" style="color:#166534">${fmt2(ld.openingBal)} ALL</td>
+        <td><span class="pill">Hapje</span></td>
+      </tr>
+    `;
+  }
+
+  tableRows += ld.periodRows.map((r, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td>${esc(r.date || '—')}</td>
+      <td><b>${esc(r.ref || '—')}</b></td>
+      <td>${r.veprimi}</td>
+      <td>${r.desc}</td>
+      <td class="text-right">${r.debit ? fmt2(r.debit) : '—'}</td>
+      <td class="text-right">${r.credit ? fmt2(r.credit) : '—'}</td>
+      <td class="text-right font-bold">${fmt2(r.runningBalance)} ALL</td>
+      <td>${status(r.status || '')}</td>
+    </tr>
+  `).join('') || `<tr><td colspan="9" class="empty">Nuk ka veprime në periudhën e përzgjedhur</td></tr>`;
+
+  let bodyHtml = `
+  <div id="supplierCardModalWrap">
+    <div class="card" style="border-top:4px solid #16a34a;margin-bottom:10px;padding:10px 14px">
+      <div style="font-size:16px;font-weight:800;color:#0f172a">${headLine}</div>
+      ${sub ? `<p class="hint" style="margin:2px 0 0">${sub}</p>` : ''}
+    </div>
+
+    <!-- Shiriti i Filtrave të Periudhës -->
+    <div class="card-filter-bar" style="display:flex;gap:10px;align-items:center;background:#f8fafc;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;flex-wrap:wrap">
+      <span style="font-weight:bold;font-size:12.5px;color:#1e293b">📅 Filtro Periudhën:</span>
+      <label style="font-size:12px;margin:0;display:flex;align-items:center;gap:4px">Nga: <input type="date" id="scDateFrom" value="${fromD}" style="padding:3px 6px;font-size:12px;border:1px solid #cbd5e1;border-radius:4px"></label>
+      <label style="font-size:12px;margin:0;display:flex;align-items:center;gap:4px">Deri: <input type="date" id="scDateTo" value="${toD}" style="padding:3px 6px;font-size:12px;border:1px solid #cbd5e1;border-radius:4px"></label>
+      <select id="scDocType" style="padding:3px 6px;font-size:12px;border:1px solid #cbd5e1;border-radius:4px">
+        <option value="all" ${docT === 'all' ? 'selected' : ''}>Të gjitha veprimet</option>
+        <option value="invoice" ${docT === 'invoice' ? 'selected' : ''}>Vetëm Blerjet / Faturat</option>
+        <option value="payment" ${docT === 'payment' ? 'selected' : ''}>Vetëm Pagesat / Parapagimet</option>
+        <option value="return" ${docT === 'return' ? 'selected' : ''}>Vetëm Kthimet</option>
+      </select>
+      <button type="button" class="btn small primary" onclick="updatePartyCardFilter('${id}', true)">Apliko filtrin</button>
+      <button type="button" class="btn small" onclick="resetPartyCardFilter('${id}', true)">Pastro</button>
+    </div>
+
+    <!-- KPI Cards Përmbledhëse për Periudhën e përzgjedhur -->
+    <div class="kpis" style="margin-bottom:10px">
+      <div class="kpi"><small>Saldo e mbartur</small><strong>${fmt2(ld.openingBal)} ALL</strong></div>
+      <div class="kpi"><small>Blerje në periudhë</small><strong>${fmt2(ld.totalBilled)} ALL</strong></div>
+      <div class="kpi"><small>Pagesa në periudhë</small><strong>${fmt2(ld.totalPayments + ld.totalPrepayments)} ALL</strong></div>
+      <div class="kpi"><small>Saldo përfundimtare</small><strong style="color:${ld.balColor}">${fmt2(ld.closingBal)} ALL</strong></div>
+    </div>
+
+    <div style="background:#f1f5f9;border-left:4px solid ${ld.balColor};padding:6px 12px;font-size:12px;font-weight:bold;color:${ld.balColor};margin-bottom:10px">
+      ${ld.balLabel} ${fmt2(ld.closingBalAbs)} ALL
+    </div>
+
+    <!-- Tabela me Lëvizjet dhe Saldon Progresive -->
+    <div class="card" style="padding:0;margin:0">
+      <div class="table-wrap" style="border:0;max-height:380px;overflow-y:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Nr.</th>
+              <th>Data</th>
+              <th>Nr. Dok</th>
+              <th>Lloji</th>
+              <th>Përshkrimi</th>
+              <th class="text-right">Debi / Blerje (ALL)</th>
+              <th class="text-right">Kredi / Pagesë (ALL)</th>
+              <th class="text-right">Saldo Progresive</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tableRows}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+
+  modal('Kartela e Furnitorit — ' + esc(s.name), bodyHtml,
+    `<button class="btn" onclick="closeModal()">Mbyll</button>
+     <button class="btn" onclick="entityForm('supplier','${id}')">✎ Ndrysho</button>
+     <button class="btn primary" onclick="newPurchaseForSupplier('${id}')">+ Faturë blerjeje</button>
+     <button class="btn" onclick="paymentForSupplier('${id}')">+ Pagesë</button>
+     <button class="btn" onclick="exportPartyLedgerXlsx('${id}', true, '${fromD}', '${toD}', '${docT}')">📊 Eksporto Excel</button>
+     <button class="btn" style="background:#0284c7;color:#fff;font-weight:bold" onclick="printPartySummaryCard('${id}', true, '${fromD}', '${toD}')">🖨 Printo Përmbledhëse (A4)</button>
+     <button class="btn" style="background:#166534;color:#fff;font-weight:bold" onclick="printPartyAnalyticalCard('${id}', true, '${fromD}', '${toD}', '${docT}')">🖨 Printo Analitike (E Detajuar)</button>`
+  );
+};
+
+// --------------------------------------------------------------------------
+// 5. KARTELA E KLIENTIT ME FILTRA PERIUDHE DHE PRINT DUAL
+// --------------------------------------------------------------------------
+window.customerCard = function(id, fromDate, toDate, docType) {
+  let fromD = fromDate || '';
+  let toD = toDate || '';
+  let docT = docType || 'all';
+
+  if (typeof fromDate === 'string' && ['sales','receipts','prepayments','all'].includes(fromDate)) {
+    docT = (fromDate === 'sales' ? 'invoice' : (fromDate === 'receipts' ? 'payment' : (fromDate === 'prepayments' ? 'payment' : 'all')));
+    fromD = ''; toD = '';
+  }
+
+  let c = by('customers', id);
+  if (!c?.id) return toast('Klienti nuk u gjet');
+
+  let ld = getPartyLedgerData(id, false, fromD, toD, docT);
+  if (!ld) return toast('Gabim gjatë ngarkimit të kartelës së klientit');
+
+  let headLine = [c.code, c.name, c.city || c.country].filter(Boolean).map(esc).join(' &nbsp;·&nbsp; ');
+  let sub = [c.vat ? ('NIPT/VAT: ' + esc(c.vat)) : '', c.contact ? ('Kontakti: ' + esc(c.contact)) : '', c.phone ? ('Tel: ' + esc(c.phone)) : ''].filter(Boolean).join(' &nbsp;·&nbsp; ');
+
+  let tableRows = '';
+  if (ld.openingBal !== 0) {
+    tableRows += `
+      <tr style="background:#f8fafc;font-weight:bold">
+        <td>—</td>
+        <td>${ld.fromD}</td>
+        <td>HAPJE</td>
+        <td colspan="2">Saldo e mbartur para periudhës</td>
+        <td class="text-right">${ld.openingBal > 0 ? fmt2(ld.openingBal) : '—'}</td>
+        <td class="text-right">${ld.openingBal < 0 ? fmt2(-ld.openingBal) : '—'}</td>
+        <td class="text-right" style="color:#166534">${fmt2(ld.openingBal)} ALL</td>
+        <td><span class="pill">Hapje</span></td>
+      </tr>
+    `;
+  }
+
+  tableRows += ld.periodRows.map((r, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td>${esc(r.date || '—')}</td>
+      <td><b>${esc(r.ref || '—')}</b></td>
+      <td>${r.veprimi}</td>
+      <td>${r.desc}</td>
+      <td class="text-right">${r.debit ? fmt2(r.debit) : '—'}</td>
+      <td class="text-right">${r.credit ? fmt2(r.credit) : '—'}</td>
+      <td class="text-right font-bold">${fmt2(r.runningBalance)} ALL</td>
+      <td>${status(r.status || '')}</td>
+    </tr>
+  `).join('') || `<tr><td colspan="9" class="empty">Nuk ka veprime në periudhën e përzgjedhur</td></tr>`;
+
+  let bodyHtml = `
+  <div id="customerCardModalWrap">
+    <div class="card" style="border-top:4px solid #0284c7;margin-bottom:10px;padding:10px 14px">
+      <div style="font-size:16px;font-weight:800;color:#0f172a">${headLine}</div>
+      ${sub ? `<p class="hint" style="margin:2px 0 0">${sub}</p>` : ''}
+    </div>
+
+    <!-- Shiriti i Filtrave të Periudhës -->
+    <div class="card-filter-bar" style="display:flex;gap:10px;align-items:center;background:#f8fafc;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;flex-wrap:wrap">
+      <span style="font-weight:bold;font-size:12.5px;color:#1e293b">📅 Filtro Periudhën:</span>
+      <label style="font-size:12px;margin:0;display:flex;align-items:center;gap:4px">Nga: <input type="date" id="ccDateFrom" value="${fromD}" style="padding:3px 6px;font-size:12px;border:1px solid #cbd5e1;border-radius:4px"></label>
+      <label style="font-size:12px;margin:0;display:flex;align-items:center;gap:4px">Deri: <input type="date" id="ccDateTo" value="${toD}" style="padding:3px 6px;font-size:12px;border:1px solid #cbd5e1;border-radius:4px"></label>
+      <select id="ccDocType" style="padding:3px 6px;font-size:12px;border:1px solid #cbd5e1;border-radius:4px">
+        <option value="all" ${docT === 'all' ? 'selected' : ''}>Të gjitha veprimet</option>
+        <option value="invoice" ${docT === 'invoice' ? 'selected' : ''}>Vetëm Faturat e shitjes</option>
+        <option value="payment" ${docT === 'payment' ? 'selected' : ''}>Vetëm Arkëtimet</option>
+        <option value="return" ${docT === 'return' ? 'selected' : ''}>Vetëm Kthimet</option>
+      </select>
+      <button type="button" class="btn small primary" onclick="updatePartyCardFilter('${id}', false)">Apliko filtrin</button>
+      <button type="button" class="btn small" onclick="resetPartyCardFilter('${id}', false)">Pastro</button>
+    </div>
+
+    <!-- KPI Cards Përmbledhëse për Periudhën e përzgjedhur -->
+    <div class="kpis" style="margin-bottom:10px">
+      <div class="kpi"><small>Saldo e mbartur</small><strong>${fmt2(ld.openingBal)} ALL</strong></div>
+      <div class="kpi"><small>Faturime shitje</small><strong>${fmt2(ld.totalBilled)} ALL</strong></div>
+      <div class="kpi"><small>Arkëtime</small><strong>${fmt2(ld.totalPayments + ld.totalPrepayments)} ALL</strong></div>
+      <div class="kpi"><small>Saldo përfundimtare</small><strong style="color:${ld.balColor}">${fmt2(ld.closingBal)} ALL</strong></div>
+    </div>
+
+    <div style="background:#f1f5f9;border-left:4px solid ${ld.balColor};padding:6px 12px;font-size:12px;font-weight:bold;color:${ld.balColor};margin-bottom:10px">
+      ${ld.balLabel} ${fmt2(ld.closingBalAbs)} ALL
+    </div>
+
+    <!-- Tabela me Lëvizjet dhe Saldon Progresive -->
+    <div class="card" style="padding:0;margin:0">
+      <div class="table-wrap" style="border:0;max-height:380px;overflow-y:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Nr.</th>
+              <th>Data</th>
+              <th>Nr. Dok</th>
+              <th>Lloji</th>
+              <th>Përshkrimi</th>
+              <th class="text-right">Debi (ALL)</th>
+              <th class="text-right">Kredi (ALL)</th>
+              <th class="text-right">Saldo Progresive</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tableRows}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+
+  modal('Kartela e Klientit — ' + esc(c.name), bodyHtml,
+    `<button class="btn" onclick="closeModal()">Mbyll</button>
+     <button class="btn" onclick="customerForm('${id}')">✎ Ndrysho</button>
+     <button class="btn primary" onclick="saleInvoiceForCustomer('${id}')">+ Faturë shitjeje</button>
+     <button class="btn" onclick="receiptFormForCustomer('${id}')">+ Arkëtim</button>
+     <button class="btn" onclick="exportPartyLedgerXlsx('${id}', false, '${fromD}', '${toD}', '${docT}')">📊 Eksporto Excel</button>
+     <button class="btn" style="background:#0284c7;color:#fff;font-weight:bold" onclick="printPartySummaryCard('${id}', false, '${fromD}', '${toD}')">🖨 Printo Përmbledhëse (A4)</button>
+     <button class="btn" style="background:#166534;color:#fff;font-weight:bold" onclick="printPartyAnalyticalCard('${id}', false, '${fromD}', '${toD}', '${docT}')">🖨 Printo Analitike (E Detajuar)</button>`
+  );
+};
+
+
+try {
+  supplierCard = window.supplierCard;
+  customerCard = window.customerCard;
+} catch(e) {}
+</script>
+
 </body></html>
