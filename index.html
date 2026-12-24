@@ -23046,19 +23046,22 @@ try {
 
 <script id="biobes-smart-assistant-engine">
 /* ==========================================================================
-   ZEN365 AI COPILOT — ASISTENTI INTELIGJENT I BIZNESIT (BIOBES ERP)
-   Frymëzuar nga koncepti i Zen365.ai:
-   - "Pyesni. Zen365 përgjigjet nga të dhënat tuaja në kohë reale."
-   - "Zen365 AI përgatit, ju vetëm e miratoni me 1-klik."
-   - Zbulim i pyetjeve: Shitjet, Fitimi, Borxhet (Kush më ka borxh?), Detyrimet (Kujt i kemi borxh?),
-     Stoqet e bimëve mjekësore, TVSH-ja, Paratë në bankë/arkë, Krijimi i faturave me fjalët e tua.
-   - Përsëritje e blerjeve me 1-klik për furnitorët me sasi fikse ose të rregullta.
-   - Shkurtore globale e tastierës: ⌘K / Ctrl+K.
-   - Panel anësor (Slide-over Drawer) modern me modalitet të dyfishtë (Drawer / Fullscreen).
+   ZEN365 AI + ACCOUNTS.AL COPILOT — ASISTENTI FINANCIAR & OPERACIONAL
+   Integron risitë më të përparuara të Zen365.ai dhe Accounts.al:
+   1. Zen365.ai:
+      - "Pyesni. Zen365 përgjigjet nga të dhënat tuaja në kohë reale."
+      - "Zen365 AI propozon, ju miratoni me 1-klik."
+      - Shitjet, Fitimi neto, Debitorët, Kreditorët, Stoqet, TVSH, Likuiditeti.
+      - Diktimi me zë (🎙️) dhe shkurtorja globale ⌘K / Ctrl+K.
+   2. Accounts.al (Sistemi Financiar & Fiskalizimi Shqiptar - DPT/AKSHI):
+      - Menaxhimi i debitit me pagesa të plota ose të pjesshme.
+      - Llogaritësi i kusurit (Cash change calculator) në kohë reale.
+      - Kontrolli i ambalazheve (Thasë bimësh medicinale & paleta druri tek palët).
+      - Propozimi i faturave të shitjes me çmime të dakorduara sipas klientit.
+      - Fiskalizimi i transaksioneve me 1-klik.
    ========================================================================== */
 
 (function() {
-  // Gjendja e bisedës së Zen365 AI
   window.zenChatHistory = window.zenChatHistory || [];
   window.isZenDrawerOpen = false;
   window.isZenFullscreen = false;
@@ -23382,7 +23385,7 @@ try {
     }
   };
 
-  // 7. NDRËRFAQJA ZEN365 AI (SLIDE-OVER DRAWER / MODAL COPILOT)
+  // 7. NDRËRFAQJA ZEN365 AI + ACCOUNTS.AL (SLIDE-OVER DRAWER COPILOT)
   window.ensureZenDrawerInDom = function() {
     if (document.getElementById('zenAiDrawer')) return;
 
@@ -23404,11 +23407,11 @@ try {
           <div>
             <div style="font-size:15px;font-weight:900;letter-spacing:0.3px;display:flex;align-items:center;gap:6px;">
               <span>Zen365 AI</span>
-              <span style="font-size:9.5px;background:#10b981;color:#064e3b;padding:1px 6px;border-radius:12px;font-weight:900;">COPILOT</span>
+              <span style="font-size:9.5px;background:#10b981;color:#064e3b;padding:1px 6px;border-radius:12px;font-weight:900;">ACCOUNTS.AL INTEGRUAR</span>
             </div>
             <div style="font-size:11px;color:#d1fae5;margin-top:1px;display:flex;align-items:center;gap:4px;">
               <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 6px #34d399;"></span>
-              <span>Lidhur me librat e biznesit në kohë reale</span>
+              <span>Lidhur me faturat, librat, TVSH & ambalazhet</span>
             </div>
           </div>
         </div>
@@ -23425,21 +23428,23 @@ try {
 
       <!-- Shiriti i poshtëm me pyetje të shpejta & Input -->
       <div style="padding:10px 14px;background:#ffffff;border-top:1px solid #e2e8f0;flex-shrink:0;">
-        <!-- Chips të pyetjeve të shpejta -->
+        <!-- Chips të pyetjeve të shpejta (Zen365 + Accounts.al) -->
         <div id="zenQuickChips" style="display:flex;gap:5px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:none;">
-          <button type="button" class="btn small" style="background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Sa kemi shitur këtë muaj?')">💬 Sa kemi shitur?</button>
+          <button type="button" class="btn small" style="background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Sa kemi shitur këtë muaj?')">💬 Sa shitëm?</button>
+          <button type="button" class="btn small" style="background:#f0fdf4;border:1px solid #86efac;color:#166534;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Sa fitova këtë muaj?')">💎 Sa fituam?</button>
           <button type="button" class="btn small" style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Kush më ka borxh?')">🔴 Kush ka borxh?</button>
           <button type="button" class="btn small" style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Kujt i kemi borxh / detyrim?')">🔴 Kujt i kemi detyrim?</button>
           <button type="button" class="btn small" style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Çfarë po mbaron në stok?')">📦 Çfarë ka në stok?</button>
+          <button type="button" class="btn small" style="background:#fefce8;border:1px solid #fef08a;color:#854d0e;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Kontrolli i ambalazheve tek klientët dhe furnitorët')">🧺 Ambalazhet (Thasë)</button>
+          <button type="button" class="btn small" style="background:#fdf4ff;border:1px solid #f0abfc;color:#86198f;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Llogarit kusurin dhe pagesën e pjesshme')">💵 Kusuri & Pagesë e Pjesshme</button>
           <button type="button" class="btn small" style="background:#faf5ff;border:1px solid #e9d5ff;color:#6b21a8;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Përsërit blerjen e fundit me 1-klik')">⚡ Përsërit blerjen</button>
           <button type="button" class="btn small" style="background:#f0fdfa;border:1px solid #99f6e4;color:#0f766e;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Sa TVSH kemi për të paguar?')">🏛️ Sa TVSH?</button>
-          <button type="button" class="btn small" style="background:#f1f5f9;border:1px solid #cbd5e1;color:#334155;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Gjendja e bankës dhe arkës')">💰 Banka & Arka</button>
         </div>
 
         <!-- Input-i dhe butonat -->
         <div style="display:flex;gap:8px;align-items:center;">
           <div style="position:relative;flex:1;">
-            <input id="zenChatInput" type="text" placeholder="Pyesni Zen365 AI... (p.sh. Sa shita sot? Kush ka borxh? Blero nga Sokoli)" style="width:100%;border:1.5px solid #cbd5e1;border-radius:8px;padding:9px 36px 9px 12px;font-size:13px;outline:none;box-sizing:border-box;transition:border-color 0.15s;" onfocus="this.style.borderColor='#059669'" onblur="this.style.borderColor='#cbd5e1'" onkeydown="if(event.keyCode===13){event.preventDefault();submitZenQuery();}">
+            <input id="zenChatInput" type="text" placeholder="Pyesni Zen365 AI... (p.sh. Sa fitova? Kush ka borxh? Ambalazhet? Blero nga Sokoli)" style="width:100%;border:1.5px solid #cbd5e1;border-radius:8px;padding:9px 36px 9px 12px;font-size:13px;outline:none;box-sizing:border-box;transition:border-color 0.15s;" onfocus="this.style.borderColor='#059669'" onblur="this.style.borderColor='#cbd5e1'" onkeydown="if(event.keyCode===13){event.preventDefault();submitZenQuery();}">
             <button type="button" id="zenMicBtn" onclick="toggleZenVoiceInput()" title="Regjistro me zë" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:15px;color:#64748b;padding:2px;">🎙️</button>
           </div>
           <button type="button" class="btn primary" style="background:#059669;border-color:#059669;color:#fff;font-weight:800;padding:9px 15px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:4px;" onclick="submitZenQuery()">
@@ -23448,7 +23453,7 @@ try {
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;font-size:10.5px;color:#94a3b8;">
-          <span>💡 Zen365 AI përgatit, ju aprovoni.</span>
+          <span>💡 Zen365 AI propozon, ju miratoni.</span>
           <span>Shkurtorja: <kbd style="background:#e2e8f0;color:#334155;padding:1px 4px;border-radius:3px;font-family:monospace;font-weight:bold;">⌘K</kbd></span>
         </div>
       </div>
@@ -23514,7 +23519,6 @@ try {
     }
   };
 
-  // Përputhshmëri me emrin ekzistues
   window.openBioBesAssistant = function(initialTab) {
     openZenDrawer();
     if (initialTab === 'debts') askZenPrompt('Kujt i kemi borxh / detyrim?');
@@ -23532,17 +23536,17 @@ try {
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
           <span style="font-size:22px;">🤖</span>
           <div>
-            <div style="font-size:14px;font-weight:900;color:#064e3b;">Mirësevini te Zen365 AI</div>
-            <div style="font-size:11.5px;color:#047857;">Asistenti inteligjent i biznesit tuaj BioBes</div>
+            <div style="font-size:14px;font-weight:900;color:#064e3b;">Mirësevini te Zen365 AI & Accounts.al</div>
+            <div style="font-size:11.5px;color:#047857;">Asistenti inteligjent financiar & operacional i biznesit tuaj</div>
           </div>
         </div>
         <div style="font-size:12.5px;color:#334155;line-height:1.45;margin-bottom:12px;">
-          Pyesni si të pyesnit një njeri: <i>"Sa kam shitur sot?", "Kush më ka borxh?", "Çfarë po mbaron në stok?"</i>, ose krijoni një faturë blerjeje me fjalët tuaja.
+          Pyesni si të pyesnit një njeri: <i>"Sa fitova këtë muaj?", "Kush më ka borxh?", "Sa ambalazhe/thasë kemi jashtë?", "Llogarit kusurin"</i>, ose krijoni një faturë blerjeje me fjalët tuaja.
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:11px;">
-          <span style="background:#f0fdf4;color:#166534;padding:3px 8px;border-radius:12px;font-weight:700;">✓ Të dhëna reale nga libri kontabël</span>
-          <span style="background:#eff6ff;color:#1e40af;padding:3px 8px;border-radius:12px;font-weight:700;">✓ Propozon & ju miratoni me 1-klik</span>
-          <span style="background:#fef3c7;color:#92400e;padding:3px 8px;border-radius:12px;font-weight:700;">✓ 100% e sigurt & e verifikuar</span>
+          <span style="background:#f0fdf4;color:#166534;padding:3px 8px;border-radius:12px;font-weight:700;">✓ Zen365 AI: Llogaritje & Propozim 1-Klik</span>
+          <span style="background:#eff6ff;color:#1e40af;padding:3px 8px;border-radius:12px;font-weight:700;">✓ Accounts.al: Ambalazhe & Pagesa të Pjesshme</span>
+          <span style="background:#fef3c7;color:#92400e;padding:3px 8px;border-radius:12px;font-weight:700;">✓ DPT/Fiskalizim i integruar</span>
         </div>
       </div>
     `;
@@ -23570,7 +23574,7 @@ try {
           <div style="align-self:flex-start;max-width:94%;background:#ffffff;color:#0f172a;padding:12px 14px;border-radius:14px 14px 14px 2px;font-size:13px;border:1px solid #e2e8f0;box-shadow:0 2px 10px rgba(0,0,0,0.03);line-height:1.4;">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
               <span style="font-weight:800;font-size:11.5px;color:#065f46;display:flex;align-items:center;gap:4px;">
-                <span>🤖 Zen365 AI</span>
+                <span>🤖 Zen365 AI Copilot</span>
               </span>
               <span style="font-size:10px;color:#94a3b8;">${esc(msg.time || '')}</span>
             </div>
@@ -23595,7 +23599,7 @@ try {
     submitZenQuery();
   };
 
-  // 9. MOTORI I PËRPUNIMIT TË PYETJEVE ZEN365 AI
+  // 9. MOTORI I PËRPUNIMIT TË PYETJEVE ZEN365 AI + ACCOUNTS.AL
   window.submitZenQuery = function() {
     let inp = document.getElementById('zenChatInput');
     if (!inp) return;
@@ -23604,7 +23608,6 @@ try {
 
     inp.value = '';
 
-    // Regjistro pyetjen e përdoruesit
     window.zenChatHistory.push({
       role: 'user',
       text: query,
@@ -23612,14 +23615,13 @@ try {
     });
     renderZenChatMessages();
 
-    // Shfaq gjendjen "duke analizuar..."
     let stream = document.getElementById('zenChatStream');
     let thinkingId = 'zenThinking_' + Date.now();
     if (stream) {
       let thinkEl = document.createElement('div');
       thinkEl.id = thinkingId;
       thinkEl.style.cssText = 'align-self:flex-start;max-width:90%;background:#f1f5f9;color:#475569;padding:8px 12px;border-radius:12px;font-size:12px;font-style:italic;display:flex;align-items:center;gap:6px;';
-      thinkEl.innerHTML = '<span>⏳ Zen365 AI po analizon të dhënat në kohë reale...</span>';
+      thinkEl.innerHTML = '<span>⏳ Zen365 AI po analizon të dhënat e biznesit në kohë reale...</span>';
       stream.appendChild(thinkEl);
       stream.scrollTop = stream.scrollHeight;
     }
@@ -23637,61 +23639,380 @@ try {
     }, 280);
   };
 
-  // Zgjedhës i përgjigjes sipas fjalëve kyçe dhe pyetjeve të biznesit
+  // Zgjedhës i përgjigjes sipas fjalëve kyçe (Zen365 AI + Accounts.al)
   window.processZenAiQuery = function(qRaw) {
     let q = qRaw.toLowerCase().trim();
 
-    // 1. Pyetje: "Sa kam shitur sot?", "Sa shitëm këtë muaj?", "Shitjet"
+    // 1. Inovacioni Accounts.al: Kontrolli i ambalazheve (Thasë & Paleta)
+    if (q.includes('ambalazh') || q.includes('thas') || q.includes('palet') || q.includes('kuti')) {
+      return generatePackagingZenAnswer();
+    }
+
+    // 2. Inovacioni Accounts.al: Llogaritësi i kusurit & pagesa e pjesshme
+    if (q.includes('kusur') || q.includes('pjesshm') || q.includes('kusuri') || q.includes('pjesesh')) {
+      return generateChangeAndPartialPaymentZenAnswer(q);
+    }
+
+    // 3. Inovacioni Zen365: "Sa fitova këtë muaj?", "Fitimi neto", "Margjina"
+    if (q.includes('fitim') || q.includes('fitova') || q.includes('fituam') || q.includes('margjin') || q.includes('humbj') || q.includes('marzh')) {
+      return generateProfitZenAnswer();
+    }
+
+    // 4. Pyetje: "Sa kam shitur sot?", "Sa shitëm këtë muaj?", "Shitjet"
     if (q.includes('shit') || q.includes('të hyra') || q.includes('faturuar') || q.includes('arkëtu')) {
       return generateSalesZenAnswer(q);
     }
 
-    // 2. Pyetje: "Kush më ka borxh?", "Borxhet e klientëve", "Kush s'ka paguar"
+    // 5. Pyetje: "Kush më ka borxh?", "Borxhet e klientëve", "Kush s'ka paguar"
     if (q.includes('borxh') && (q.includes('kush') || q.includes('klient') || q.includes('më ka') || q.includes('na ka'))) {
       return generateCustomerReceivablesZenAnswer();
     }
 
-    // 3. Pyetje: "Kujt i kemi borxh?", "Detyrimet", "Kujt kemi për të paguar", "Furnitorët"
+    // 6. Pyetje: "Kujt i kemi borxh?", "Detyrimet", "Kujt kemi për të paguar", "Furnitorët"
     if (q.includes('detyrim') || q.includes('kreditor') || (q.includes('borxh') && (q.includes('kujt') || q.includes('furnitor') || q.includes('kemi')))) {
       return generateSupplierPayablesZenAnswer();
     }
 
-    // 4. Pyetje: "Çfarë po mbaron në stok?", "Stoku", "Sa bimë kemi", "Magazina"
+    // 7. Pyetje: "Çfarë po mbaron në stok?", "Stoku", "Sa bimë kemi", "Magazina"
     if (q.includes('stok') || q.includes('mbaron') || q.includes('magazin') || q.includes('bim') || q.includes('kg')) {
       return generateStockZenAnswer();
     }
 
-    // 5. Pyetje: "Sa TVSH kemi për të paguar?", "Tatimet", "TVSH"
+    // 8. Pyetje: "Sa TVSH kemi për të paguar?", "Tatimet", "TVSH"
     if (q.includes('tvsh') || q.includes('tatim')) {
       return generateVatZenAnswer();
     }
 
-    // 6. Pyetje: "Paratë në bankë dhe arkë", "Banka", "Likuiditeti", "Paratë"
+    // 9. Pyetje: "Paratë në bankë dhe arkë", "Banka", "Likuiditeti", "Paratë"
     if (q.includes('bank') || q.includes('ark') || q.includes('para') || q.includes('lek')) {
       return generateCashBankZenAnswer();
     }
 
-    // 7. Komandë: "Përsërit blerjen nga [Emri]", "Blero nga [Emri]", "Faturë për [Emri]"
+    // 10. Shitje për klient specifik: "Faturë shitjeje për [Klientin]", "Shitje për [Klientin]"
+    let matchedCust = (state.customers || []).find(c => {
+      let name = (c.name || '').toLowerCase();
+      let code = (c.code || '').toLowerCase();
+      return q.includes(name) || name.split(' ').some(part => part.length >= 4 && q.includes(part)) || code === q;
+    });
+
+    if (matchedCust && (q.includes('shit') || q.includes('fatur') || q.includes('porosi') || q.includes('bëj') || q.includes('bej'))) {
+      return generateSaleProposalZenAnswer(matchedCust);
+    }
+
+    // 11. Blerje për furnitor specifik: "Përsërit blerjen nga [Emri]", "Blero nga [Emri]"
     let matchedSup = (state.suppliers || []).find(s => {
       let name = (s.name || '').toLowerCase();
       let code = (s.code || '').toLowerCase();
       return q.includes(name) || name.split(' ').some(part => part.length >= 4 && q.includes(part)) || code === q;
     });
 
-    if (matchedSup || q.includes('përsërit') || q.includes('perserit') || q.includes('faturë e re') || q.includes('blerje')) {
+    if (matchedSup || q.includes('përsërit') || q.includes('perserit') || q.includes('blerje')) {
       return generateReorderZenAnswer(matchedSup);
     }
 
-    // 8. Përmbledhje e përgjithshme e ditës / ekzekutive
+    // 12. Përmbledhje ekzekutive e biznesit
     if (q.includes('përmbledhje') || q.includes('raport') || q.includes('biznesi') || q.includes('pasqyr')) {
       return generateExecutiveSummaryZenAnswer();
     }
 
-    // Default: Kërkim i përgjithshëm inteligjent
     return generateGeneralZenAnswer(qRaw);
   };
 
-  // A. PËRGJIGJA PËR SHITJET (Zen365 Sales KPI Card)
+  // =========================================================================
+  // ACCOUNTS.AL & ZEN365 EXPORTED REUSABLE ENGINES
+  // =========================================================================
+
+  // Helper 1: Packaging Balances (Accounts.al Innovation)
+  window.calculatePackagingBalances = function() {
+    let totalBagsWeighed = (state.weighings || []).reduce((a, w) => a + (+w.bags || 0), 0);
+    let totalBagsPackaged = (state.packagings || []).reduce((a, p) => a + (+p.bags || 0), 0);
+    let totalPalletsShipped = (state.shipments || []).reduce((a, s) => a + (+s.pallets || 0), 0);
+
+    let supBagsMap = {};
+    (state.weighings || []).forEach(w => {
+      let supId = w.supplier || 'Të tjerë';
+      if (!supBagsMap[supId]) supBagsMap[supId] = { bags: 0, weight: 0 };
+      supBagsMap[supId].bags += (+w.bags || 0);
+      supBagsMap[supId].weight += (+w.net || 0);
+    });
+
+    let custPalletMap = {};
+    (state.shipments || []).forEach(s => {
+      let custId = s.customer || 'Të tjerë';
+      if (!custPalletMap[custId]) custPalletMap[custId] = { pallets: 0 };
+      custPalletMap[custId].pallets += (+s.pallets || 0);
+    });
+
+    return {
+      totalBagsWeighed,
+      totalBagsPackaged,
+      totalPalletsShipped,
+      suppliers: supBagsMap,
+      customers: custPalletMap
+    };
+  };
+
+  // Helper 2: Cash Change Calculator (Accounts.al Innovation)
+  window.calculateCashChange = function(totalAmount, cashTendered) {
+    let tot = +totalAmount || 0;
+    let paid = +cashTendered || 0;
+    let diff = paid - tot;
+    return {
+      totalAmount: tot,
+      cashTendered: paid,
+      change: diff >= 0 ? diff : 0,
+      remainingDebt: diff < 0 ? -diff : 0,
+      isPartial: diff < 0
+    };
+  };
+
+  // Helper 3: Customer Agreed Sales Price (Accounts.al Custom Price List Innovation)
+  window.suggestSalesPriceForCustomer = function(customerId, productId) {
+    let c = typeof by === 'function' ? by('customers', customerId) : (state.customers || []).find(x => x.id === customerId);
+    let p = typeof by === 'function' ? by('products', productId) : (state.products || []).find(x => x.id === productId);
+    let agreed = (c && c.priceList && c.priceList[productId]) || (c && c.customPrices && c.customPrices[productId]);
+    if (agreed) return { unitPrice: agreed, source: 'dakorduar' };
+
+    let lastSale = (typeof salesInvoices === 'function' ? salesInvoices() : (state.salesInvoices || []))
+      .filter(f => f && f.customer === customerId && f.status !== 'Anuluar')
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+    let row = lastSale && (lastSale.items || lastSale.lines || []).find(it => it.product === productId);
+    if (row && row.price) return { unitPrice: row.price, source: 'fatura_fundit' };
+
+    return { unitPrice: (p && (p.salesPrice || p.price)) || 320, source: 'katalog' };
+  };
+
+  // Helper 4: Net Profit & Margins (Zen365 Profit Intelligence)
+  window.calculateNetProfitMetrics = function(monthFilter) {
+    let now = new Date();
+    let curMonthStr = monthFilter || now.toISOString().slice(0, 7);
+
+    let sales = (typeof salesInvoices === 'function' ? salesInvoices() : (state.salesInvoices || []))
+      .filter(f => f && f.status !== 'Anuluar' && (!monthFilter || String(f.date).startsWith(curMonthStr)));
+    let purch = (typeof purchaseInvoices === 'function' ? purchaseInvoices() : (state.purchaseInvoices || []))
+      .filter(f => f && f.status !== 'Anuluar' && (!monthFilter || String(f.invoiceDate || f.date).startsWith(curMonthStr)));
+    let exp = (state.expenses || []).filter(e => e && e.status !== 'Anuluar' && (!monthFilter || String(e.date || '').startsWith(curMonthStr)));
+
+    let totalRevenue = sales.reduce((a, f) => a + toALL(f.subtotal || f.total, f.currency, f.exchangeRate), 0);
+    let totalCOGS = purch.reduce((a, f) => a + toALL(f.subtotal || f.total, f.currency, f.exchangeRate), 0);
+    let totalExpenses = exp.reduce((a, e) => a + (+e.amount || 0), 0);
+
+    let grossProfit = totalRevenue - totalCOGS;
+    let netProfit = grossProfit - totalExpenses;
+    let netMarginPct = totalRevenue > 0 ? (netProfit / totalRevenue) * 100 : 0;
+
+    return {
+      totalRevenue,
+      totalCOGS,
+      totalExpenses,
+      grossProfit,
+      netProfit,
+      netMarginPct: Math.round(netMarginPct * 10) / 10
+    };
+  };
+
+  // A. FITIMI NETO & MARGJINA (Zen365 Net Profit & Cost Breakdown)
+  function generateProfitZenAnswer() {
+    let now = new Date();
+    let metrics = window.calculateNetProfitMetrics();
+    let rev = metrics.totalRevenue;
+    let cogs = metrics.totalCOGS;
+    let opex = metrics.totalExpenses;
+    let grossProfit = metrics.grossProfit;
+    let netProfit = metrics.netProfit;
+    let margin = metrics.netMarginPct;
+
+    return {
+      text: `Analiza e Fitimit Neto: Të hyrat: ${fmt2(rev)} ALL, Blerjet: ${fmt2(cogs)} ALL, Shpenzimet: ${fmt2(opex)} ALL. FITIMI NETO: ${fmt2(netProfit)} ALL (Marzhi Neto: ${margin.toFixed(1)}%).`,
+      html: `
+        <div>
+          <div style="font-weight:bold;color:#0f172a;margin-bottom:6px;">
+            💎 Analiza e Fitimit Neto & Performanca Financiare — ${now.toLocaleDateString('sq-AL', { month: 'long', year: 'numeric' })}
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:8px;">
+              <small style="color:#166534;font-size:10px;font-weight:bold;">FITIMI NETO</small>
+              <b style="display:block;font-size:17px;color:${netProfit>=0?'#15803d':'#b91c1c'};margin-top:2px;">${fmt2(netProfit)} ALL</b>
+              <span style="font-size:10.5px;color:#166534;">Marzhi Neto: <b>${margin.toFixed(1)}%</b></span>
+            </div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:8px;">
+              <small style="color:#475569;font-size:10px;font-weight:bold;">FITIMI BRUTO</small>
+              <b style="display:block;font-size:17px;color:#0f172a;margin-top:2px;">${fmt2(grossProfit)} ALL</b>
+              <span style="font-size:10.5px;color:#64748b;">Të hyrat − Blerjet e mallit</span>
+            </div>
+          </div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:8px;line-height:1.4;">
+            <div style="display:flex;justify-content:space-between;">
+              <span>(+) Të hyrat e faturuara:</span>
+              <b style="color:#15803d;">${fmt2(rev)} ALL</b>
+            </div>
+            <div style="display:flex;justify-content:space-between;">
+              <span>(-) Blerje lëndë e parë (bimë):</span>
+              <b style="color:#b91c1c;">${fmt2(cogs)} ALL</b>
+            </div>
+            <div style="display:flex;justify-content:space-between;">
+              <span>(-) Shpenzime operative:</span>
+              <b style="color:#b91c1c;">${fmt2(opex)} ALL</b>
+            </div>
+          </div>
+          <div style="font-size:11px;color:#64748b;margin-bottom:6px;">
+            Llogaritur sipas parimit kontabël të të ardhurave dhe shpenzimeve të periudhës (Zen365 Profit Analytics).
+          </div>
+        </div>
+      `
+    };
+  }
+
+  // B. KONTROLLI I AMBALAZHEVE (Inovacioni Accounts.al: Thasë & Paleta)
+  function generatePackagingZenAnswer() {
+    let pkg = window.calculatePackagingBalances();
+    let totalBagsWeighed = pkg.totalBagsWeighed;
+    let totalPalletsShipped = pkg.totalPalletsShipped;
+
+    let supRows = Object.keys(pkg.suppliers).slice(0, 4).map(sId => {
+      let s = (typeof by === 'function' ? by('suppliers', sId) : null);
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #f1f5f9;font-size:12px;">
+          <div>
+            <b>${esc(s ? s.name : sId)}</b>
+            <span style="font-size:10.5px;color:#64748b;display:block;">${n(pkg.suppliers[sId].weight)} kg bimë dorëzuar</span>
+          </div>
+          <b style="color:#0f172a;font-size:12.5px;">${n(pkg.suppliers[sId].bags)} Thasë Jute</b>
+        </div>
+      `;
+    }).join('');
+
+    return {
+      text: `KONTROLLI I AMBALAZHEVE (Accounts.al Innovation): Gjithsej ${n(totalBagsWeighed)} Thasë Jute në hyrje dhe ${n(totalPalletsShipped)} Paleta druri eksporti.`,
+      html: `
+        <div>
+          <div style="background:#fefce8;border-left:3.5px solid #eab308;padding:8px 10px;border-radius:4px;margin-bottom:8px;">
+            <div style="font-weight:900;color:#854d0e;font-size:12.5px;">🧺 KONTROLLI I AMBALAZHEVE (ACCOUNTS.AL INNOVATION)</div>
+            <div style="font-size:11px;color:#713f12;margin-top:1px;">Menaxhimi i thasëve të bimëve medicinale (Thasë Jute) dhe paletave tek palët</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:8px;border-radius:6px;">
+              <small style="color:#475569;font-size:10px;font-weight:bold;">THASË JUTE NË HYRJE</small>
+              <b style="display:block;font-size:15px;color:#0f172a;margin-top:2px;">${n(totalBagsWeighed)} Thasë Jute</b>
+            </div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:8px;border-radius:6px;">
+              <small style="color:#475569;font-size:10px;font-weight:bold;">PALETA DRURI EKSPORTI</small>
+              <b style="display:block;font-size:15px;color:#0f172a;margin-top:2px;">${n(totalPalletsShipped)} Paleta</b>
+            </div>
+          </div>
+          <div style="margin-bottom:8px;">
+            <div style="font-size:11.5px;font-weight:bold;color:#334155;margin-bottom:4px;">Thasët sipas furnitorëve kryesorë:</div>
+            ${supRows || '<div style="color:#64748b;font-size:11.5px;">Nuk ka ambalazhe të regjistruara.</div>'}
+          </div>
+          <button class="btn small" style="padding:4px 10px;font-size:11.5px;" onclick="closeZenDrawer();go('warehouse');">Lëvizjet e Magazinës</button>
+        </div>
+      `
+    };
+  }
+
+  // C. LLOGARITËSI I KUSURIT DHE PAGESAT E PJESSHME (Inovacioni Accounts.al)
+  function generateChangeAndPartialPaymentZenAnswer(q) {
+    let nums = (q || '').match(/\b\d+([.,]\d+)?\b/g);
+    let tot = 10000;
+    let paid = 12000;
+    if (nums && nums.length >= 2) {
+      tot = parseFloat(nums[0].replace(',', ''));
+      paid = parseFloat(nums[1].replace(',', ''));
+    }
+    let res = window.calculateCashChange(tot, paid);
+    let isFull = !res.isPartial;
+
+    return {
+      text: `Llogaritësi i kusurit: Vlera ${fmt2(tot)} ALL, Paguar ${fmt2(paid)} ALL. ${isFull ? 'Kusuri për t\'u kthyer: ' + fmt2(res.change) + ' ALL.' : 'Mbetet detyrim: ' + fmt2(res.remainingDebt) + ' ALL.'}`,
+      html: `
+        <div>
+          <div style="background:#fdf4ff;border-left:3.5px solid #c026d3;padding:8px 10px;border-radius:4px;margin-bottom:8px;">
+            <div style="font-weight:900;color:#86198f;font-size:12.5px;">💵 LLOGARITËSI I KUSURIT DHE PAGESËS SË PJESSHME (ACCOUNTS.AL)</div>
+            <div style="font-size:11px;color:#701a75;margin-top:1px;">Llogaritje automatike e kthimit të parave dhe menaxhimit të debitit</div>
+          </div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-bottom:8px;font-size:12px;">
+            <div style="margin-bottom:6px;">
+              <label style="font-weight:bold;display:block;margin-bottom:2px;">Vlera e faturës (ALL):</label>
+              <input id="zenCalcTot" type="number" value="${tot}" style="width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:6px;font-size:13px;" oninput="updateZenChangeCalc()">
+            </div>
+            <div style="margin-bottom:8px;">
+              <label style="font-weight:bold;display:block;margin-bottom:2px;">Shuma e paguar me para në dorë (Cash):</label>
+              <input id="zenCalcPaid" type="number" value="${paid}" style="width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:6px;font-size:13px;" oninput="updateZenChangeCalc()">
+            </div>
+            <div id="zenCalcResult" style="background:#ffffff;border:1.5px solid ${isFull ? '#10b981' : '#dc2626'};border-radius:6px;padding:8px 10px;font-weight:bold;font-size:13px;color:${isFull ? '#15803d' : '#b91c1c'};">
+              ${isFull ? `🟢 Kusuri për t'u kthyer: <b>${fmt2(res.change)} ALL</b> (Pagesë e plotë)` : `🔴 Pagesë e pjesshme: Mbetet borxh debitori: <b>${fmt2(res.remainingDebt)} ALL</b>`}
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn small primary" style="background:#059669;padding:4px 10px;font-size:11.5px;" onclick="closeZenDrawer();typeof receiptForm==='function'?receiptForm():go('payments');">+ Regjistro në Arkë</button>
+            <button class="btn small" style="padding:4px 10px;font-size:11.5px;" onclick="closeZenDrawer();go('payments');">Pagesat</button>
+          </div>
+        </div>
+      `
+    };
+  }
+
+  // Llogaritja dinamike e kusurit në kartë
+  window.updateZenChangeCalc = function() {
+    let totEl = document.getElementById('zenCalcTot');
+    let paidEl = document.getElementById('zenCalcPaid');
+    let resEl = document.getElementById('zenCalcResult');
+    if (!totEl || !paidEl || !resEl) return;
+
+    let tot = +totEl.value || 0;
+    let paid = +paidEl.value || 0;
+    let res = window.calculateCashChange(tot, paid);
+
+    if (!res.isPartial) {
+      resEl.style.borderColor = '#10b981';
+      resEl.style.color = '#15803d';
+      resEl.innerHTML = `🟢 Kusuri për t'u kthyer klientit: <b>${fmt2(res.change)} ALL</b> (Pagesë e plotë)`;
+    } else {
+      resEl.style.borderColor = '#dc2626';
+      resEl.style.color = '#b91c1c';
+      resEl.innerHTML = `🔴 Pagesë e pjesshme: Mbetet borxh debitori: <b>${fmt2(res.remainingDebt)} ALL</b>`;
+    }
+  };
+
+  // D. PROPOZIMI I FATURËS SË SHITJES PËR KLIENTËT ("Zen365 AI përgatit, ju aprovoni")
+  function generateSaleProposalZenAnswer(c) {
+    let p = (state.products || [])[0] || { id: 'P101', name: 'Sherëbelë (Salvia officinalis)' };
+    let priceSuggestion = window.suggestSalesPriceForCustomer(c.id, p.id);
+    let pPrice = priceSuggestion.unitPrice;
+    let pName = p.name;
+    let pCur = c.country === 'Albania' ? 'ALL' : 'EUR';
+
+    return {
+      text: `Zen365 AI: Propozim Fature Shitjeje për ${c.name}.`,
+      html: `
+        <div style="background:linear-gradient(135deg,#f0fdf4 0%,#ecfdf5 100%);border:1.5px solid #10b981;border-radius:8px;padding:12px;box-shadow:0 2px 6px rgba(16,185,129,0.15);">
+          <div style="font-weight:900;color:#065f46;font-size:12.5px;margin-bottom:4px;display:flex;align-items:center;gap:5px;">
+            <span>⚡ Propozim Fature Shitjeje (Accounts.al Price List)</span>
+            <span style="background:#10b981;color:#fff;font-size:9px;padding:1px 5px;border-radius:4px;">DPT/Fiskalizim</span>
+          </div>
+          <div style="font-size:12px;color:#0f172a;margin-bottom:6px;line-height:1.4;">
+            <b>Klienti:</b> ${esc(c.name)} (${esc(c.country || 'Shqipëri')})<br>
+            • <b>Produkti:</b> ${esc(pName)}<br>
+            • <b>Çmimi i dakorduar:</b> ${fmt2(pPrice)} ${pCur}/kg <span style="color:#059669;font-size:10.5px;">(${priceSuggestion.source === 'dakorduar' ? 'Listë e dakorduar' : 'Historik'})</span><br>
+            • <b>Përllogaritja:</b> Faturë Tatimore Zyrtare me Kuti DPT & QR
+          </div>
+          <div style="font-size:11px;color:#047857;margin-bottom:10px;">
+            <i>Ju miratoni para fiskalizimit me 1-klik:</i>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn small" style="background:#059669;color:#fff;font-weight:800;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;" onclick="closeZenDrawer();typeof salesInvoiceForm==='function'?salesInvoiceForm('${c.id}'):(typeof saleInvoiceForCustomer==='function'?saleInvoiceForCustomer('${c.id}'):saleInvoiceForm());">
+              ⚡ Mirato & Krijo Faturën (1-Klik)
+            </button>
+            <button class="btn small" style="padding:6px 10px;" onclick="closeZenDrawer();customerCard('${c.id}')">
+              Kartela
+            </button>
+          </div>
+        </div>
+      `
+    };
+  }
+
+  // E. PËRGJIGJA PËR SHITJET (Zen365 Sales KPI Card)
   function generateSalesZenAnswer(q) {
     let sales = (typeof salesInvoices === 'function' ? salesInvoices() : (state.salesInvoices || [])).filter(f => f && f.status !== 'Anuluar');
     let now = new Date();
@@ -23737,7 +24058,7 @@ try {
     };
   }
 
-  // B. PËRGJIGJA PËR BORXHET E KLIENTËVE (Kush më ka borxh?)
+  // F. BORXHET E KLIENTËVE (Kush më ka borxh?)
   function generateCustomerReceivablesZenAnswer() {
     let debtors = (state.customers || []).map(c => {
       let ld = (typeof getPartyLedgerData === 'function') ? getPartyLedgerData(c.id, false) : null;
@@ -23781,7 +24102,7 @@ try {
     };
   }
 
-  // C. PËRGJIGJA PËR DETYRIMET NDAJ FURNITORËVE (Kujt i kemi borxh?)
+  // G. DETYRIMET NDAJ FURNITORËVE (Kujt i kemi borxh?)
   function generateSupplierPayablesZenAnswer() {
     let creditors = (state.suppliers || []).map(s => {
       let ld = (typeof getPartyLedgerData === 'function') ? getPartyLedgerData(s.id, true) : null;
@@ -23827,7 +24148,7 @@ try {
     };
   }
 
-  // D. PËRGJIGJA PËR STOKUN (Stoqet e Bimëve)
+  // H. STOKU I BIMËVE (Stoqet në Magazinë)
   function generateStockZenAnswer() {
     let lotMap = {};
     (state.lots || []).filter(l => l && l.status !== 'I mbyllur').forEach(l => {
@@ -23875,7 +24196,7 @@ try {
     };
   }
 
-  // E. PËRGJIGJA PËR TVSH-NË
+  // I. TVSH-JA
   function generateVatZenAnswer() {
     let now = new Date();
     let curMonth = now.toISOString().slice(0, 7);
@@ -23914,12 +24235,9 @@ try {
     };
   }
 
-  // F. PËRGJIGJA PËR BANKËN DHE ARKËN
+  // J. BANKA DHE ARKA
   function generateCashBankZenAnswer() {
     let banks = state.bankAccounts || [];
-    let payments = state.payments || [];
-    let receipts = state.customerPayments || [];
-
     return {
       text: `Gjendja e likuiditetit: ${banks.length} llogari bankare të lidhura.`,
       html: `
@@ -23937,7 +24255,7 @@ try {
     };
   }
 
-  // G. VEPRIMI I BËRË GATI: REORDER ME 1-KLIK ("Zen365 AI përgatit, ju aprovoni")
+  // K. REORDER ME 1-KLIK ("Zen365 AI përgatit, ju aprovoni")
   function generateReorderZenAnswer(sup) {
     if (!sup) {
       let supsWithPurchases = (state.suppliers || []).map(s => ({ s, p: getSupplierLastPurchaseData(s.id) }))
@@ -24019,7 +24337,7 @@ try {
     };
   }
 
-  // H. PËRMBLEDHJA EKZEKUTIVE E BIZNESIT (Zen365 Executive Snapshot)
+  // L. PËRMBLEDHJA EKZEKUTIVE E BIZNESIT (Zen365 Executive Snapshot)
   function generateExecutiveSummaryZenAnswer() {
     let sales = (typeof salesInvoices === 'function' ? salesInvoices() : (state.salesInvoices || [])).filter(f => f && f.status === 'Konfirmuar');
     let purch = (typeof purchaseInvoices === 'function' ? purchaseInvoices() : (state.purchaseInvoices || [])).filter(f => f && f.status === 'Konfirmuar');
@@ -24070,7 +24388,7 @@ try {
     };
   }
 
-  // I. PËRGJIGJA E PËRGJITHSHME
+  // M. PËRGJIGJA E PËRGJITHSHME
   function generateGeneralZenAnswer(q) {
     return {
       text: `Zen365 AI e analizoi kërkesën tuaj.`,
@@ -24082,9 +24400,11 @@ try {
             Provoni të pyesni për financat, borxhet ose veprimet me 1-klik:
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:4px;">
-            <button class="btn small" style="font-size:11px;" onclick="askZenPrompt('Sa kemi shitur këtë muaj?')">Sa kemi shitur?</button>
+            <button class="btn small" style="font-size:11px;" onclick="askZenPrompt('Sa kam shitur sot?')">Sa shita sot?</button>
+            <button class="btn small" style="font-size:11px;" onclick="askZenPrompt('Sa fitova këtë muaj?')">Sa fitova?</button>
             <button class="btn small" style="font-size:11px;" onclick="askZenPrompt('Kush më ka borxh?')">Kush më ka borxh?</button>
             <button class="btn small" style="font-size:11px;" onclick="askZenPrompt('Kujt i kemi borxh / detyrim?')">Kujt i kemi detyrim?</button>
+            <button class="btn small" style="font-size:11px;" onclick="askZenPrompt('Kontrolli i ambalazheve tek klientët dhe furnitorët')">Ambalazhet (Thasë)</button>
             <button class="btn small" style="font-size:11px;" onclick="askZenPrompt('Përsërit blerjen e fundit me 1-klik')">Përsërit blerjen</button>
           </div>
         </div>
@@ -24092,7 +24412,7 @@ try {
     };
   }
 
-  // 10. RECONGITION VOCAL / ZËRI (Web Speech API)
+  // 10. RECOGNITION VOCAL / ZËRI (Web Speech API)
   window.toggleZenVoiceInput = function() {
     let SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -24158,7 +24478,7 @@ try {
     });
   }
 
-  console.log('Zen365 AI Copilot u ngarkua me sukses (Drejto biznesin me AI · ⌘K)');
+  console.log('Zen365 AI + Accounts.al Copilot aktiv (Drejto biznesin me AI · ⌘K)');
 })();
 
 </script>

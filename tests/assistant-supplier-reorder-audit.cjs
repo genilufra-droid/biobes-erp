@@ -146,7 +146,8 @@ const testState = {
   ],
   customers: [
     { id: 'C1', code: 'C01', name: 'Nutreco Switzerland GmbH', country: 'Switzerland', balance: 450000 },
-    { id: 'C2', code: 'C02', name: 'Alfred Galke GmbH', country: 'Germany', balance: 0 }
+    { id: 'C2', code: 'C02', name: 'Alfred Galke GmbH', country: 'Germany', balance: 0 },
+    { id: 'C3', code: 'C03', name: 'AgroExport Sh.p.k', country: 'Albania', balance: 0, priceList: { 'P101': 1200 } }
   ],
   products: [
     { id: 'P101', code: '101', name: 'Sherëbelë', purchasePrice: 180 },
@@ -187,7 +188,19 @@ const testState = {
       status: 'Konfirmuar'
     }
   ],
-  weighings: [],
+  weighings: [
+    { id: 'W1', supplier: 'S1', product: 'P105', net: 1200, bags: 24, date: '2026-09-08' },
+    { id: 'W2', supplier: 'S2', product: 'P101', net: 500, bags: 10, date: '2026-09-10' }
+  ],
+  shipments: [
+    { id: 'SH1', customer: 'C1', pallets: 4, date: '2026-09-15' }
+  ],
+  packagings: [
+    { id: 'PKG1', bags: 34, date: '2026-09-11' }
+  ],
+  expenses: [
+    { id: 'EXP1', amount: 35000, date: '2026-09-05', status: 'Paguar' }
+  ],
   payments: [],
   customerPayments: [],
   supplierTemplates: {},
@@ -352,6 +365,52 @@ assert.ok(execAns.html.includes('SHITJET TOTAL'), 'Missing sales KPI block');
 assert.ok(execAns.html.includes('DETYRIMET HAPUR'), 'Missing liabilities KPI block');
 console.log('✓ Zen365 AI correctly generated full executive business snapshot');
 
+// 8. Test Accounts.al Innovations
+
+// H. Accounts.al Innovation 1: Kontrolli i Ambalazheve (Packaging Tracking)
+const ambalazheData = ctx.calculatePackagingBalances();
+assert.ok(ambalazheData.suppliers, 'Packaging balances must track suppliers');
+assert.ok(ambalazheData.customers, 'Packaging balances must track customers');
+const ambAns = ctx.processZenAiQuery('ambalazhe tek klientët dhe furnitorët');
+assert.ok(ambAns.html.includes('KONTROLLI I AMBALAZHEVE') || ambAns.html.includes('Accounts.al Innovation'), 'Missing ambalazhe heading');
+assert.ok(ambAns.html.includes('Thasë Jute') || ambAns.html.includes('Paleta'), 'Ambalazhe types must be listed');
+console.log('✓ Accounts.al Kontrolli i ambalazheve (thasë & paleta) calculated and reported');
+
+// I. Accounts.al Innovation 2: Cash Change Calculator & Partial Payment Logic
+const change1 = ctx.calculateCashChange(15400, 20000);
+assert.strictEqual(change1.change, 4600, 'Kusuri for 20000 against 15400 should be 4600');
+assert.strictEqual(change1.isPartial, false, 'Should not be partial when cash tendered >= total');
+
+const changePartial = ctx.calculateCashChange(15400, 10000);
+assert.strictEqual(changePartial.remainingDebt, 5400, 'Remaining debt for 10000 against 15400 should be 5400');
+assert.strictEqual(changePartial.isPartial, true, 'Should be partial payment when cash tendered < total');
+
+const changeQueryAns = ctx.processZenAiQuery('Kusuri për 15400 lekë me 20000');
+assert.ok(changeQueryAns.html.includes('Llogaritësi i Kusurit') || changeQueryAns.html.includes('Kusuri për t\'u kthyer'), 'Missing change calculator response');
+assert.ok(changeQueryAns.html.includes('4.600') || changeQueryAns.html.includes('4,600') || changeQueryAns.html.includes('4600'), 'Change amount must be in response');
+console.log('✓ Accounts.al Llogaritësi automatik i kusurit and partial payment debit calculations validated');
+
+// J. Accounts.al Innovation 3: Propozim Fature me Lista Çmimesh të Klientit
+const custPrice = ctx.suggestSalesPriceForCustomer('C3', 'P101');
+assert.strictEqual(custPrice.unitPrice, 1200, 'AgroExport should have agreed price of 1200 for P101');
+assert.strictEqual(custPrice.source, 'dakorduar', 'Price source should be dakorduar');
+
+const salesProposal = ctx.processZenAiQuery('Bëj faturë për AgroExport');
+assert.ok(salesProposal.html.includes('Propozim Fature Shitjeje') || salesProposal.html.includes('AgroExport'), 'Missing sales proposal card');
+assert.ok(salesProposal.html.includes('salesInvoiceForm'), 'Must include 1-click action button for sales invoice');
+console.log('✓ Accounts.al Customer agreed price list and 1-click sales proposal card validated');
+
+// K. Zen365 AI Net Profit & Margin Analysis
+const profitMetrics = ctx.calculateNetProfitMetrics();
+assert.ok(typeof profitMetrics.totalRevenue === 'number', 'totalRevenue must be numeric');
+assert.ok(typeof profitMetrics.netProfit === 'number', 'netProfit must be numeric');
+assert.ok(typeof profitMetrics.netMarginPct === 'number', 'netMarginPct must be numeric');
+
+const profitAns = ctx.processZenAiQuery('Sa është fitimi neto dhe marzhi?');
+assert.ok(profitAns.html.includes('Analiza e Fitimit Neto') || profitAns.html.includes('FITIMI NETO'), 'Missing profit analysis in response');
+assert.ok(profitAns.html.includes('Marzhi Neto'), 'Missing net margin in response');
+console.log('✓ Zen365 AI Net profit & margin calculations and conversational report validated');
+
 console.log('\n========================================================================');
-console.log('ALL ZEN365 AI COPILOT & 1-CLICK REORDER TESTS PASSED (100% SUCCESS)!');
+console.log('ALL ZEN365 AI COPILOT & ACCOUNTS.AL INNOVATION TESTS PASSED (100% SUCCESS)!');
 console.log('========================================================================\n');
