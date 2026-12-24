@@ -411,6 +411,65 @@ assert.ok(profitAns.html.includes('Analiza e Fitimit Neto') || profitAns.html.in
 assert.ok(profitAns.html.includes('Marzhi Neto'), 'Missing net margin in response');
 console.log('✓ Zen365 AI Net profit & margin calculations and conversational report validated');
 
+// 9. Test Expert Botanical & BI Workspace Capabilities ("Më të gjerë asistentin")
+
+// L. Herbal Yield & Drying Loss Analysis
+const yieldMetrics = ctx.calculateHerbalYieldMetrics();
+assert.ok(typeof yieldMetrics.overallYieldPct === 'number', 'Yield percentage must be numeric');
+assert.ok(typeof yieldMetrics.dryingLossPct === 'number', 'Drying loss percentage must be numeric');
+const yieldAns = ctx.processZenAiQuery('Rendimenti i përpunimit dhe humbja në tharje');
+assert.ok(yieldAns.html.includes('RENDIMENTI') || yieldAns.html.includes('THARJE'), 'Missing yield heading');
+console.log('✓ Herbal Yield & Drying Loss metrics calculation and conversational answer validated');
+
+// M. Cash Flow & Liquidity Forecast (30 Ditë)
+const cfMetrics = ctx.calculateCashFlowForecast();
+assert.ok(typeof cfMetrics.totalCashAndBank === 'number', 'totalCashAndBank must be numeric');
+assert.ok(typeof cfMetrics.netProjectedLiquidity === 'number', 'netProjectedLiquidity must be numeric');
+const cfAns = ctx.processZenAiQuery('Parashikimi i likuiditetit dhe Cash Flow');
+assert.ok(cfAns.html.includes('LIKUIDITETIT') || cfAns.html.includes('CASH FLOW'), 'Missing cash flow heading');
+console.log('✓ 30-Day Cash Flow & Liquidity Forecast validated');
+
+// N. International Export Order Fulfillment & Logistics
+const expMetrics = ctx.calculateExportFulfillmentMetrics();
+assert.ok(typeof expMetrics.overallFulfillmentPct === 'number', 'overallFulfillmentPct must be numeric');
+const expAns = ctx.processZenAiQuery('Kontratat e eksportit dhe realizimi i porosive');
+assert.ok(expAns.html.includes('KONTRATAT E EKSPORTIT') || expAns.html.includes('NGARKESAT'), 'Missing export heading');
+console.log('✓ International Export Fulfillment and Logistics dossier validated');
+
+// O. Proactive Risk Radar & Anomaly Alerts
+const radarMetrics = ctx.calculateRiskRadarAlerts();
+assert.ok(typeof radarMetrics.overdueInvoicesCount === 'number', 'overdueInvoicesCount must be numeric');
+const radarAns = ctx.processZenAiQuery('Radari i rreziqeve dhe alerteve proaktive');
+assert.ok(radarAns.html.includes('RADARI I RREZIQEVE') || radarAns.html.includes('ALERTEVE'), 'Missing radar heading');
+console.log('✓ Proactive Risk Radar and Anomaly Detection validated');
+
+// P. Top Medicinal Plants by Profitability & Volume
+const topProds = ctx.calculateTopProductsMetrics();
+assert.ok(Array.isArray(topProds), 'topProducts must return array');
+const topAns = ctx.processZenAiQuery('Top bimët më fitimprurëse');
+assert.ok(topAns.html.includes('Bimët Medicinale') || topAns.html.includes('Sherëbel'), 'Missing top herbs answer');
+console.log('✓ Top Medicinal Plants profitability ranking validated');
+
+// Q. Dynamic Width Expansion & Multi-Tab Navigation
+const drawerEl = mockDoc.getElementById('zenAiDrawer');
+ctx.toggleZenFullscreen(); // Level 1: 980px
+assert.strictEqual(ctx.zenDrawerWidthLevel, 1, 'Width level should advance to 1 (wide 980px)');
+ctx.toggleZenFullscreen(); // Level 2: 100vw
+assert.strictEqual(ctx.zenDrawerWidthLevel, 2, 'Width level should advance to 2 (fullscreen 100vw)');
+ctx.toggleZenFullscreen(); // Level 0: 650px
+assert.strictEqual(ctx.zenDrawerWidthLevel, 0, 'Width level should reset to 0 (expanded standard 650px)');
+
+const tabContentEl = mockDoc.getElementById('zenTabContentContainer');
+ctx.renderZenTabContent('bi', tabContentEl);
+assert.ok(tabContentEl.innerHTML.includes('Paneli Ekzekutiv i Drejtorit (BI)'), 'BI tab content missing header');
+ctx.renderZenTabContent('yield', tabContentEl);
+assert.ok(tabContentEl.innerHTML.includes('Rendimenti i Përpunimit & Tharja'), 'Yield tab content missing header');
+ctx.renderZenTabContent('export', tabContentEl);
+assert.ok(tabContentEl.innerHTML.includes('Eksporti & Kontratat Ndërkombëtare'), 'Export tab content missing header');
+ctx.renderZenTabContent('radar', tabContentEl);
+assert.ok(tabContentEl.innerHTML.includes('Radari i Rreziqeve & Alerteve Proaktive'), 'Radar tab content missing header');
+console.log('✓ Multi-level width expansion (650px / 980px / 100vw) and multi-tab workspace validated');
+
 console.log('\n========================================================================');
-console.log('ALL ZEN365 AI COPILOT & ACCOUNTS.AL INNOVATION TESTS PASSED (100% SUCCESS)!');
+console.log('ALL ZEN365 AI COPILOT, ACCOUNTS.AL & EXPERT BI TESTS PASSED (100% SUCCESS)!');
 console.log('========================================================================\n');

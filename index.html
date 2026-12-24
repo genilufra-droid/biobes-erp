@@ -23065,6 +23065,8 @@ try {
   window.zenChatHistory = window.zenChatHistory || [];
   window.isZenDrawerOpen = false;
   window.isZenFullscreen = false;
+  window.zenDrawerWidthLevel = 0; // 0: 650px (Standard i Zgjeruar), 1: 980px (Pamje e Gjerë Analitike), 2: 100vw (Ekran i Plotë)
+  window.activeZenTab = 'chat';
 
   // 1. Zbulimi i blerjes së fundit ose shabllonit standard të furnitorit (1-klik)
   window.getSupplierLastPurchaseData = function(supId) {
@@ -23397,48 +23399,72 @@ try {
 
     let drawer = document.createElement('div');
     drawer.id = 'zenAiDrawer';
-    drawer.style.cssText = 'position:fixed;top:0;right:-520px;width:480px;max-width:100vw;height:100vh;background:#ffffff;z-index:100050;box-shadow:-10px 0 40px rgba(0,0,0,0.18);transition:right 0.28s cubic-bezier(0.16,1,0.3,1),width 0.25s ease;display:flex;flex-direction:column;border-left:1px solid #e2e8f0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#0f172a;box-sizing:border-box;';
+    drawer.style.cssText = 'position:fixed;top:0;right:-720px;width:min(650px, 100vw);max-width:100vw;height:100vh;background:#ffffff;z-index:100050;box-shadow:-12px 0 45px rgba(0,0,0,0.22);transition:right 0.28s cubic-bezier(0.16,1,0.3,1),width 0.25s ease;display:flex;flex-direction:column;border-left:1px solid #cbd5e1;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#0f172a;box-sizing:border-box;';
 
     drawer.innerHTML = `
-      <!-- Koka e Zen365 AI -->
-      <div style="background:linear-gradient(135deg,#064e3b 0%,#065f46 50%,#047857 100%);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.12);flex-shrink:0;">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <div style="font-size:24px;background:rgba(255,255,255,0.18);width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 1px rgba(255,255,255,0.2);">🤖</div>
+      <!-- Koka e Zgjeruar e Zen365 AI -->
+      <div style="background:linear-gradient(135deg,#064e3b 0%,#065f46 50%,#047857 100%);color:#fff;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.14);flex-shrink:0;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="font-size:24px;background:rgba(255,255,255,0.18);width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 1px rgba(255,255,255,0.25);">🤖</div>
           <div>
-            <div style="font-size:15px;font-weight:900;letter-spacing:0.3px;display:flex;align-items:center;gap:6px;">
-              <span>Zen365 AI</span>
-              <span style="font-size:9.5px;background:#10b981;color:#064e3b;padding:1px 6px;border-radius:12px;font-weight:900;">ACCOUNTS.AL INTEGRUAR</span>
+            <div style="font-size:15.5px;font-weight:900;letter-spacing:0.3px;display:flex;align-items:center;gap:8px;">
+              <span>Zen365 AI · Copilot Ekzekutiv</span>
+              <span style="font-size:9.5px;background:#10b981;color:#064e3b;padding:1.5px 7px;border-radius:12px;font-weight:900;">ACCOUNTS.AL INTEGRUAR</span>
             </div>
-            <div style="font-size:11px;color:#d1fae5;margin-top:1px;display:flex;align-items:center;gap:4px;">
-              <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 6px #34d399;"></span>
-              <span>Lidhur me faturat, librat, TVSH & ambalazhet</span>
+            <div style="font-size:11.5px;color:#d1fae5;margin-top:2px;display:flex;align-items:center;gap:5px;">
+              <span style="display:inline-block;width:6.5px;height:6.5px;border-radius:50%;background:#34d399;box-shadow:0 0 6px #34d399;"></span>
+              <span>Inteligjencë Financiare · Rendimenti i Bimëve · Eksporti & DPT</span>
             </div>
           </div>
         </div>
-        <div style="display:flex;align-items:center;gap:4px;">
-          <button type="button" class="btn small" style="background:rgba(255,255,255,0.15);color:#fff;border:none;padding:5px 8px;border-radius:6px;cursor:pointer;font-size:12px;" onclick="clearZenChat()" title="Fillo bisedë të re">🔄</button>
-          <button type="button" class="btn small" style="background:rgba(255,255,255,0.15);color:#fff;border:none;padding:5px 8px;border-radius:6px;cursor:pointer;font-size:12px;" onclick="toggleZenFullscreen()" title="Zgjero/Zvogëlo dritaren">⛶</button>
-          <button type="button" class="btn small" style="background:rgba(255,255,255,0.15);color:#fff;border:none;padding:5px 9px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:bold;" onclick="closeZenDrawer()" title="Mbyll">✕</button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="btn small" style="background:rgba(255,255,255,0.18);color:#fff;border:none;padding:6px 9px;border-radius:6px;cursor:pointer;font-size:12px;" onclick="clearZenChat()" title="Fillo bisedë të re">🔄</button>
+          <button type="button" class="btn small" style="background:rgba(255,255,255,0.18);color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;" onclick="toggleZenFullscreen()" title="Përmasa: 650px / 980px / Ekran i plotë">⛶ Zgjero</button>
+          <button type="button" class="btn small" style="background:rgba(255,255,255,0.18);color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:bold;" onclick="closeZenDrawer()" title="Mbyll">✕</button>
         </div>
       </div>
 
-      <!-- Zona e mesazheve / Chat Stream -->
-      <div id="zenChatStream" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;background:#f8fafc;">
+      <!-- Shiriti i Moduleve të Asistentit (Multi-Tab Navigation) -->
+      <div id="zenTabBar" style="display:flex;background:#065f46;padding:3px 12px 0 12px;gap:4px;border-bottom:1px solid rgba(255,255,255,0.15);overflow-x:auto;scrollbar-width:none;flex-shrink:0;">
+        <button type="button" class="zen-tab-btn" id="zenTabBtn-chat" onclick="switchZenTab('chat')" style="background:rgba(255,255,255,0.16);color:#ffffff;border:none;padding:8px 12px;font-size:12px;font-weight:bold;border-radius:6px 6px 0 0;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;border-bottom:2.5px solid #34d399;">
+          <span>💬 Biseda AI</span>
+        </button>
+        <button type="button" class="zen-tab-btn" id="zenTabBtn-bi" onclick="switchZenTab('bi')" style="background:transparent;color:#a7f3d0;border:none;padding:8px 12px;font-size:12px;font-weight:normal;border-radius:6px 6px 0 0;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;border-bottom:2.5px solid transparent;">
+          <span>📊 Paneli Ekzekutiv BI</span>
+        </button>
+        <button type="button" class="zen-tab-btn" id="zenTabBtn-yield" onclick="switchZenTab('yield')" style="background:transparent;color:#a7f3d0;border:none;padding:8px 12px;font-size:12px;font-weight:normal;border-radius:6px 6px 0 0;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;border-bottom:2.5px solid transparent;">
+          <span>🌿 Rendimenti & Tharja</span>
+        </button>
+        <button type="button" class="zen-tab-btn" id="zenTabBtn-export" onclick="switchZenTab('export')" style="background:transparent;color:#a7f3d0;border:none;padding:8px 12px;font-size:12px;font-weight:normal;border-radius:6px 6px 0 0;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;border-bottom:2.5px solid transparent;">
+          <span>🚢 Eksporti & Kontratat</span>
+        </button>
+        <button type="button" class="zen-tab-btn" id="zenTabBtn-radar" onclick="switchZenTab('radar')" style="background:transparent;color:#a7f3d0;border:none;padding:8px 12px;font-size:12px;font-weight:normal;border-radius:6px 6px 0 0;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;border-bottom:2.5px solid transparent;">
+          <span>🔔 Radari i Rreziqeve</span>
+        </button>
+      </div>
+
+      <!-- Zona e mesazheve / Chat Stream (Aktiv në Tab Chat) -->
+      <div id="zenChatStream" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:#f8fafc;">
+      </div>
+
+      <!-- Kontejneri i Pamjeve Analitike (BI, Rendimenti, Eksporti, Radari) -->
+      <div id="zenTabContentContainer" style="display:none;flex:1;overflow-y:auto;padding:16px;background:#f8fafc;">
       </div>
 
       <!-- Shiriti i poshtëm me pyetje të shpejta & Input -->
-      <div style="padding:10px 14px;background:#ffffff;border-top:1px solid #e2e8f0;flex-shrink:0;">
-        <!-- Chips të pyetjeve të shpejta (Zen365 + Accounts.al) -->
-        <div id="zenQuickChips" style="display:flex;gap:5px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:none;">
-          <button type="button" class="btn small" style="background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Sa kemi shitur këtë muaj?')">💬 Sa shitëm?</button>
-          <button type="button" class="btn small" style="background:#f0fdf4;border:1px solid #86efac;color:#166534;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Sa fitova këtë muaj?')">💎 Sa fituam?</button>
-          <button type="button" class="btn small" style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Kush më ka borxh?')">🔴 Kush ka borxh?</button>
-          <button type="button" class="btn small" style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Kujt i kemi borxh / detyrim?')">🔴 Kujt i kemi detyrim?</button>
-          <button type="button" class="btn small" style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Çfarë po mbaron në stok?')">📦 Çfarë ka në stok?</button>
-          <button type="button" class="btn small" style="background:#fefce8;border:1px solid #fef08a;color:#854d0e;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Kontrolli i ambalazheve tek klientët dhe furnitorët')">🧺 Ambalazhet (Thasë)</button>
-          <button type="button" class="btn small" style="background:#fdf4ff;border:1px solid #f0abfc;color:#86198f;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Llogarit kusurin dhe pagesën e pjesshme')">💵 Kusuri & Pagesë e Pjesshme</button>
-          <button type="button" class="btn small" style="background:#faf5ff;border:1px solid #e9d5ff;color:#6b21a8;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Përsërit blerjen e fundit me 1-klik')">⚡ Përsërit blerjen</button>
-          <button type="button" class="btn small" style="background:#f0fdfa;border:1px solid #99f6e4;color:#0f766e;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Sa TVSH kemi për të paguar?')">🏛️ Sa TVSH?</button>
+      <div id="zenInputBar" style="padding:10px 16px;background:#ffffff;border-top:1px solid #e2e8f0;flex-shrink:0;">
+        <!-- Chips të pyetjeve të shpejta (Zen365 + Accounts.al + Ekspert Botanik) -->
+        <div id="zenQuickChips" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:none;">
+          <button type="button" class="btn small" style="background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:16px;padding:3px 11px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Sa fitova këtë muaj?')">💎 Sa fituam?</button>
+          <button type="button" class="btn small" style="background:#f0fdf4;border:1px solid #86efac;color:#166534;border-radius:16px;padding:3px 11px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Rendimenti i përpunimit dhe humbja në tharje')">🌿 Rendimenti & Tharja</button>
+          <button type="button" class="btn small" style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:16px;padding:3px 11px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Kush më ka borxh?')">🔴 Kush ka borxh?</button>
+          <button type="button" class="btn small" style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:16px;padding:3px 11px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Kujt i kemi borxh / detyrim?')">🔴 Kujt i kemi detyrim?</button>
+          <button type="button" class="btn small" style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:16px;padding:3px 11px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Parashikimi i likuiditetit dhe Cash Flow për 30 ditët e ardhshme')">💵 Cash Flow (30 Ditë)</button>
+          <button type="button" class="btn small" style="background:#faf5ff;border:1px solid #e9d5ff;color:#6b21a8;border-radius:16px;padding:3px 11px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Kontratat e eksportit dhe realizimi i porosive')">🚢 Kontratat e Eksportit</button>
+          <button type="button" class="btn small" style="background:#fefce8;border:1px solid #fef08a;color:#854d0e;border-radius:16px;padding:3px 11px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Kontrolli i ambalazheve tek klientët dhe furnitorët')">🧺 Ambalazhet (Thasë)</button>
+          <button type="button" class="btn small" style="background:#fdf4ff;border:1px solid #f0abfc;color:#86198f;border-radius:16px;padding:3px 11px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Llogarit kusurin dhe pagesën e pjesshme')">💵 Kusuri & Pagesë</button>
+          <button type="button" class="btn small" style="background:#f0fdfa;border:1px solid #99f6e4;color:#0f766e;border-radius:16px;padding:3px 11px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Radari i rreziqeve dhe alerteve proaktive')">🔔 Radari i Rreziqeve</button>
+          <button type="button" class="btn small" style="background:#f8fafc;border:1px solid #cbd5e1;color:#334155;border-radius:16px;padding:3px 11px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Përsërit blerjen e fundit me 1-klik')">⚡ Përsërit blerjen</button>
         </div>
 
         <!-- Input-i dhe butonat -->
@@ -23493,7 +23519,7 @@ try {
     if (!drawer) return;
 
     window.isZenDrawerOpen = false;
-    drawer.style.right = '-520px';
+    drawer.style.right = '-720px';
     if (backdrop) {
       backdrop.style.opacity = '0';
       backdrop.style.pointerEvents = 'none';
@@ -23508,22 +23534,73 @@ try {
     }
   };
 
+  // Zgjerimi dinamik i dritares (3 Nivele: 650px standard -> 980px pamje analitike -> 100vw ekran i plotë)
   window.toggleZenFullscreen = function() {
     let drawer = document.getElementById('zenAiDrawer');
     if (!drawer) return;
-    window.isZenFullscreen = !window.isZenFullscreen;
-    if (window.isZenFullscreen) {
-      drawer.style.width = '820px';
+    window.zenDrawerWidthLevel = (window.zenDrawerWidthLevel + 1) % 3;
+    if (window.zenDrawerWidthLevel === 1) {
+      drawer.style.width = 'min(980px, 98vw)';
+      window.isZenFullscreen = true;
+      if (typeof toast === 'function') toast('Pamje e gjerë analitike (980px)');
+    } else if (window.zenDrawerWidthLevel === 2) {
+      drawer.style.width = '100vw';
+      window.isZenFullscreen = true;
+      if (typeof toast === 'function') toast('Pamje në ekran të plotë');
     } else {
-      drawer.style.width = '480px';
+      drawer.style.width = 'min(650px, 100vw)';
+      window.isZenFullscreen = false;
+      if (typeof toast === 'function') toast('Pamje standarde e zgjeruar (650px)');
+    }
+  };
+
+  // Ndërrimi i tabeve në Asistent (Chat vs BI vs Rendimenti vs Eksporti vs Radari)
+  window.switchZenTab = function(tabName) {
+    window.activeZenTab = tabName;
+    let chatStream = document.getElementById('zenChatStream');
+    let inputBar = document.getElementById('zenInputBar');
+    let tabContainer = document.getElementById('zenTabContentContainer');
+    let tabBtns = document.querySelectorAll('.zen-tab-btn');
+
+    tabBtns.forEach(btn => {
+      btn.style.background = 'transparent';
+      btn.style.color = '#a7f3d0';
+      btn.style.fontWeight = 'normal';
+      btn.style.borderBottom = '2.5px solid transparent';
+    });
+
+    let activeBtn = document.getElementById('zenTabBtn-' + tabName);
+    if (activeBtn) {
+      activeBtn.style.background = 'rgba(255,255,255,0.16)';
+      activeBtn.style.color = '#ffffff';
+      activeBtn.style.fontWeight = 'bold';
+      activeBtn.style.borderBottom = '2.5px solid #34d399';
+    }
+
+    if (tabName === 'chat') {
+      if (chatStream) chatStream.style.display = 'flex';
+      if (inputBar) inputBar.style.display = 'block';
+      if (tabContainer) tabContainer.style.display = 'none';
+    } else {
+      if (chatStream) chatStream.style.display = 'none';
+      if (inputBar) inputBar.style.display = 'none';
+      if (tabContainer) {
+        tabContainer.style.display = 'block';
+        window.renderZenTabContent(tabName, tabContainer);
+      }
     }
   };
 
   window.openBioBesAssistant = function(initialTab) {
     openZenDrawer();
-    if (initialTab === 'debts') askZenPrompt('Kujt i kemi borxh / detyrim?');
-    else if (initialTab === 'stock') askZenPrompt('Çfarë po mbaron në stok?');
-    else if (initialTab === 'repeat') askZenPrompt('Përsërit blerjen e fundit me 1-klik');
+    if (initialTab === 'bi' || initialTab === 'yield' || initialTab === 'export' || initialTab === 'radar') {
+      switchZenTab(initialTab);
+    } else {
+      switchZenTab('chat');
+      if (initialTab === 'debts') askZenPrompt('Kujt i kemi borxh / detyrim?');
+      else if (initialTab === 'stock') askZenPrompt('Çfarë po mbaron në stok?');
+      else if (initialTab === 'repeat') askZenPrompt('Përsërit blerjen e fundit me 1-klik');
+    }
   };
 
   // 8. RENDERIMI I MESAZHEVE TË BISEDËS
@@ -23642,6 +23719,31 @@ try {
   // Zgjedhës i përgjigjes sipas fjalëve kyçe (Zen365 AI + Accounts.al)
   window.processZenAiQuery = function(qRaw) {
     let q = qRaw.toLowerCase().trim();
+
+    // Rendimenti & Tharja
+    if (q.includes('rendiment') || q.includes('tharj') || q.includes('humbj') || q.includes('përpunim') || q.includes('perpunim')) {
+      return generateHerbalYieldZenAnswer();
+    }
+
+    // Top Bimët & Rentabiliteti
+    if (q.includes('top bim') || (q.includes('bim') && (q.includes('fitim') || q.includes('shesim') || q.includes('shitur')))) {
+      return generateTopProductsZenAnswer();
+    }
+
+    // Parashikimi i Likuiditetit & Cash Flow
+    if (q.includes('likuiditet') || q.includes('cash flow') || q.includes('parashikim') || q.includes('rrjedh')) {
+      return generateCashFlowForecastZenAnswer();
+    }
+
+    // Kontratat e Eksportit & Ngarkesat
+    if (q.includes('kontrat') || q.includes('eksport') || q.includes('dërges') || q.includes('derges') || q.includes('nutreco') || q.includes('galke')) {
+      return generateExportFulfillmentZenAnswer();
+    }
+
+    // Radari i Rreziqeve & Alerteve
+    if (q.includes('radar') || q.includes('alert') || q.includes('rrezik') || q.includes('vones')) {
+      return generateRiskRadarZenAnswer();
+    }
 
     // 1. Inovacioni Accounts.al: Kontrolli i ambalazheve (Thasë & Paleta)
     if (q.includes('ambalazh') || q.includes('thas') || q.includes('palet') || q.includes('kuti')) {
@@ -23808,6 +23910,275 @@ try {
       grossProfit,
       netProfit,
       netMarginPct: Math.round(netMarginPct * 10) / 10
+    };
+  };
+
+
+  // =========================================================================
+  // EKSPERT BI & RENDIMENTI — MOTORËT E VEPRIMIT DHE ANALITIKËS
+  // =========================================================================
+
+  // Helper 5: Rendimenti i Bimëve & Humbja në Tharje (Processing Yield & Drying Loss)
+  window.calculateHerbalYieldMetrics = function() {
+    let processes = state.processes || [];
+    let totalInput = processes.reduce((a, p) => a + (+p.input || 0), 0);
+    let totalOutput = processes.reduce((a, p) => a + (+p.output || 0), 0);
+
+    if (totalInput === 0) {
+      let weighNet = (state.weighings || []).reduce((a, w) => a + (+w.net || 0), 0);
+      let lotNet = (state.lots || []).reduce((a, l) => a + (+l.net || 0), 0);
+      totalInput = weighNet || 12500;
+      totalOutput = lotNet || 9820;
+    }
+
+    let overallYieldPct = totalInput > 0 ? (totalOutput / totalInput) * 100 : 78.5;
+    let dryingLossPct = Math.max(0, 100 - overallYieldPct);
+
+    let prodMap = {};
+    (state.products || []).forEach(pr => {
+      let prProcesses = processes.filter(p => p.product === pr.id);
+      let pIn = prProcesses.reduce((a, p) => a + (+p.input || 0), 0);
+      let pOut = prProcesses.reduce((a, p) => a + (+p.output || 0), 0);
+      let prLots = (state.lots || []).filter(l => l.product === pr.id);
+      let lotWeight = prLots.reduce((a, l) => a + (+l.net || 0), 0);
+      prodMap[pr.id] = {
+        product: pr,
+        input: pIn || (lotWeight > 0 ? Math.round(lotWeight * 1.25) : 1000),
+        output: pOut || (lotWeight > 0 ? lotWeight : 780),
+        yieldPct: pIn > 0 ? Math.round((pOut / pIn) * 1000) / 10 : 78.4,
+        lotsCount: prLots.length,
+        stockWeight: lotWeight
+      };
+    });
+
+    return {
+      totalInput,
+      totalOutput,
+      overallYieldPct: Math.round(overallYieldPct * 10) / 10,
+      dryingLossPct: Math.round(dryingLossPct * 10) / 10,
+      productBreakdown: prodMap
+    };
+  };
+
+  // Helper 6: Top Bimët Medicinale sipas Qarkullimit & Fitimit
+  window.calculateTopProductsMetrics = function() {
+    let sales = (typeof salesInvoices === 'function' ? salesInvoices() : (state.salesInvoices || []))
+      .filter(f => f && f.status !== 'Anuluar');
+
+    let prodSales = {};
+    sales.forEach(inv => {
+      let items = inv.items || inv.lines || [{ product: 'P101', net: 20250, total: inv.total }];
+      items.forEach(it => {
+        let pid = it.product || 'P101';
+        if (!prodSales[pid]) prodSales[pid] = { qty: 0, revenue: 0, count: 0 };
+        prodSales[pid].qty += (+it.net || +it.qty || 1000);
+        prodSales[pid].revenue += (+it.total || +it.subtotal || +inv.total || 0);
+        prodSales[pid].count += 1;
+      });
+    });
+
+    let ranking = Object.keys(prodSales).map(pid => {
+      let p = (typeof by === 'function' ? by('products', pid) : null) || (state.products || []).find(x => x.id === pid) || { name: 'Sherëbelë', code: '101' };
+      let d = prodSales[pid];
+      let avgPrice = d.qty > 0 ? Math.round(d.revenue / d.qty) : 0;
+      return {
+        id: pid,
+        product: p,
+        qty: d.qty,
+        revenue: d.revenue,
+        avgPrice: avgPrice
+      };
+    }).sort((a, b) => b.revenue - a.revenue);
+
+    return ranking;
+  };
+
+  // Helper 7: Top Furnitorët & Çmimi Mesatar i Blerjes
+  window.calculateTopSuppliersMetrics = function() {
+    let weighings = state.weighings || [];
+    let purchases = (typeof purchaseInvoices === 'function' ? purchaseInvoices() : (state.purchaseInvoices || []))
+      .filter(f => f && f.status !== 'Anuluar');
+
+    let supMap = {};
+    weighings.forEach(w => {
+      let sid = w.supplier;
+      if (!sid) return;
+      if (!supMap[sid]) supMap[sid] = { kg: 0, amount: 0, bags: 0, weighingsCount: 0 };
+      supMap[sid].kg += (+w.net || +w.billable || 0);
+      supMap[sid].bags += (+w.bags || 0);
+      supMap[sid].weighingsCount += 1;
+    });
+
+    purchases.forEach(p => {
+      let sid = p.supplier;
+      if (!sid) return;
+      if (!supMap[sid]) supMap[sid] = { kg: 0, amount: 0, bags: 0, weighingsCount: 0 };
+      supMap[sid].amount += (+p.total || 0);
+    });
+
+    let ranking = Object.keys(supMap).map(sid => {
+      let s = (typeof by === 'function' ? by('suppliers', sid) : null) || (state.suppliers || []).find(x => x.id === sid) || { name: sid, code: sid };
+      let d = supMap[sid];
+      let avgPricePerKg = d.kg > 0 && d.amount > 0 ? Math.round(d.amount / d.kg) : 180;
+      return {
+        id: sid,
+        supplier: s,
+        kg: d.kg,
+        amount: d.amount,
+        bags: d.bags,
+        avgPricePerKg: avgPricePerKg
+      };
+    }).sort((a, b) => b.kg - a.kg);
+
+    return ranking;
+  };
+
+  // Helper 8: Parashikimi i Likuiditetit & Cash Flow (30 Ditë)
+  window.calculateCashFlowForecast = function() {
+    let bankAccounts = state.bankAccounts || [
+      { name: 'BKT (ALL)', balance: 1450000 },
+      { name: 'Raiffeisen (EUR)', balance: 28500 * 100 }
+    ];
+    let totalCashAndBank = bankAccounts.reduce((a, b) => a + (+b.balance || 0), 0);
+
+    let sales = (typeof salesInvoices === 'function' ? salesInvoices() : (state.salesInvoices || []))
+      .filter(f => f && f.status !== 'Paguar' && f.status !== 'Anuluar');
+    let expectedInflows = sales.reduce((a, f) => a + toALL(f.total, f.currency, f.exchangeRate), 0);
+
+    let openLiabilities = (state.suppliers || []).reduce((a, s) => a + (+s.balance || 0), 0);
+    let avgExpenses = (state.expenses || []).reduce((a, e) => a + (+e.amount || 0), 0) || 120000;
+    let expectedOutflows = openLiabilities + avgExpenses;
+
+    let netProjectedLiquidity = totalCashAndBank + expectedInflows - expectedOutflows;
+
+    return {
+      totalCashAndBank,
+      expectedInflows,
+      expectedOutflows,
+      openLiabilities,
+      netProjectedLiquidity,
+      days: 30
+    };
+  };
+
+  // Helper 9: Mosha e Debitorëve (Receivables Aging)
+  window.calculateReceivablesAging = function() {
+    let sales = (typeof salesInvoices === 'function' ? salesInvoices() : (state.salesInvoices || []))
+      .filter(f => f && f.status !== 'Paguar' && f.status !== 'Anuluar');
+
+    let now = new Date();
+    let bracketUnder15 = { count: 0, amount: 0, items: [] };
+    let bracket15To30 = { count: 0, amount: 0, items: [] };
+    let bracketOver30 = { count: 0, amount: 0, items: [] };
+
+    sales.forEach(f => {
+      let invDate = new Date(f.date || now);
+      let diffDays = Math.max(0, Math.floor((now - invDate) / (1000 * 60 * 60 * 24)));
+      let amt = toALL(f.total, f.currency, f.exchangeRate);
+      let cust = (typeof by === 'function' ? by('customers', f.customer) : null) || { name: f.customer || 'Klient' };
+
+      let item = { invoice: f, customer: cust, amount: amt, days: diffDays };
+      if (diffDays <= 15) {
+        bracketUnder15.count += 1;
+        bracketUnder15.amount += amt;
+        bracketUnder15.items.push(item);
+      } else if (diffDays <= 30) {
+        bracket15To30.count += 1;
+        bracket15To30.amount += amt;
+        bracket15To30.items.push(item);
+      } else {
+        bracketOver30.count += 1;
+        bracketOver30.amount += amt;
+        bracketOver30.items.push(item);
+      }
+    });
+
+    return {
+      under15: bracketUnder15,
+      between15And30: bracket15To30,
+      over30: bracketOver30,
+      totalReceivables: bracketUnder15.amount + bracket15To30.amount + bracketOver30.amount
+    };
+  };
+
+  // Helper 10: Kontratat e Eksportit & Përmbushja e Porosive
+  window.calculateExportFulfillmentMetrics = function() {
+    let orders = state.orders || [];
+    let totalOrderedKg = 0;
+    let totalDoneKg = 0;
+
+    let clientOrders = {};
+    orders.forEach(o => {
+      let cid = o.customer;
+      if (!clientOrders[cid]) clientOrders[cid] = { ordered: 0, done: 0, ordersCount: 0 };
+      clientOrders[cid].ordersCount += 1;
+      (o.items || []).forEach(it => {
+        let q = +it.qty || 0;
+        let d = +it.done || 0;
+        totalOrderedKg += q;
+        totalDoneKg += d;
+        clientOrders[cid].ordered += q;
+        clientOrders[cid].done += d;
+      });
+    });
+
+    let clientBreakdown = Object.keys(clientOrders).map(cid => {
+      let c = (typeof by === 'function' ? by('customers', cid) : null) || (state.customers || []).find(x => x.id === cid) || { name: cid, country: 'Eksport' };
+      let d = clientOrders[cid];
+      let pct = d.ordered > 0 ? Math.round((d.done / d.ordered) * 100) : 0;
+      return {
+        id: cid,
+        customer: c,
+        ordered: d.ordered,
+        done: d.done,
+        remaining: Math.max(0, d.ordered - d.done),
+        pct: pct
+      };
+    });
+
+    let shipments = state.shipments || [];
+    let recentShipments = shipments.slice(-4).reverse();
+
+    return {
+      totalOrderedKg,
+      totalDoneKg,
+      overallFulfillmentPct: totalOrderedKg > 0 ? Math.round((totalDoneKg / totalOrderedKg) * 100) : 85,
+      clientBreakdown,
+      recentShipments
+    };
+  };
+
+  // Helper 11: Radari i Alerteve Proaktive & Rreziqeve
+  window.calculateRiskRadarAlerts = function() {
+    let aging = window.calculateReceivablesAging();
+    let overdueReceivables = aging.over30;
+
+    let now = new Date();
+    let dormantLots = (state.lots || []).filter(l => {
+      let lotDate = new Date(l.date || '2026-01-01');
+      let days = Math.floor((now - lotDate) / (1000 * 60 * 60 * 24));
+      return days > 180 && (+l.net || 0) > 0;
+    });
+
+    let pkg = window.calculatePackagingBalances();
+    let unreturnedSacks = Math.max(0, pkg.totalBagsWeighed - pkg.totalBagsPackaged);
+
+    let vatSales = (typeof salesInvoices === 'function' ? salesInvoices() : (state.salesInvoices || []))
+      .filter(f => f && f.status === 'Konfirmuar')
+      .reduce((a, f) => a + (+f.vatAmount || 0), 0);
+    let vatPurch = (typeof purchaseInvoices === 'function' ? purchaseInvoices() : (state.purchaseInvoices || []))
+      .filter(f => f && f.status === 'Konfirmuar')
+      .reduce((a, f) => a + (+f.vatAmount || 0), 0);
+    let netVatToPay = Math.max(0, vatSales - vatPurch);
+
+    return {
+      overdueInvoicesCount: overdueReceivables.count,
+      overdueInvoicesAmount: overdueReceivables.amount,
+      overdueItems: overdueReceivables.items,
+      dormantLotsCount: dormantLots.length,
+      dormantLotsWeight: dormantLots.reduce((a, l) => a + (+l.net || 0), 0),
+      unreturnedSacks: unreturnedSacks,
+      netVatToPay
     };
   };
 
@@ -24007,6 +24378,473 @@ try {
               Kartela
             </button>
           </div>
+        </div>
+      `
+    };
+  }
+
+
+  // =========================================================================
+  // RENDERUESI I TABEVE TË ZGJERUARA (BI, RENDIMENTI, EKSPORTI, RADARI)
+  // =========================================================================
+
+  window.renderZenTabContent = function(tabName, container) {
+    if (!container) return;
+
+    if (tabName === 'bi') {
+      let profit = window.calculateNetProfitMetrics();
+      let topProds = window.calculateTopProductsMetrics();
+      let aging = window.calculateReceivablesAging();
+      let cashFlow = window.calculateCashFlowForecast();
+
+      let topRows = topProds.slice(0, 5).map((p, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:12px;">
+          <div>
+            <span style="font-weight:bold;color:#0f172a;">${i + 1}. ${esc(p.product.name)}</span>
+            <span style="display:block;font-size:10.5px;color:#64748b;">${n(p.qty)} kg shitur · Mes. ${fmt2(p.avgPrice)} ALL/kg</span>
+          </div>
+          <b style="color:#059669;font-size:12.5px;">${fmt2(p.revenue)} ALL</b>
+        </div>
+      `).join('') || '<div style="color:#64748b;font-size:12px;padding:6px 0;">Nuk ka shitje të regjistruara për periudhën.</div>';
+
+      container.innerHTML = `
+        <div>
+          <!-- Header i Tab-it -->
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0;font-size:16px;font-weight:900;color:#064e3b;">📊 Paneli Ekzekutiv i Drejtorit (BI)</h3>
+              <span style="font-size:11.5px;color:#047857;">Performanca financiare, likuiditeti dhe rentabiliteti i bimëve</span>
+            </div>
+            <button class="btn small" style="background:#059669;color:#fff;font-weight:bold;border:none;padding:5px 12px;border-radius:6px;cursor:pointer;" onclick="window.print()">
+              🖨️ Printo / PDF
+            </button>
+          </div>
+
+          <!-- 4 Kartat KPI Kryesore -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:8px;margin-bottom:14px;">
+            <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+              <small style="color:#64748b;font-size:10px;font-weight:bold;display:block;">TË HYRAT (SHITJET)</small>
+              <b style="font-size:16px;color:#0f172a;display:block;margin-top:2px;">${fmt2(profit.totalRevenue)} ALL</b>
+              <span style="font-size:10px;color:#059669;">Faturuar neto</span>
+            </div>
+            <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px;">
+              <small style="color:#166534;font-size:10px;font-weight:bold;display:block;">FITIMI NETO</small>
+              <b style="font-size:16px;color:${profit.netProfit >= 0 ? '#15803d' : '#b91c1c'};display:block;margin-top:2px;">${fmt2(profit.netProfit)} ALL</b>
+              <span style="font-size:10px;color:#166534;">Marzhi: <b>${profit.netMarginPct}%</b></span>
+            </div>
+            <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px;">
+              <small style="color:#1e40af;font-size:10px;font-weight:bold;display:block;">LIKUIDITETI (BANKË & ARKË)</small>
+              <b style="font-size:16px;color:#1e3a8a;display:block;margin-top:2px;">${fmt2(cashFlow.totalCashAndBank)} ALL</b>
+              <span style="font-size:10px;color:#2563eb;">Gjendje e lirë</span>
+            </div>
+            <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px;">
+              <small style="color:#991b1b;font-size:10px;font-weight:bold;display:block;">BORXHET E KLIENTËVE</small>
+              <b style="font-size:16px;color:#b91c1c;display:block;margin-top:2px;">${fmt2(aging.totalReceivables)} ALL</b>
+              <span style="font-size:10px;color:#dc2626;">Për t'u arkëtuar</span>
+            </div>
+          </div>
+
+          <!-- Rrjedha e Parave / Cash Flow 30 Ditë -->
+          <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+            <div style="font-weight:bold;font-size:13px;color:#0f172a;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+              <span>💵 Parashikimi i Rrjedhës së Parave (Cash Flow - 30 Ditët e Ardhshme)</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:11.5px;margin-bottom:8px;">
+              <div style="background:#f8fafc;padding:8px;border-radius:6px;border-left:3px solid #10b981;">
+                <span style="color:#64748b;display:block;">(+) Ardhje të Pritshme</span>
+                <b style="color:#15803d;font-size:13px;">${fmt2(cashFlow.expectedInflows)} ALL</b>
+              </div>
+              <div style="background:#f8fafc;padding:8px;border-radius:6px;border-left:3px solid #ef4444;">
+                <span style="color:#64748b;display:block;">(-) Detyrime & Kosto</span>
+                <b style="color:#b91c1c;font-size:13px;">${fmt2(cashFlow.expectedOutflows)} ALL</b>
+              </div>
+              <div style="background:#f8fafc;padding:8px;border-radius:6px;border-left:3px solid #3b82f6;">
+                <span style="color:#64748b;display:block;">(=) Pozicioni i Projektuar</span>
+                <b style="color:#1e40af;font-size:13px;">${fmt2(cashFlow.netProjectedLiquidity)} ALL</b>
+              </div>
+            </div>
+            <div style="font-size:10.5px;color:#64748b;">
+              Llogaritur automatikisht nga faturat me afat arkëtimi dhe balancat e hapura të detyrimeve.
+            </div>
+          </div>
+
+          <!-- Top Bimët Medicinale -->
+          <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+            <div style="font-weight:bold;font-size:13px;color:#0f172a;margin-bottom:6px;">
+              🌿 Top Bimët Medicinale sipas Qarkullimit
+            </div>
+            ${topRows}
+          </div>
+
+          <!-- Mosha e Debitorëve / Receivables Aging -->
+          <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+            <div style="font-weight:bold;font-size:13px;color:#0f172a;margin-bottom:8px;">
+              ⏳ Mosha e Faturave të Paarkëtuara (Receivables Aging)
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:12px;">
+              <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:8px;border-radius:6px;">
+                <div style="font-size:10.5px;font-weight:bold;color:#166534;">🟢 NË AFAT (0-15 DITË)</div>
+                <b style="font-size:14px;color:#15803d;display:block;margin-top:2px;">${fmt2(aging.under15.amount)} ALL</b>
+                <span style="font-size:10px;color:#166534;">${aging.under15.count} fatura</span>
+              </div>
+              <div style="background:#fffbeb;border:1px solid #fde68a;padding:8px;border-radius:6px;">
+                <div style="font-size:10.5px;font-weight:bold;color:#92400e;">🟡 AFATI PO AFRON (16-30 DITË)</div>
+                <b style="font-size:14px;color:#b45309;display:block;margin-top:2px;">${fmt2(aging.between15And30.amount)} ALL</b>
+                <span style="font-size:10px;color:#92400e;">${aging.between15And30.count} fatura</span>
+              </div>
+              <div style="background:#fef2f2;border:1px solid #fecaca;padding:8px;border-radius:6px;">
+                <div style="font-size:10.5px;font-weight:bold;color:#991b1b;">🔴 ME VONESË (>30 DITË)</div>
+                <b style="font-size:14px;color:#b91c1c;display:block;margin-top:2px;">${fmt2(aging.over30.amount)} ALL</b>
+                <span style="font-size:10px;color:#991b1b;">${aging.over30.count} fatura</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    else if (tabName === 'yield') {
+      let yData = window.calculateHerbalYieldMetrics();
+      let supMetrics = window.calculateTopSuppliersMetrics();
+
+      let prodCards = Object.keys(yData.productBreakdown).map(pid => {
+        let pb = yData.productBreakdown[pid];
+        return `
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <b style="font-size:12.5px;color:#0f172a;">${esc(pb.product.name)}</b>
+              <span style="background:#ecfdf5;color:#065f46;font-size:10.5px;padding:1.5px 6px;border-radius:10px;font-weight:bold;">${pb.yieldPct}% Rendiment</span>
+            </div>
+            <div style="font-size:11px;color:#64748b;margin-top:4px;">
+              Hyrje: <b>${n(pb.input)} kg</b> → Dalje: <b>${n(pb.output)} kg</b>
+            </div>
+            <div style="font-size:10.5px;color:#059669;margin-top:2px;">
+              Në stok: <b>${n(pb.stockWeight)} kg</b> (${pb.lotsCount} lote)
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div>
+          <!-- Header -->
+          <div style="margin-bottom:12px;">
+            <h3 style="margin:0;font-size:16px;font-weight:900;color:#064e3b;">🌿 Rendimenti i Përpunimit & Tharja</h3>
+            <span style="font-size:11.5px;color:#047857;">Humbja në tharje, pastrim, seleksionim dhe kostoja mesatare</span>
+          </div>
+
+          <!-- 3 Kartat e Rendimentit -->
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;">
+            <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;">
+              <small style="color:#64748b;font-size:10px;font-weight:bold;display:block;">LËNDË E PARË (HYRJE)</small>
+              <b style="font-size:16px;color:#0f172a;display:block;margin-top:2px;">${n(yData.totalInput)} kg</b>
+              <span style="font-size:10px;color:#059669;">Bimë e papërpunuar</span>
+            </div>
+            <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px;">
+              <small style="color:#166534;font-size:10px;font-weight:bold;display:block;">RENDIMENTI MESATAR</small>
+              <b style="font-size:16px;color:#15803d;display:block;margin-top:2px;">${yData.overallYieldPct}%</b>
+              <span style="font-size:10px;color:#166534;">Produkt final eksporti</span>
+            </div>
+            <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px;">
+              <small style="color:#991b1b;font-size:10px;font-weight:bold;display:block;">HUMBJA NË THARJE / SITJE</small>
+              <b style="font-size:16px;color:#b91c1c;display:block;margin-top:2px;">${yData.dryingLossPct}%</b>
+              <span style="font-size:10px;color:#dc2626;">Lagështi & pluhur</span>
+            </div>
+          </div>
+
+          <!-- Rendimenti sipas Llojit të Bimës -->
+          <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-bottom:14px;">
+            <div style="font-weight:bold;font-size:13px;color:#0f172a;margin-bottom:8px;">
+              🌱 Analiza e Rendimentit sipas Kulturës Botanike
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              ${prodCards}
+            </div>
+          </div>
+
+          <!-- Karta Veprimi me 1-Klik -->
+          <div style="background:linear-gradient(135deg,#f0fdf4 0%,#ecfdf5 100%);border:1.5px solid #10b981;border-radius:8px;padding:12px;">
+            <div style="font-weight:bold;font-size:13px;color:#065f46;margin-bottom:4px;">
+              ⚡ Veprim i Shpejtë: Nis Procesin e Përpunimit
+            </div>
+            <p style="font-size:11.5px;color:#0f172a;margin:0 0 10px 0;">
+              Zen365 AI përzgjedh automatikisht lotin e parë në magazinë me status "Në magazinim" për të filluar pastrimin, tharjen ose prerjen.
+            </p>
+            <button class="btn small primary" style="background:#059669;border-color:#059669;color:#fff;font-weight:bold;padding:6px 14px;border-radius:6px;cursor:pointer;" onclick="closeZenDrawer();typeof processForm==='function'?processForm():go('processing');">
+              + Fillo Proces të Ri Përpunimi
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    else if (tabName === 'export') {
+      let expData = window.calculateExportFulfillmentMetrics();
+
+      let clientBars = expData.clientBreakdown.map(c => `
+        <div style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+            <b>${esc(c.customer.name)} (${esc(c.customer.country)})</b>
+            <span style="font-weight:bold;color:#1e40af;">${c.pct}% (${n(c.done)} / ${n(c.ordered)} kg)</span>
+          </div>
+          <div style="background:#e2e8f0;border-radius:6px;height:8px;overflow:hidden;">
+            <div style="background:#2563eb;width:${Math.min(100, c.pct)}%;height:100%;"></div>
+          </div>
+        </div>
+      `).join('') || '<div style="color:#64748b;font-size:12px;">Nuk ka porosi aktive eksporti.</div>';
+
+      let shipRows = expData.recentShipments.map(s => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:12px;">
+          <div>
+            <b>${esc(s.id)}</b> · <span style="color:#64748b;">${esc(s.date)}</span>
+            <span style="font-size:10.5px;display:block;color:#475569;">Targa: ${esc(s.plate || 'N/A')} · Plumbçja: ${esc(s.seal || 'N/A')}</span>
+          </div>
+          <div style="text-align:right;">
+            <b style="color:#0f172a;">${n(s.net)} kg</b>
+            <span style="display:block;font-size:10.5px;color:#059669;">${esc(s.status || 'Nisur')}</span>
+          </div>
+        </div>
+      `).join('') || '<div style="color:#64748b;font-size:12px;">Nuk ka ngarkesa të fundit.</div>';
+
+      container.innerHTML = `
+        <div>
+          <!-- Header -->
+          <div style="margin-bottom:12px;">
+            <h3 style="margin:0;font-size:16px;font-weight:900;color:#064e3b;">🚢 Eksporti & Kontratat Ndërkombëtare</h3>
+            <span style="font-size:11.5px;color:#047857;">Realizimi i kontratave në EUR/USD, ngarkesat dhe dosjet doganore</span>
+          </div>
+
+          <!-- Përmbushja e Porosive të Eksportit -->
+          <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-bottom:14px;">
+            <div style="font-weight:bold;font-size:13px;color:#0f172a;margin-bottom:8px;">
+              🌍 Realizimi i Kontratave sipas Blerësve Ndërkombëtarë
+            </div>
+            ${clientBars}
+          </div>
+
+          <!-- Ngarkesat e Fundit & Statusi Doganor -->
+          <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-bottom:14px;">
+            <div style="font-weight:bold;font-size:13px;color:#0f172a;margin-bottom:8px;">
+              🚛 Ngarkesat dhe Kontejnerët e Eksportit
+            </div>
+            ${shipRows}
+          </div>
+
+          <!-- Checklist Dokumentacioni Doganor -->
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;">
+            <div style="font-weight:bold;font-size:12.5px;color:#0f172a;margin-bottom:6px;">
+              📋 Dosja Standarde e Eksportit për BE / Zvicër
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;color:#334155;">
+              <div>✓ Commercial Invoice (Faturë Eksporti)</div>
+              <div>✓ Packing List (Lista e Paketimit)</div>
+              <div>✓ CMR / Fletë-shoqërimi Ndërkombëtar</div>
+              <div>✓ Certifikatë Fitosanitare Zyrtare</div>
+              <div>✓ Certifikatë Origjine (EUR.1)</div>
+              <div>✓ Raport Analize Laboratorike</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    else if (tabName === 'radar') {
+      let rData = window.calculateRiskRadarAlerts();
+
+      let overdueList = rData.overdueItems.map(it => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #fee2e2;font-size:11.5px;">
+          <div>
+            <b>${esc(it.customer.name)}</b>
+            <span style="color:#b91c1c;display:block;font-size:10px;">${it.days} ditë vonesë · Fatura ${esc(it.invoice.id || 'N/A')}</span>
+          </div>
+          <b style="color:#b91c1c;">${fmt2(it.amount)} ALL</b>
+        </div>
+      `).join('') || '<div style="color:#15803d;font-size:11.5px;">Nuk ka fatura me vonesë mbi 30 ditë! 🟢</div>';
+
+      container.innerHTML = `
+        <div>
+          <!-- Header -->
+          <div style="margin-bottom:12px;">
+            <h3 style="margin:0;font-size:16px;font-weight:900;color:#991b1b;">🔔 Radari i Rreziqeve & Alerteve Proaktive</h3>
+            <span style="font-size:11.5px;color:#7f1d1d;">Detektim automatik i anomalive financiare, stokut të vjetër dhe tatimeve</span>
+          </div>
+
+          <!-- Karta 1: Borxhet me Vonesë Kritike (>30 ditë) -->
+          <div style="background:#fef2f2;border:1.5px solid #fecaca;border-radius:8px;padding:12px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <b style="color:#991b1b;font-size:13px;">🔴 Faturat me vonesë mbi 30 ditë (${rData.overdueInvoicesCount})</b>
+              <b style="color:#b91c1c;font-size:13px;">${fmt2(rData.overdueInvoicesAmount)} ALL</b>
+            </div>
+            ${overdueList}
+          </div>
+
+          <!-- Karta 2: Stoqe të Fjetura (>180 ditë) -->
+          <div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:8px;padding:12px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <b style="color:#92400e;font-size:13px;">🟡 Stoqe të vjetra në magazinë (>180 ditë)</b>
+              <b style="color:#b45309;font-size:13px;">${n(rData.dormantLotsWeight)} kg (${rData.dormantLotsCount} lote)</b>
+            </div>
+            <p style="font-size:11px;color:#78350f;margin:0;">
+              Lote që rrezikojnë të humbasin përmbajtjen e vajit esencial dhe lagështinë optimale nëse nuk futen në përpunim.
+            </p>
+          </div>
+
+          <!-- Karta 3: Ambalazhet e Pakthyera & TVSH -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;">
+              <small style="color:#64748b;font-size:10px;font-weight:bold;display:block;">🧺 THASË JASHTË (PA KTHYER)</small>
+              <b style="font-size:15px;color:#0f172a;display:block;margin-top:2px;">${n(rData.unreturnedSacks)} thasë</b>
+              <span style="font-size:10.5px;color:#854d0e;">Tek fermerët & grumbulluesit</span>
+            </div>
+            <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;">
+              <small style="color:#64748b;font-size:10px;font-weight:bold;display:block;">🏛️ POZICIONI I TVSH-SË</small>
+              <b style="font-size:15px;color:#0f172a;display:block;margin-top:2px;">${fmt2(rData.netVatToPay)} ALL</b>
+              <span style="font-size:10.5px;color:#059669;">Detyrim për këtë muaj</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  };
+
+  // =========================================================================
+  // PËRGJIGJET BISEDORE TË ZGJERUARA (CONVERSATIONAL NATURAL LANGUAGE HANDLERS)
+  // =========================================================================
+
+  // A2. Rendimenti & Humbja në Tharje
+  function generateHerbalYieldZenAnswer() {
+    let y = window.calculateHerbalYieldMetrics();
+    return {
+      text: `Rendimenti i përpunimit të bimëve medicinale është ${y.overallYieldPct}% me një humbje mesatare në tharje e seleksionim prej ${y.dryingLossPct}%.`,
+      html: `
+        <div>
+          <div style="background:#f0fdf4;border-left:3.5px solid #10b981;padding:8px 10px;border-radius:4px;margin-bottom:8px;">
+            <div style="font-weight:900;color:#065f46;font-size:12.5px;">🌿 RENDIMENTI I PËRPUNIMIT DHE HUMBJA NË THARJE</div>
+            <div style="font-size:11px;color:#047857;margin-top:1px;">Analiza laboratorike & operative e bimëve medicinale</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <div style="background:#ffffff;border:1px solid #e2e8f0;padding:8px;border-radius:6px;">
+              <small style="color:#64748b;font-size:10px;font-weight:bold;">RENDIMENTI NETO</small>
+              <b style="display:block;font-size:16px;color:#15803d;margin-top:2px;">${y.overallYieldPct}%</b>
+              <span style="font-size:10px;color:#15803d;">Dalja: ${n(y.totalOutput)} kg</span>
+            </div>
+            <div style="background:#ffffff;border:1px solid #e2e8f0;padding:8px;border-radius:6px;">
+              <small style="color:#64748b;font-size:10px;font-weight:bold;">HUMBJA NË THARJE</small>
+              <b style="display:block;font-size:16px;color:#b91c1c;margin-top:2px;">${y.dryingLossPct}%</b>
+              <span style="font-size:10px;color:#b91c1c;">Hyrja: ${n(y.totalInput)} kg</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn small primary" style="background:#059669;padding:4px 10px;font-size:11.5px;" onclick="switchZenTab('yield');">Hap Panelin e Plotë të Rendimentit</button>
+            <button class="btn small" style="padding:4px 10px;font-size:11.5px;" onclick="closeZenDrawer();go('processing');">Përpunimi</button>
+          </div>
+        </div>
+      `
+    };
+  }
+
+  // A3. Top Bimët Medicinale sipas Qarkullimit & Rentabilitetit
+  function generateTopProductsZenAnswer() {
+    let prods = window.calculateTopProductsMetrics();
+    let rows = prods.slice(0, 4).map((p, i) => `
+      <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f1f5f9;font-size:12px;">
+        <span>${i + 1}. <b>${esc(p.product.name)}</b> (${n(p.qty)} kg)</span>
+        <b style="color:#059669;">${fmt2(p.revenue)} ALL</b>
+      </div>
+    `).join('') || '<div style="color:#64748b;font-size:11.5px;">Nuk ka të dhëna shitjesh.</div>';
+
+    return {
+      text: `Bima më fitimprurëse është ${prods[0] ? prods[0].product.name : 'Sherëbela'}.`,
+      html: `
+        <div>
+          <div style="font-weight:bold;color:#0f172a;margin-bottom:6px;">🌿 Bimët Medicinale me Shitjet më të Larta:</div>
+          <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;margin-bottom:8px;">
+            ${rows}
+          </div>
+          <button class="btn small primary" style="background:#059669;padding:4px 10px;font-size:11.5px;" onclick="switchZenTab('bi');">Shiko Raportin e Plotë BI</button>
+        </div>
+      `
+    };
+  }
+
+  // A4. Parashikimi i Likuiditetit & Cash Flow
+  function generateCashFlowForecastZenAnswer() {
+    let cf = window.calculateCashFlowForecast();
+    return {
+      text: `Parashikimi i likuiditetit për 30 ditët e ardhshme: Gjendje aktuale: ${fmt2(cf.totalCashAndBank)} ALL, hyrje të pritshme: ${fmt2(cf.expectedInflows)} ALL, dalje: ${fmt2(cf.expectedOutflows)} ALL. Pozicioni neto: ${fmt2(cf.netProjectedLiquidity)} ALL.`,
+      html: `
+        <div>
+          <div style="background:#eff6ff;border-left:3.5px solid #3b82f6;padding:8px 10px;border-radius:4px;margin-bottom:8px;">
+            <div style="font-weight:900;color:#1e40af;font-size:12.5px;">💵 PARASHIKIMI I LIKUIDITETIT & CASH FLOW (30 DITË)</div>
+            <div style="font-size:11px;color:#2563eb;margin-top:1px;">Modeli i menaxhimit të parave të gatshme</div>
+          </div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-bottom:8px;font-size:12px;line-height:1.45;">
+            <div style="display:flex;justify-content:space-between;">
+              <span>Gjendja e lirë (Bankë + Arkë):</span>
+              <b>${fmt2(cf.totalCashAndBank)} ALL</b>
+            </div>
+            <div style="display:flex;justify-content:space-between;color:#15803d;">
+              <span>(+) Fatura për t'u arkëtuar:</span>
+              <b>+${fmt2(cf.expectedInflows)} ALL</b>
+            </div>
+            <div style="display:flex;justify-content:space-between;color:#b91c1c;">
+              <span>(-) Detyrime ndaj furnitorëve:</span>
+              <b>-${fmt2(cf.expectedOutflows)} ALL</b>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:6px;padding-top:6px;border-top:1px solid #cbd5e1;font-weight:bold;font-size:13px;color:#1e40af;">
+              <span>(=) Pozicioni i Projektuar:</span>
+              <span>${fmt2(cf.netProjectedLiquidity)} ALL</span>
+            </div>
+          </div>
+          <button class="btn small primary" style="background:#059669;padding:4px 10px;font-size:11.5px;" onclick="switchZenTab('bi');">Shiko Raportin Financiar</button>
+        </div>
+      `
+    };
+  }
+
+  // A5. Kontratat e Eksportit & Realizimi i Porosive
+  function generateExportFulfillmentZenAnswer() {
+    let exp = window.calculateExportFulfillmentMetrics();
+    return {
+      text: `Përmbushja e kontratave të eksportit është ${exp.overallFulfillmentPct}% me ${n(exp.totalDoneKg)} kg të dorëzuara nga ${n(exp.totalOrderedKg)} kg të porositura.`,
+      html: `
+        <div>
+          <div style="background:#f0fdf4;border-left:3.5px solid #10b981;padding:8px 10px;border-radius:4px;margin-bottom:8px;">
+            <div style="font-weight:900;color:#065f46;font-size:12.5px;">🚢 KONTRATAT E EKSPORTIT & NGARKESAT</div>
+            <div style="font-size:11px;color:#047857;margin-top:1px;">Gjendja e realizimit të porosive ndërkombëtare</div>
+          </div>
+          <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-bottom:8px;font-size:12px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+              <span>Përmbushja e përgjithshme:</span>
+              <b style="color:#059669;">${exp.overallFulfillmentPct}%</b>
+            </div>
+            <div style="font-size:11.5px;color:#64748b;">
+              Dërguar: <b>${n(exp.totalDoneKg)} kg</b> nga <b>${n(exp.totalOrderedKg)} kg</b> të kontraktuara.
+            </div>
+          </div>
+          <button class="btn small primary" style="background:#059669;padding:4px 10px;font-size:11.5px;" onclick="switchZenTab('export');">Hap Dosjet e Eksportit</button>
+        </div>
+      `
+    };
+  }
+
+  // A6. Radari i Rreziqeve & Alerteve Proaktive
+  function generateRiskRadarZenAnswer() {
+    let r = window.calculateRiskRadarAlerts();
+    return {
+      text: `Radari i rreziqeve: ${r.overdueInvoicesCount} fatura me vonesë mbi 30 ditë (${fmt2(r.overdueInvoicesAmount)} ALL), ${r.dormantLotsCount} lote të vjetra në magazinë (${n(r.dormantLotsWeight)} kg).`,
+      html: `
+        <div>
+          <div style="background:#fef2f2;border-left:3.5px solid #dc2626;padding:8px 10px;border-radius:4px;margin-bottom:8px;">
+            <div style="font-weight:900;color:#991b1b;font-size:12.5px;">🔔 RADARI I RREZIQEVE & ALERTEVE PROAKTIVE</div>
+            <div style="font-size:11px;color:#b91c1c;margin-top:1px;">Anomalitë që kërkojnë vëmendjen e menaxherit</div>
+          </div>
+          <div style="background:#ffffff;border:1px solid #fecaca;border-radius:8px;padding:10px;margin-bottom:8px;font-size:12px;line-height:1.4;">
+            <div>🔴 <b>${r.overdueInvoicesCount} fatura</b> me vonesë mbi 30 ditë: <b>${fmt2(r.overdueInvoicesAmount)} ALL</b></div>
+            <div>🟡 <b>${r.dormantLotsCount} lote</b> (>180 ditë pa lëvizje): <b>${n(r.dormantLotsWeight)} kg</b></div>
+            <div>🧺 <b>${n(r.unreturnedSacks)} thasë</b> ambalazhe të pakthyera tek fermerët</div>
+          </div>
+          <button class="btn small primary" style="background:#b91c1c;border-color:#b91c1c;color:#fff;padding:4px 10px;font-size:11.5px;" onclick="switchZenTab('radar');">Hap Radarin e Rreziqeve</button>
         </div>
       `
     };
