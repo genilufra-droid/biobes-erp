@@ -1,81 +1,90 @@
-# Integrimi i Inovacioneve: Zen365.ai & Accounts.al në BioBes ERP
+# BioBes ERP: Asistenti Ekzekutiv Inteligjent (Zen365 AI + Accounts.al BI Workspace)
 
-Ky dokument përmbledh hulumtimin e thelluar mbi **Zen365.ai** dhe **Accounts.al** (sistemi i licensuar financiar & fiskalizues i zhvilluar nga Morix SH.P.K. për tregun shqiptar sipas standardeve DPT/AKSHI), si dhe mënyrën se si inovacionet më të mira të të dy sistemeve u shkrinë në **BioBes ERP**.
-
----
-
-## 1. Hulumtimi i Platformave
-
-### A. Zen365.ai (Asistenti Ekzekutiv & Copilot me Inteligjencë Artificiale)
-- **Filozofia kryesore:** *"AI propozon, ju miratoni me 1-klik"* (Human-in-the-loop AI governance).
-- **Zëri dhe Biseda:** Komunikim në gjuhë natyrale (shqip) me diktim zëri (Web Speech API 🎙️) dhe drawer interaktiv që hapet nga çdo faqe me shkurtoren globale `⌘K` ose `Ctrl+K`.
-- **Analiza e Fitimit dhe Marzhit:** Përllogaritje dinamike në kohë reale e të ardhurave të faturuara, kostos së mallit të shitur (COGS), shpenzimeve operative (OPEX) dhe marzhit neto përqindor.
-- **Përmbledhje Ekzekutive (Executive Snapshot):** Kartë sintetike e shëndetit të biznesit: Shitjet, Debitorët, Detyrimet, Gjendja e Parave dhe Stoku.
-
-### B. Accounts.al (Sistemi Financiar & Fiskalizues Shqiptar - Morix SH.P.K. / DPT)
-- **Kontrolli i Ambalazheve (Packaging Control):** Gjurmim i detajuar i ambalazheve të kthyeshme tek furnitorët dhe klientët (Thasë Jute për bimët medicinale dhe Paleta Druri për ngarkesat e eksportit).
-- **Menaxhimi i Debitit me Pagesa të Pjesshme & Llogaritësi i Kusurit:** Diferencimi i qartë midis *"Pagesë e plotë"* dhe *"Pagesë e pjesshme"* me llogaritje automatike të kusurit për para në dorë (Cash Change) dhe regjistrim automatik të diferencës si detyrim/debit i hapur.
-- **Lista Çmimesh të Dakorduara sipas Klientit:** Sugjerim inteligjent i çmimeve të shitjes bazuar në listat e personalizuara ose historikun e mëparshëm të klientit.
-- **Fiskalizim me 1-Klik:** Përgatitje e menjëhershme e faturës me QR-kod dhe parametrat zyrtarë të DPT-së.
+Ky dokument pasqyron zgjerimin e plotë arkitekturor dhe funksional të asistentit të BioBes ERP në një **Hapësirë Pune Ekzekutive (Executive BI Workspace)** të gjerë, me mbështetje për analizën e thellë të biznesit të bimëve mjekësore dhe aromatike, rendimentit të përpunimit, humbjes në tharje, rrjedhës së parave (Cash Flow), kontratave të eksportit dhe radarit të rreziqeve.
 
 ---
 
-## 2. Inovacionet e Integruara në BioBes ERP
+## 1. Zgjerimi i Ndërfaqes (Ergonomia dhe Përmasat)
 
-| Inovacioni | Burimi | Funksionaliteti në BioBes ERP |
-| :--- | :--- | :--- |
-| **Drawer Copilot Interaktiv** | Zen365.ai | Sirtar anësor i dedikuar me histori bisede, pullë lundruese dhe thirrje me `⌘K`/`Ctrl+K`. |
-| **Diktim me Zë (Voice Input 🎙️)** | Zen365.ai | Buton mikrofoni në shiritin e pyetjeve që transkripton pyetjet me zë në tekst në kohë reale. |
-| **"AI Propozon, Ju Miratoni" (1-Klik)** | Zen365.ai | Karta me gradient të gjelbër që përgatisin faturat dhe kërkesat, me buton miratimi me 1-klik. |
-| **Fitimi Neto & Marzhi (%)** | Zen365.ai | Komanda `"Sa fituam këtë muaj?"` llogarit: Të hyrat - Blerjet - Shpenzimet = Fitimi Neto. |
-| **Përmbledhja Ekzekutive** | Zen365.ai | Komanda `"Përmbledhja e biznesit"` shfaq kartat kryesore KPI në një vend. |
-| **Kontrolli i Ambalazheve** | Accounts.al | Komanda `"Ambalazhet"` gjurmon numrin e thasëve tek grumbulluesit dhe paletave tek eksportuesit. |
-| **Llogaritësi i Kusurit (Cash Change)** | Accounts.al | Komanda `"Llogarit kusurin"` ofron kalkulator interaktiv me status automatik *"Pagesë e plotë"* ose *"Pagesë e pjesshme"*. |
-| **Listë Çmimesh e Klientit** | Accounts.al | Komanda `"Bëj faturë për [Klientin]"` merr automatikisht çmimin e dakorduar të klientit. |
-| **1-Click Supplier Reorder** | Kombinuar | Autofill automatik i artikujve, sasive dhe çmimeve nga faturat e fundit ose shabllonet e ruajtura. |
-
----
-
-## 3. Shembuj Pyetjesh që Mbështet Asistenti
-
-1. **Financa & Fitimi:**
-   - *"Sa fitova këtë muaj?"*
-   - *"Sa është marzhi neto?"*
-   - *"Sa kemi shitur këtë muaj?"*
-   - *"Sa TVSH kemi për të paguar?"*
-
-2. **Debitorët & Detyrimet:**
-   - *"Kush më ka borxh?"* (Liston klientët debitorë me balancat përkatëse)
-   - *"Kujt i kemi detyrim?"* (Liston furnitorët kreditorë me butona për përsëritje blerjeje me 1-klik)
-
-3. **Inovacionet Accounts.al:**
-   - *"Kontrolli i ambalazheve tek klientët dhe furnitorët"*
-   - *"Kusuri për 15400 lekë me 20000"*
-   - *"Bëj faturë për AgroExport"* (Përgatit kartën e shitjes me çmimin e dakorduar)
-
-4. **Magazina & Blerjet:**
-   - *"Çfarë po mbaron në stok?"*
-   - *"Blero nga Flamuri"* (Gjen furnitorin dhe përgatit faturën e blerjes me artikujt e fundit)
-   - *"Përmbledhja e biznesit"* (Pasqyra e përgjithshme ekzekutive)
+- **Gjerësi Standarde e Zgjeruar:** Asistenti hapet me një gjerësi standarde prej **`650px`** (nga 480px që ishte më parë), duke ofruar hapësirë të bollshme për tabela, karta krahasuese dhe grafikë KPI.
+- **Butoni i Zgjerimit me 3 Nivele (`⛶ Zgjero`):**
+  1. **650px** — Pamje standarde e zgjeruar për biseda dhe veprime të shpejta.
+  2. **980px** — Pamje e gjerë analitike me dy kolona (Split-View BI) për krahasimin e të dhënave, analizën e loteve dhe bilancet financiare.
+  3. **100vw** — Pamje në ekran të plotë (Full-screen Cockpit) për analiza të thelluara të bordit drejtues.
+- **Navigim me 5 Tab-e Ekzekutive në Kokë:**
+  - 💬 **Biseda AI (Copilot)**
+  - 📊 **Paneli Ekzekutiv BI**
+  - 🌿 **Rendimenti & Tharja**
+  - 🚢 **Eksporti & Kontratat**
+  - 🔔 **Radari i Rreziqeve**
 
 ---
 
-## 4. Verifikimi me Teste të Automatizuara
+## 2. Modulet dhe Motorët e Rinj Analitikë
 
-Testi i automatizuar në `tests/assistant-supplier-reorder-audit.cjs` verifikon me sukses:
-- Komponentët e ndërfaqes grafike dhe drawer-it të Zen365 AI në `index.html`.
-- Detektimin automatik të artikujve nga fatura e fundit dhe peshimet e stokut.
-- Autofill-in me 1-klik (`fifAutofillFromLastPurchase`).
-- Ruajtjen e shabllonit standard (`fifSaveAsStandardTemplate`).
-- Kartën e furnitorit me seksionin e asistentit të blerjes së përsëritur.
-- Pyetjet bisedore të shitjeve, debitorëve, detyrimeve, stokut dhe TVSH-së.
-- Llogaritjen e balancave të ambalazheve (Thasë Jute & Paleta).
-- Kalkulatorin e kusurit dhe menaxhimin e debitit të pagesave të pjesshme.
-- Sugjerimin e çmimeve të dakorduara të klientëve.
-- Analizën e fitimit neto dhe marzhit financiar.
+### A. 📊 Paneli Ekzekutiv i Drejtorit (Executive BI)
+- **Të Hyrat, Fitimi Neto & Marzhi:**
+  $$\text{Fitimi Neto} = \text{Të Hyrat (Shitjet)} - \text{COGS (Blerjet)} - \text{Shpenzimet Operative}$$
+- **Parashikimi i Rrjedhës së Parave (Cash Flow - 30 Ditët e Ardhshme):**
+  - Llogarit automatikisht: Gjendja e lirë (Bankë + Arkë) + Faturat e hapura të klientëve (Inflow) - Detyrimet e hapura ndaj furnitorëve & shpenzimet fikse (Outflow).
+- **Top 5 Bimët Medicinale sipas Qarkullimit:**
+  - Renditja e bimëve (Sherëbelë, Dafinë, Rozmarinë, Rigon, Ferrë) me kg të shitura, të ardhurat në ALL dhe çmimin mesatar të shitjes.
+- **Mosha e Debitorëve (Receivables Aging):**
+  - 🟢 Në afat (0 - 15 ditë)
+  - 🟡 Afati po afron (16 - 30 ditë)
+  - 🔴 Me vonesë kritike (> 30 ditë)
+- **Eksporti / Printimi me 1-Klik:** Butoni `🖨️ Printo / PDF` për eksport të menjëhershëm të raportit.
 
-Rezultati i ekzekutimit:
+---
+
+### B. 🌿 Rendimenti i Përpunimit & Tharja (Herbal Processing & Yield)
+- **Rendimenti Mesatar Neto (%):**
+  $$\text{Rendimenti (\%)} = \frac{\text{Pesha Dalëse (Output kg)}}{\text{Pesha Hyrëse (Input kg)}} \times 100\%$$
+- **Humbja në Tharje & Pastrim (%):**
+  - Matja e lagështisë së hequr gjatë tharjes dhe mbetjeve/pluhurit gjatë sitjes dhe seleksionimit mekanik.
+- **Gjendja e Magazinës sipas Kulturës Botanike:**
+  - Tabela e loteve fizike aktive, pesha në magazinë dhe vendndodhja në rafte.
+- **Veprim i Shpejtë:**
+  - Butoni `+ Fillo Proces të Ri Përpunimi` për të lëshuar urdhrin e tharjes ose seleksionimit me 1-klik.
+
+---
+
+### C. 🚢 Eksporti & Kontratat Ndërkombëtare (International Export Dossier)
+- **Realizimi i Kontratave sipas Blerësve të Huaj:**
+  - Përqindja progresive e realizimit (Progress Bar) për klientët kryesorë ndërkombëtarë: Nutreco Switzerland GmbH, Alfred Galke GmbH, Martin Bauer, etj.
+- **Gjurmimi i Ngarkesave (Shipments & Seals):**
+  - Regjistri i ngarkesave me targa kamioni, numra plumbçeje doganore dhe pesha neto të dorëzuara.
+- **Checklist i Dosjes Doganore të Eksportit (BE / Zvicër):**
+  - Commercial Invoice, Packing List, CMR, Certifikatë Fitosanitare, EUR.1 dhe Raport Analize Laboratorike.
+
+---
+
+### D. 🔔 Radari i Rreziqeve & Alerteve Proaktive (Risk Radar)
+- 🔴 **Fatura me vonesë mbi 30 ditë:** Numri i faturave dhe shuma totale e bllokuar në treg me listën e debitorëve.
+- 🟡 **Stoqe të fjetura (> 180 ditë):** Lote bimësh medicinale me mbi 6 muaj në magazinë që rrezikojnë humbjen e vajit esencial.
+- 🧺 **Ambalazhe jashtë:** Thasë jute dhe paleta druri që grumbulluesit/fermerët ende nuk i kanë kthyer.
+- 🏛️ **Pozicioni i TVSH-së mujore:** Llogaritja neto e detyrimit të TVSH-së për periudhën tatimore.
+
+---
+
+### E. 🧺 Inovacionet e Accounts.al & 1-Click Actions
+- **Kontrolli i Ambalazheve:** Balancë automatike e thasëve tek furnitorët dhe paletave tek klientët.
+- **Llogaritësi i Kusurit (Cash Change Calculator):** Përllogaritje në kohë reale e kthimit të parave të gatshme ose debitit të mbetur në rast pagesash të pjesshme.
+- **Lista Çmimesh të Klientit:** Sugjerim i menjëhershëm i çmimit të dakorduar për faturat e reja të shitjes.
+- **1-Click Supplier Reorder:** Autofill automatik i artikujve, sasive dhe çmimeve në faturën e blerjes.
+
+---
+
+## 3. Verifikimi me Teste të Automatizuara
+
+Të gjitha testet e integruara ekzekutohen me komandën:
+```bash
+node tests/assistant-supplier-reorder-audit.cjs
+npm run test:syntax
 ```
-ALL ZEN365 AI COPILOT & ACCOUNTS.AL INNOVATION TESTS PASSED (100% SUCCESS)!
+
+Rezultati:
+```
 index.html: 213 scripts, 0 syntax errors
+ALL ZEN365 AI COPILOT, ACCOUNTS.AL & EXPERT BI TESTS PASSED (100% SUCCESS)!
 ```
