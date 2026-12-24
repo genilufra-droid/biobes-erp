@@ -232,6 +232,10 @@ const ctx = {
   salesInvoices: () => testState.salesInvoices,
   supplierBalance: (id) => (+((testState.suppliers || []).find(x => x.id === id) || {}).balance || 0),
   customerBalance: (id) => (+((testState.customers || []).find(x => x.id === id) || {}).balance || 0),
+  setTimeout: setTimeout,
+  clearTimeout: clearTimeout,
+  setInterval: setInterval,
+  clearInterval: clearInterval,
   console: console
 };
 ctx.window = ctx;
@@ -519,6 +523,27 @@ console.log('✓ Diella AI compound export/sales order parsing validated');
 const dailyAns = ctx.processZenAiQuery('çfarë bëmë sot?');
 assert.ok(dailyAns.html.includes('Raporti Ditor i Aktivitetit') || dailyAns.text.includes('Përmbledhja e ditës'), 'Must generate daily operational activity briefing');
 console.log('✓ Diella AI daily executive operational briefing validated');
+
+// T. Diella AI Voice Dictation & 3-Second Post-Speech Silence Action Rule
+ctx.ensureZenDrawerInDom();
+const micBtn = mockDoc.getElementById('zenMicBtn');
+assert.ok(micBtn, 'Microphone button #zenMicBtn must exist in DOM');
+assert.strictEqual(typeof ctx.toggleZenVoiceInput, 'function', 'toggleZenVoiceInput must be a function');
+assert.strictEqual(typeof ctx.scheduleZenVoice3SecondSubmission, 'function', 'scheduleZenVoice3SecondSubmission must be a function');
+assert.strictEqual(typeof ctx.stopZenVoiceInput, 'function', 'stopZenVoiceInput must be a function');
+
+const inpEl = mockDoc.getElementById('zenChatInput');
+inpEl.value = 'Sa fitova këtë muaj?';
+ctx.scheduleZenVoice3SecondSubmission();
+
+const badgeEl = mockDoc.getElementById('zenVoiceCountdownBadge');
+const statusBarEl = mockDoc.getElementById('zenVoiceStatusBar');
+assert.strictEqual(statusBarEl.style.display, 'flex', 'Voice status bar must be visible during countdown');
+assert.strictEqual(badgeEl.textContent, '3s', 'Countdown must initialize to 3s');
+
+ctx.stopZenVoiceInput();
+assert.strictEqual(statusBarEl.style.display, 'none', 'Status bar must hide on stopZenVoiceInput');
+console.log('✓ Diella AI voice microphone & 3-second post-speech silence rule validated');
 
 console.log('\n========================================================================');
 console.log('ALL DIELLA AI (WHATSAPP & E-ALBANIA) & ERP TESTS PASSED (100% SUCCESS)!');

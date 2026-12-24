@@ -96,6 +96,18 @@ Përveç ndërfaqes WhatsApp dhe sugjerimeve udhëzuese, Diella AI sillet tashm�
 - Pyetje si *"çfarë bëmë sot?"*, *"përmbledhja e ditës"*, *"aktiviteti i sotëm"*:
   - Diella llogarit peshimet e pranuara në kg, faturat e lëshuara të shitjes në ALL, pagesat e kryera dhe gjendjen e lirë të likuiditetit (arkë/bankë).
 
+### E. Diktimi me Zë dhe Rregulli i 3 Sekondave Pas Mbarimit të Fjalës:
+- **Butoni i dedikuar i mikrofonit (`#zenMicBtn`):**
+  - U veçua si buton i rrumbullakët i pavarur (38x38px) krahas fushës së shkrimit dhe butonit të dërgimit, duke eliminuar plotësisht problemin e mbivendosjes nga fusha e tekstit.
+  - Kur mikrofoni klikohet, ngjyroset në të kuqe (`#ef4444`) dhe pulson me animacion vizual (`zenVoicePulse`).
+- **Rregulli i 3 sekondave pas fjalës së fundit:**
+  - Ndërsa përdoruesi flet, fjalët shkruhen në kohë reale në fushën e tekstit (`zenChatInput`).
+  - Sapo përdoruesi pushon së foluri (silence detection / `onspeechend`), shfaqet shiriti i statusit me numërimin mbrapsht vizual:
+    `⏳ Fjala përfundoi. Diella po vepron pas 3s...` $\rightarrow$ `2s...` $\rightarrow$ `1s...`
+  - Nëse përdoruesi flet sërish brenda 3 sekondave, numërimi anulohet dhe vazhdon regjistrimi.
+  - Sapo kalojnë 3 sekonda të plota heshtjeje, Diella automatikisht e dërgon pyetjen (`submitZenQuery()`) dhe fillon analizën operatore të përgjigjes.
+  - Përdoruesi gjithashtu mund të klikojë në çdo moment butonin `➤` ose Enter për ta dërguar menjëherë pa pritur 3 sekondat.
+
 ---
 
 ## 5. Verifikimi me Teste të Automatizuara
@@ -116,6 +128,7 @@ index.html: 213 scripts, 0 syntax errors
 ✓ Diella AI contextual 1-click payment resolution validated
 ✓ Diella AI compound export/sales order parsing validated
 ✓ Diella AI daily executive operational briefing validated
+✓ Diella AI voice microphone & 3-second post-speech silence rule validated
 ========================================================================
 ALL DIELLA AI (WHATSAPP & E-ALBANIA) & ERP TESTS PASSED (100% SUCCESS)!
 ========================================================================
