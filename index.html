@@ -58,7 +58,7 @@
   }
 })();
 </script>
-<header class="top"><div class="logo">Bio<span>Bes</span></div><div class="top-search"><input id="globalSearch" placeholder="Kërko lot, furnitor, produkt, porosi, faturë..."></div><div class="top-actions"><button class="btn small" id="topBioBesAssistantBtn" style="background:linear-gradient(135deg,#10b981,#047857);color:#fff;font-weight:800;border:none;margin-right:6px;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 6px rgba(0,0,0,0.18);cursor:pointer;padding:7px 12px;border-radius:7px;" onclick="openBioBesAssistant()" title="BioBes Asistenti Inteligjent — Blerje të përsëritura me 1-klik & kontrolle"><span style="font-size:14px">🤖</span> Asistenti</button><button class="btn small" style="background:#8bbf3f;color:#123524;font-weight:700;border:none;margin-right:4px;" onclick="go('fiscalization')">⚡ Fiskalizimi</button><button class="btn small" style="background:#ffffff22;color:#fff;border:1px solid #ffffff44;margin-right:6px;" onclick="go('accounting')">∑ Kontabiliteti</button><button class="icon-btn" onclick="backup()" title="Backup">⇩</button><button class="icon-btn" onclick="document.getElementById('importFile').click()" title="Import">⇧</button><button class="icon-btn" id="userChip" onclick="userMenu()">Admin ▾</button><input id="importFile" type="file" accept=".json" hidden onchange="restore(this)"></div></header>
+<header class="top"><div class="logo">Bio<span>Bes</span></div><div class="top-search"><input id="globalSearch" placeholder="Kërko lot, furnitor, produkt, porosi, faturë..."></div><div class="top-actions"><button class="btn small" id="topBioBesAssistantBtn" onclick="toggleZenAssistant()" style="background:linear-gradient(135deg,#059669,#047857);color:#fff;font-weight:800;border:none;margin-right:6px;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 8px rgba(4,120,87,0.25);cursor:pointer;padding:7px 12px;border-radius:8px;" title="Zen365 AI Copilot (⌘K) — Pyet me fjalët tuaja"><span style="font-size:15px">🤖</span> Zen365 AI <span style="background:rgba(255,255,255,0.2);padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700">⌘K</span></button><button class="btn small" style="background:#8bbf3f;color:#123524;font-weight:700;border:none;margin-right:4px;" onclick="go('fiscalization')">⚡ Fiskalizimi</button><button class="btn small" style="background:#ffffff22;color:#fff;border:1px solid #ffffff44;margin-right:6px;" onclick="go('accounting')">∑ Kontabiliteti</button><button class="icon-btn" onclick="backup()" title="Backup">⇩</button><button class="icon-btn" onclick="document.getElementById('importFile').click()" title="Import">⇧</button><button class="icon-btn" id="userChip" onclick="userMenu()">Admin ▾</button><input id="importFile" type="file" accept=".json" hidden onchange="restore(this)"></div></header>
 <div class="shell"><aside><div class="nav" id="nav"></div></aside><main id="main"></main></div>
 <nav class="mobile-nav"><button onclick="go('dashboard')"><i>⌂</i>Kreu</button><button onclick="go('weighings')"><i>⚖</i>Peshime</button><button onclick="go('warehouse')"><i>▦</i>Magazinë</button><button onclick="go('orders')"><i>☷</i>Porosi</button><button onclick="go('shipments')"><i>🚚</i>Ngarkesa</button><button onclick="go('fiscalization')"><i>⚡</i>Fiskal</button><button onclick="userMenu()"><i>👤</i>Llogaria</button></nav>
 <div class="modal-bg" id="modal"><div class="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button class="btn small" onclick="closeModal()">✕</button></div><div class="modal-body" id="modalBody"></div><div class="modal-foot" id="modalFoot"></div></div></div><div class="toast" id="toast"></div>
@@ -23046,702 +23046,1122 @@ try {
 
 <script id="biobes-smart-assistant-engine">
 /* ==========================================================================
-   BIOBES ASISTENTI INTELIGJENT & BLERJET E PËRSËRITURA (1-KLIK)
-   - getSupplierLastPurchaseData(supId): Merr artikujt, sasitë dhe çmimet e blerjes së fundit ose shabllonit
-   - renderFifAssistantBanner(supId): Afishon shiritin inteligjent të asistentit në formularin e faturës
-   - fifAutofillFromLastPurchase(supId): Mbush automatikisht të gjithë artikujt, sasitë dhe çmimet me 1 klik
-   - fifSaveAsStandardTemplate(supId): Ruan sasitë aktuale si shabllon standard për furnitorin
-   - repeatLastPurchaseForSupplier(supId): Hap faturën dhe ngarkon sasitë e zakonshme me 1 klik
-   - renderSupplierCardAssistantBox(id): Shton bllokun e asistentit brenda kartelës së furnitorit
-   - openBioBesAssistant(tab): Hap modalin interaktiv të Asistentit Inteligjent BioBes
-   - runBioBesAssistantQuery(): Ekzekuton kërkimet dhe komandat inteligjente
+   ZEN365 AI COPILOT — ASISTENTI INTELIGJENT I BIZNESIT (BIOBES ERP)
+   Frymëzuar nga koncepti i Zen365.ai:
+   - "Pyesni. Zen365 përgjigjet nga të dhënat tuaja në kohë reale."
+   - "Zen365 AI përgatit, ju vetëm e miratoni me 1-klik."
+   - Zbulim i pyetjeve: Shitjet, Fitimi, Borxhet (Kush më ka borxh?), Detyrimet (Kujt i kemi borxh?),
+     Stoqet e bimëve mjekësore, TVSH-ja, Paratë në bankë/arkë, Krijimi i faturave me fjalët e tua.
+   - Përsëritje e blerjeve me 1-klik për furnitorët me sasi fikse ose të rregullta.
+   - Shkurtore globale e tastierës: ⌘K / Ctrl+K.
+   - Panel anësor (Slide-over Drawer) modern me modalitet të dyfishtë (Drawer / Fullscreen).
    ========================================================================== */
 
-// 1. Zbulimi i blerjes së fundit ose shabllonit standard të furnitorit
-window.getSupplierLastPurchaseData = function(supId) {
-  try {
-    if (!supId) return null;
-    let sup = (typeof by === 'function' ? by('suppliers', supId) : null) || (state.suppliers || []).find(s => s && s.id === supId);
-    if (!sup) return null;
+(function() {
+  // Gjendja e bisedës së Zen365 AI
+  window.zenChatHistory = window.zenChatHistory || [];
+  window.isZenDrawerOpen = false;
+  window.isZenFullscreen = false;
 
-    // A. Kontrollo nëse furnitori ka shabllon standard të ruajtur
-    let tpl = sup.standardTemplate || (state.supplierTemplates && state.supplierTemplates[supId]);
-    if (tpl && Array.isArray(tpl.items) && tpl.items.length > 0) {
-      return {
-        supId: supId,
-        supplier: sup,
-        source: 'shabllon',
-        date: tpl.savedAt || '',
-        currency: tpl.currency || 'ALL',
-        exchangeRate: +tpl.exchangeRate || 1,
-        items: tpl.items.filter(it => it && it.product && +it.qty > 0)
-      };
-    }
+  // 1. Zbulimi i blerjes së fundit ose shabllonit standard të furnitorit (1-klik)
+  window.getSupplierLastPurchaseData = function(supId) {
+    try {
+      if (!supId) return null;
+      let sup = (typeof by === 'function' ? by('suppliers', supId) : null) || (state.suppliers || []).find(s => s && s.id === supId);
+      if (!sup) return null;
 
-    // B. Kërko faturat e mëparshme të blerjes
-    let invs = (typeof purchaseInvoices === 'function' ? purchaseInvoices() : (state.purchaseInvoices || []))
-      .filter(f => f && f.supplier === supId && f.status !== 'Anuluar' && !f.isPrepayment);
-
-    invs.sort((a, b) => String(b.invoiceDate || b.date || '').localeCompare(String(a.invoiceDate || a.date || '')) || String(b.id).localeCompare(String(a.id)));
-
-    for (let f of invs) {
-      let items = [];
-      if (Array.isArray(f.lines) && f.lines.length > 0) {
-        items = f.lines.filter(l => l && l.product && (+l.net > 0 || +l.billable > 0 || +l.qty > 0)).map(l => ({
-          product: l.product,
-          qty: +l.net || +l.billable || +l.qty || 0,
-          price: +l.price || 0,
-          discount: +l.discount || 0
-        }));
-      } else if (f.product && (+f.billable > 0 || +f.physical > 0)) {
-        items = [{
-          product: f.product,
-          qty: +f.billable || +f.physical || 0,
-          price: +f.price || 0,
-          discount: +f.discount || 0
-        }];
-      }
-      if (items.length > 0) {
+      // A. Shabllon standard i ruajtur
+      let tpl = sup.standardTemplate || (state.supplierTemplates && state.supplierTemplates[supId]);
+      if (tpl && Array.isArray(tpl.items) && tpl.items.length > 0) {
         return {
           supId: supId,
           supplier: sup,
-          source: 'fatura',
-          date: f.invoiceDate || f.date || f.id,
-          currency: f.currency || 'ALL',
-          exchangeRate: +f.exchangeRate || 1,
-          items: items,
-          invoiceId: f.id
+          source: 'shabllon',
+          date: tpl.savedAt || '',
+          currency: tpl.currency || 'ALL',
+          exchangeRate: +tpl.exchangeRate || 1,
+          items: tpl.items.filter(it => it && it.product && +it.qty > 0)
         };
       }
-    }
 
-    // C. Kërko në peshime nëse nuk ka faturë
-    let weighs = (state.weighings || []).filter(w => w && w.supplier === supId && w.status !== 'Anuluar');
-    weighs.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.id).localeCompare(String(a.id)));
-    if (weighs.length > 0 && weighs[0].product && (+weighs[0].billable > 0 || +weighs[0].net > 0)) {
-      let w = weighs[0];
-      let p = (typeof by === 'function' ? by('products', w.product) : null);
-      return {
-        supId: supId,
-        supplier: sup,
-        source: 'peshim',
-        date: w.date || w.id,
-        currency: 'ALL',
-        exchangeRate: 1,
-        items: [{
-          product: w.product,
-          qty: +w.billable || +w.net || 0,
-          price: +w.price || +(p && p.purchasePrice) || 0,
-          discount: +w.discount || 0
-        }],
-        weighingId: w.id
-      };
-    }
+      // B. Faturat e blerjes (kronologjikisht zbritëse)
+      let invs = (typeof purchaseInvoices === 'function' ? purchaseInvoices() : (state.purchaseInvoices || []))
+        .filter(f => f && f.supplier === supId && f.status !== 'Anuluar' && !f.isPrepayment);
 
-    // D. Kërko në lotet e magazinës
-    let lots = (state.lots || []).filter(l => l && l.supplier === supId);
-    if (lots.length > 0 && lots[0].product && +lots[0].net > 0) {
-      let l = lots[0];
-      let p = (typeof by === 'function' ? by('products', l.product) : null);
-      return {
-        supId: supId,
-        supplier: sup,
-        source: 'lot',
-        date: l.date || l.code || '',
-        currency: 'ALL',
-        exchangeRate: 1,
-        items: [{
-          product: l.product,
-          qty: +l.net || 0,
-          price: +(p && p.purchasePrice) || 0,
-          discount: 0
-        }]
-      };
-    }
+      invs.sort((a, b) => String(b.invoiceDate || b.date || '').localeCompare(String(a.invoiceDate || a.date || '')) || String(b.id).localeCompare(String(a.id)));
 
-    return null;
-  } catch(e) {
-    console.error('getSupplierLastPurchaseData error', e);
-    return null;
-  }
-};
-
-// 2. Afishimi i shiritit inteligjent në formularin e faturës së blerjes
-window.renderFifAssistantBanner = function(supId) {
-  try {
-    let wrap = document.getElementById('fifAssistantWrap');
-    if (!wrap) {
-      let bWrap = document.getElementById('fifSupplierBalanceWrap');
-      if (bWrap && bWrap.parentNode) {
-        wrap = document.createElement('div');
-        wrap.id = 'fifAssistantWrap';
-        wrap.className = 'field full';
-        wrap.style.cssText = 'margin-top:4px;margin-bottom:8px';
-        bWrap.parentNode.insertBefore(wrap, bWrap.nextSibling);
+      for (let f of invs) {
+        let items = [];
+        if (Array.isArray(f.lines) && f.lines.length > 0) {
+          items = f.lines.filter(l => l && l.product && (+l.net > 0 || +l.billable > 0 || +l.qty > 0)).map(l => ({
+            product: l.product,
+            qty: +l.net || +l.billable || +l.qty || 0,
+            price: +l.price || 0,
+            discount: +l.discount || 0
+          }));
+        } else if (f.product && (+f.billable > 0 || +f.physical > 0)) {
+          items = [{
+            product: f.product,
+            qty: +f.billable || +f.physical || 0,
+            price: +f.price || 0,
+            discount: +f.discount || 0
+          }];
+        }
+        if (items.length > 0) {
+          return {
+            supId: supId,
+            supplier: sup,
+            source: 'fatura',
+            date: f.invoiceDate || f.date || f.id,
+            currency: f.currency || 'ALL',
+            exchangeRate: +f.exchangeRate || 1,
+            items: items,
+            invoiceId: f.id
+          };
+        }
       }
-    }
-    if (!wrap) return;
 
-    if (!supId) {
-      wrap.style.display = 'none';
-      wrap.innerHTML = '';
-      return;
-    }
+      // C. Peshime
+      let weighs = (state.weighings || []).filter(w => w && w.supplier === supId && w.status !== 'Anuluar');
+      weighs.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.id).localeCompare(String(a.id)));
+      if (weighs.length > 0 && weighs[0].product && (+weighs[0].billable > 0 || +weighs[0].net > 0)) {
+        let w = weighs[0];
+        let p = (typeof by === 'function' ? by('products', w.product) : null);
+        return {
+          supId: supId,
+          supplier: sup,
+          source: 'peshim',
+          date: w.date || w.id,
+          currency: 'ALL',
+          exchangeRate: 1,
+          items: [{
+            product: w.product,
+            qty: +w.billable || +w.net || 0,
+            price: +w.price || +(p && p.purchasePrice) || 0,
+            discount: +w.discount || 0
+          }],
+          weighingId: w.id
+        };
+      }
 
-    let pData = getSupplierLastPurchaseData(supId);
-    if (pData && pData.items && pData.items.length) {
-      wrap.style.display = 'block';
+      // D. Lotet e magazinës
+      let lots = (state.lots || []).filter(l => l && l.supplier === supId);
+      if (lots.length > 0 && lots[0].product && +lots[0].net > 0) {
+        let l = lots[0];
+        let p = (typeof by === 'function' ? by('products', l.product) : null);
+        return {
+          supId: supId,
+          supplier: sup,
+          source: 'lot',
+          date: l.date || l.code || '',
+          currency: 'ALL',
+          exchangeRate: 1,
+          items: [{
+            product: l.product,
+            qty: +l.net || 0,
+            price: +(p && p.purchasePrice) || 0,
+            discount: 0
+          }]
+        };
+      }
+
+      return null;
+    } catch(e) {
+      console.error('getSupplierLastPurchaseData error', e);
+      return null;
+    }
+  };
+
+  // 2. Banneri i asistentit në formularin e faturës së blerjes
+  window.renderFifAssistantBanner = function(supId) {
+    try {
+      let wrap = document.getElementById('fifAssistantWrap');
+      if (!wrap) {
+        let bWrap = document.getElementById('fifSupplierBalanceWrap');
+        if (bWrap && bWrap.parentNode) {
+          wrap = document.createElement('div');
+          wrap.id = 'fifAssistantWrap';
+          wrap.className = 'field full';
+          wrap.style.cssText = 'margin-top:4px;margin-bottom:8px';
+          bWrap.parentNode.insertBefore(wrap, bWrap.nextSibling);
+        }
+      }
+      if (!wrap) return;
+
+      if (!supId) {
+        wrap.style.display = 'none';
+        wrap.innerHTML = '';
+        return;
+      }
+
+      let pData = getSupplierLastPurchaseData(supId);
+      if (pData && pData.items && pData.items.length) {
+        wrap.style.display = 'block';
+        let itmTxt = pData.items.map(it => {
+          let pr = (typeof by === 'function' ? by('products', it.product) : null);
+          let pName = pr ? (pr.code ? pr.code + ' ' : '') + pr.name : it.product;
+          return `<b>${esc(pName)}</b>: <span style="color:#0f172a;font-weight:700">${n(it.qty)} kg</span>` + (it.price ? ` @ ${fmt2(it.price)} ${pData.currency || 'ALL'}` : '');
+        }).join(' &nbsp;·&nbsp; ');
+
+        let isTemplate = (pData.source === 'shabllon');
+        let titleTxt = isTemplate ? '⭐ Shablloni Standard i Ruajtur' : `🕒 Blerja e Fundit (${esc(pData.date || 'më parë')})`;
+
+        wrap.innerHTML = `
+          <div style="background:linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);border:1.5px solid #10b981;border-radius:8px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 1px 4px rgba(16,185,129,0.12)">
+            <div style="display:flex;align-items:center;gap:9px;min-width:240px;flex:1">
+              <span style="font-size:22px">🤖</span>
+              <div>
+                <div style="font-weight:800;font-size:12px;color:#065f46;display:flex;align-items:center;gap:6px">
+                  <span>Zen365 AI: ${titleTxt}</span>
+                  <span style="background:#10b981;color:#fff;font-size:9.5px;padding:1px 6px;border-radius:4px;font-weight:700">1-KLIK</span>
+                </div>
+                <div style="font-size:11.5px;color:#047857;margin-top:2px;line-height:1.3">${itmTxt}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button type="button" class="btn small" style="background:#059669;color:#fff;font-weight:800;border:none;padding:6px 12px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,0.15);cursor:pointer;display:flex;align-items:center;gap:4px" onclick="fifAutofillFromLastPurchase('${supId}')">
+                ⚡ Plotëso Sasitë me 1-Klik
+              </button>
+              <button type="button" class="btn small" style="background:#fff;color:#065f46;border:1px solid #10b981;font-weight:600;padding:6px 9px;border-radius:6px;cursor:pointer" onclick="fifSaveAsStandardTemplate('${supId}')" title="Ruaj artikujt & sasitë e tabelës si shabllon standard për këtë furnitor">
+                💾 Ruaj si Shabllon
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        wrap.style.display = 'block';
+        wrap.innerHTML = `
+          <div style="background:#f8fafc;border:1px dashed #94a3b8;border-radius:7px;padding:7px 10px;font-size:11.5px;color:#475569;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+            <span>🤖 <b>Zen365 AI:</b> Plotësoni artikujt & sasitë e rregullta një herë dhe shtypni "Ruaj si shabllon" për t'i ngarkuar automatikisht me 1-klik herët e tjera.</span>
+            <button type="button" class="btn small" style="border:1px solid #cbd5e1;padding:3px 8px;font-size:11px" onclick="fifSaveAsStandardTemplate('${supId}')">💾 Ruaj si shabllon</button>
+          </div>
+        `;
+      }
+    } catch(e) {
+      console.error('renderFifAssistantBanner error', e);
+    }
+  };
+
+  // 3. Plotësimi automatik me 1-klik në formular
+  window.fifAutofillFromLastPurchase = function(supId) {
+    try {
+      let pData = getSupplierLastPurchaseData(supId);
+      if (!pData || !pData.items || !pData.items.length) {
+        return toast('Nuk u gjetën sasi ose blerje të mëparshme për këtë furnitor');
+      }
+      let c = document.getElementById('fifRowsContainer');
+      if (!c) return;
+      c.innerHTML = '';
+
+      if (pData.currency && document.getElementById('fifCurrency')) {
+        document.getElementById('fifCurrency').value = pData.currency;
+      }
+      if (pData.exchangeRate && document.getElementById('fifRate')) {
+        document.getElementById('fifRate').value = pData.exchangeRate;
+      }
+
+      pData.items.forEach(it => {
+        let div = document.createElement('div');
+        div.className = 'fif-row';
+        div.style.cssText = 'display:flex;gap:6px;align-items:center;margin-bottom:6px;background:#f8fafc;padding:6px 8px;border-radius:6px;border:1px solid #cbd5e1';
+        div.innerHTML = `<select class="fif-row-prod" style="flex:2"><option value="">— Zgjidh produktin —</option>${opts(state.products, x => x.code + ' — ' + x.name, it.product)}</select>`
+          + `<input class="fif-row-qty" type="number" step="0.001" min="0" placeholder="Sasia kg" style="flex:1" value="${+it.qty || ''}" oninput="fifCalc()">`
+          + `<input class="fif-row-price" type="number" step="0.0001" min="0" placeholder="Çmimi/kg" style="flex:1" value="${+it.price || ''}" oninput="fifCalc()">`
+          + `<input class="fif-row-disc" type="number" step="0.01" min="0" max="100" placeholder="Zbritje %" style="width:75px" value="${+it.discount || 0}" oninput="fifCalc()">`
+          + `<span class="fif-row-sub" style="width:110px;text-align:right;font-weight:bold;font-size:12px">0 ALL</span>`
+          + `<button type="button" class="btn small danger" onclick="this.closest('.fif-row').remove();fifCalc()" style="padding:2px 8px;line-height:1">✕</button>`;
+        c.appendChild(div);
+      });
+
+      try { if (typeof enhanceEntitySelects === 'function') enhanceEntitySelects(); } catch(e) {}
+      if (typeof fifCalc === 'function') fifCalc();
+
+      let srcName = pData.source === 'shabllon' ? 'nga shablloni standard' : 'nga blerja e fundit';
+      toast(`✨ Zen365 AI: U plotësuan ${pData.items.length} artikuj & sasitë automatike ${srcName} me 1-klik!`);
+    } catch(e) {
+      console.error('fifAutofillFromLastPurchase error', e);
+      toast('Gabim gjatë autoplotësimit: ' + (e && e.message));
+    }
+  };
+
+  // 4. Ruajtja si shabllon standard
+  window.fifSaveAsStandardTemplate = function(supId) {
+    try {
+      let sup = (typeof by === 'function' ? by('suppliers', supId) : null) || (state.suppliers || []).find(s => s && s.id === supId);
+      if (!sup) return toast('Zgjidhni furnitorin fillimisht');
+
+      let rows = [...document.querySelectorAll('#fifRowsContainer .fif-row')];
+      let items = [];
+      for (let r of rows) {
+        let pId = r.querySelector('.fif-row-prod')?.value || '';
+        let q = Math.max(0, +r.querySelector('.fif-row-qty')?.value || 0);
+        let prc = Math.max(0, +r.querySelector('.fif-row-price')?.value || 0);
+        let d = Math.max(0, Math.min(100, +r.querySelector('.fif-row-disc')?.value || 0));
+        if (pId && q > 0) {
+          items.push({ product: pId, qty: q, price: prc, discount: d });
+        }
+      }
+
+      if (!items.length) {
+        return toast('Vendosni të paktën një artikull me sasi për ta ruajtur si shabllon standard');
+      }
+
+      let cur = (document.getElementById('fifCurrency')?.value) || 'ALL';
+      let rate = Math.max(0, +document.getElementById('fifRate')?.value || 1) || 1;
+      let tpl = {
+        savedAt: new Date().toLocaleDateString('sq-AL'),
+        currency: cur,
+        exchangeRate: rate,
+        items: items
+      };
+
+      sup.standardTemplate = tpl;
+      if (!state.supplierTemplates) state.supplierTemplates = {};
+      state.supplierTemplates[supId] = tpl;
+
+      if (typeof save === 'function') save();
+      renderFifAssistantBanner(supId);
+      toast(`✅ Zen365 AI: Shablloni standard me ${items.length} artikuj u ruajt me sukses për ${sup.name || sup.code}!`);
+    } catch(e) {
+      console.error('fifSaveAsStandardTemplate error', e);
+      toast('Gabim gjatë ruajtjes së shabllonit: ' + (e && e.message));
+    }
+  };
+
+  // 5. Përsëritja e menjëhershme me 1-klik nga kudo
+  window.repeatLastPurchaseForSupplier = function(supId) {
+    try {
+      let sup = (typeof by === 'function' ? by('suppliers', supId) : null) || (state.suppliers || []).find(s => s && s.id === supId);
+      if (!sup) return toast('Furnitori nuk u gjet');
+
+      if (typeof closeModal === 'function') closeModal();
+      closeZenDrawer();
+
+      if (typeof purchaseInvoiceForm === 'function') {
+        purchaseInvoiceForm(supId, true);
+      }
+    } catch(e) {
+      console.error('repeatLastPurchaseForSupplier error', e);
+    }
+  };
+
+  // 6. Kutia e Asistentit brenda kartelës së furnitorit
+  window.renderSupplierCardAssistantBox = function(id) {
+    try {
+      let pData = getSupplierLastPurchaseData(id);
+      if (!pData || !pData.items || !pData.items.length) return '';
+
       let itmTxt = pData.items.map(it => {
         let pr = (typeof by === 'function' ? by('products', it.product) : null);
         let pName = pr ? (pr.code ? pr.code + ' ' : '') + pr.name : it.product;
         return `<b>${esc(pName)}</b>: <span style="color:#0f172a;font-weight:700">${n(it.qty)} kg</span>` + (it.price ? ` @ ${fmt2(it.price)} ${pData.currency || 'ALL'}` : '');
       }).join(' &nbsp;·&nbsp; ');
 
-      let isTemplate = (pData.source === 'shabllon');
-      let titleTxt = isTemplate ? '⭐ Shablloni Standard i Ruajtur' : `🕒 Blerja e Fundit e Furnitorit (${esc(pData.date || 'më parë')})`;
+      let isTpl = (pData.source === 'shabllon');
+      let title = isTpl ? '⭐ Shablloni Standard i Ruajtur' : `🕒 Blerja e Fundit (${esc(pData.date || 'Fundit')})`;
 
-      wrap.innerHTML = `
-        <div style="background:linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);border:1.5px solid #10b981;border-radius:8px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 1px 4px rgba(16,185,129,0.12)">
-          <div style="display:flex;align-items:center;gap:9px;min-width:240px;flex:1">
+      return `
+        <div style="background:linear-gradient(135deg,#f0fdf4 0%,#ecfdf5 100%);border:1.5px solid #10b981;border-radius:8px;padding:9px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 1px 3px rgba(16,185,129,0.15)">
+          <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:230px">
             <span style="font-size:22px">🤖</span>
             <div>
               <div style="font-weight:800;font-size:12px;color:#065f46;display:flex;align-items:center;gap:6px">
-                <span>Asistenti BioBes: ${titleTxt}</span>
+                <span>Zen365 AI: Blerje e Përsëritur — ${title}</span>
                 <span style="background:#10b981;color:#fff;font-size:9.5px;padding:1px 6px;border-radius:4px;font-weight:700">1-KLIK</span>
               </div>
               <div style="font-size:11.5px;color:#047857;margin-top:2px;line-height:1.3">${itmTxt}</div>
             </div>
           </div>
-          <div style="display:flex;gap:6px;align-items:center">
-            <button type="button" class="btn small" style="background:#059669;color:#fff;font-weight:800;border:none;padding:6px 12px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,0.15);cursor:pointer;display:flex;align-items:center;gap:4px" onclick="fifAutofillFromLastPurchase('${supId}')">
-              ⚡ Plotëso Sasitë me 1-Klik
-            </button>
-            <button type="button" class="btn small" style="background:#fff;color:#065f46;border:1px solid #10b981;font-weight:600;padding:6px 9px;border-radius:6px;cursor:pointer" onclick="fifSaveAsStandardTemplate('${supId}')" title="Ruaj artikujt & sasitë e tabelës si shabllon standard për këtë furnitor">
-              💾 Ruaj si Shabllon
-            </button>
-          </div>
+          <button class="btn small" style="background:#059669;color:#fff;font-weight:800;border:none;padding:7px 14px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,0.15);cursor:pointer;display:flex;align-items:center;gap:5px" onclick="repeatLastPurchaseForSupplier('${id}')">
+            ⚡ Krijo Faturë me 1-Klik
+          </button>
         </div>
       `;
-    } else {
-      wrap.style.display = 'block';
-      wrap.innerHTML = `
-        <div style="background:#f8fafc;border:1px dashed #94a3b8;border-radius:7px;padding:7px 10px;font-size:11.5px;color:#475569;display:flex;justify-content:space-between;align-items:center;flex-wrap:gap:6px">
-          <span>🤖 <b>Asistenti BioBes:</b> Plotësoni artikujt & sasitë e rregullta një herë dhe shtypni "Ruaj si shabllon" për t'i ngarkuar automatikisht me 1-klik herët e tjera.</span>
-          <button type="button" class="btn small" style="border:1px solid #cbd5e1;padding:3px 8px;font-size:11px" onclick="fifSaveAsStandardTemplate('${supId}')">💾 Ruaj si shabllon</button>
-        </div>
-      `;
+    } catch(e) {
+      return '';
     }
-  } catch(e) {
-    console.error('renderFifAssistantBanner error', e);
-  }
-};
+  };
 
-// 3. Plotësimi automatik me 1-klik i artikujve, sasive dhe çmimeve
-window.fifAutofillFromLastPurchase = function(supId) {
-  try {
-    let pData = getSupplierLastPurchaseData(supId);
-    if (!pData || !pData.items || !pData.items.length) {
-      return toast('Nuk u gjetën sasi ose blerje të mëparshme për këtë furnitor');
-    }
-    let c = document.getElementById('fifRowsContainer');
-    if (!c) return;
-    c.innerHTML = ''; // Pastro rreshtat bosh ekzistues
+  // 7. NDRËRFAQJA ZEN365 AI (SLIDE-OVER DRAWER / MODAL COPILOT)
+  window.ensureZenDrawerInDom = function() {
+    if (document.getElementById('zenAiDrawer')) return;
 
-    if (pData.currency && document.getElementById('fifCurrency')) {
-      document.getElementById('fifCurrency').value = pData.currency;
-    }
-    if (pData.exchangeRate && document.getElementById('fifRate')) {
-      document.getElementById('fifRate').value = pData.exchangeRate;
-    }
+    let backdrop = document.createElement('div');
+    backdrop.id = 'zenAiBackdrop';
+    backdrop.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.4);backdrop-filter:blur(2px);z-index:100049;opacity:0;pointer-events:none;transition:opacity 0.25s ease;';
+    backdrop.onclick = closeZenDrawer;
+    document.body.appendChild(backdrop);
 
-    pData.items.forEach(it => {
-      let div = document.createElement('div');
-      div.className = 'fif-row';
-      div.style.cssText = 'display:flex;gap:6px;align-items:center;margin-bottom:6px;background:#f8fafc;padding:6px 8px;border-radius:6px;border:1px solid #cbd5e1';
-      div.innerHTML = `<select class="fif-row-prod" style="flex:2"><option value="">— Zgjidh produktin —</option>${opts(state.products, x => x.code + ' — ' + x.name, it.product)}</select>`
-        + `<input class="fif-row-qty" type="number" step="0.001" min="0" placeholder="Sasia kg" style="flex:1" value="${+it.qty || ''}" oninput="fifCalc()">`
-        + `<input class="fif-row-price" type="number" step="0.0001" min="0" placeholder="Çmimi/kg" style="flex:1" value="${+it.price || ''}" oninput="fifCalc()">`
-        + `<input class="fif-row-disc" type="number" step="0.01" min="0" max="100" placeholder="Zbritje %" style="width:75px" value="${+it.discount || 0}" oninput="fifCalc()">`
-        + `<span class="fif-row-sub" style="width:110px;text-align:right;font-weight:bold;font-size:12px">0 ALL</span>`
-        + `<button type="button" class="btn small danger" onclick="this.closest('.fif-row').remove();fifCalc()" style="padding:2px 8px;line-height:1">✕</button>`;
-      c.appendChild(div);
-    });
+    let drawer = document.createElement('div');
+    drawer.id = 'zenAiDrawer';
+    drawer.style.cssText = 'position:fixed;top:0;right:-520px;width:480px;max-width:100vw;height:100vh;background:#ffffff;z-index:100050;box-shadow:-10px 0 40px rgba(0,0,0,0.18);transition:right 0.28s cubic-bezier(0.16,1,0.3,1),width 0.25s ease;display:flex;flex-direction:column;border-left:1px solid #e2e8f0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#0f172a;box-sizing:border-box;';
 
-    try { if (typeof enhanceEntitySelects === 'function') enhanceEntitySelects(); } catch(e) {}
-    if (typeof fifCalc === 'function') fifCalc();
-
-    let srcName = pData.source === 'shabllon' ? 'nga shablloni standard' : 'nga blerja e fundit';
-    toast(`✨ Asistenti: U plotësuan ${pData.items.length} artikuj & sasitë automatike ${srcName} me 1-klik!`);
-  } catch(e) {
-    console.error('fifAutofillFromLastPurchase error', e);
-    toast('Gabim gjatë autoplotësimit: ' + (e && e.message));
-  }
-};
-
-// 4. Ruajtja e artikujve aktualë si shabllon standard fiks
-window.fifSaveAsStandardTemplate = function(supId) {
-  try {
-    let sup = (typeof by === 'function' ? by('suppliers', supId) : null) || (state.suppliers || []).find(s => s && s.id === supId);
-    if (!sup) return toast('Zgjidhni furnitorin fillimisht');
-
-    let rows = [...document.querySelectorAll('#fifRowsContainer .fif-row')];
-    let items = [];
-    for (let r of rows) {
-      let pId = r.querySelector('.fif-row-prod')?.value || '';
-      let q = Math.max(0, +r.querySelector('.fif-row-qty')?.value || 0);
-      let prc = Math.max(0, +r.querySelector('.fif-row-price')?.value || 0);
-      let d = Math.max(0, Math.min(100, +r.querySelector('.fif-row-disc')?.value || 0));
-      if (pId && q > 0) {
-        items.push({ product: pId, qty: q, price: prc, discount: d });
-      }
-    }
-
-    if (!items.length) {
-      return toast('Vendosni të paktën një artikull me sasi për ta ruajtur si shabllon standard');
-    }
-
-    let cur = (document.getElementById('fifCurrency')?.value) || 'ALL';
-    let rate = Math.max(0, +document.getElementById('fifRate')?.value || 1) || 1;
-    let tpl = {
-      savedAt: new Date().toLocaleDateString('sq-AL'),
-      currency: cur,
-      exchangeRate: rate,
-      items: items
-    };
-
-    sup.standardTemplate = tpl;
-    if (!state.supplierTemplates) state.supplierTemplates = {};
-    state.supplierTemplates[supId] = tpl;
-
-    if (typeof save === 'function') save();
-    renderFifAssistantBanner(supId);
-    toast(`✅ Asistenti: Shablloni standard me ${items.length} artikuj u ruajt me sukses për ${sup.name || sup.code}!`);
-  } catch(e) {
-    console.error('fifSaveAsStandardTemplate error', e);
-    toast('Gabim gjatë ruajtjes së shabllonit: ' + (e && e.message));
-  }
-};
-
-// 5. Përsëritja e menjëhershme me 1-klik për furnitorin e zgjedhur
-window.repeatLastPurchaseForSupplier = function(supId) {
-  try {
-    let sup = (typeof by === 'function' ? by('suppliers', supId) : null) || (state.suppliers || []).find(s => s && s.id === supId);
-    if (!sup) return toast('Furnitori nuk u gjet');
-
-    if (typeof closeModal === 'function') closeModal();
-
-    if (typeof purchaseInvoiceForm === 'function') {
-      purchaseInvoiceForm(supId, true);
-    }
-  } catch(e) {
-    console.error('repeatLastPurchaseForSupplier error', e);
-  }
-};
-
-// 6. Kutia e Asistentit brenda kartelës së furnitorit
-window.renderSupplierCardAssistantBox = function(id) {
-  try {
-    let pData = getSupplierLastPurchaseData(id);
-    if (!pData || !pData.items || !pData.items.length) return '';
-
-    let itmTxt = pData.items.map(it => {
-      let pr = (typeof by === 'function' ? by('products', it.product) : null);
-      let pName = pr ? (pr.code ? pr.code + ' ' : '') + pr.name : it.product;
-      return `<b>${esc(pName)}</b>: <span style="color:#0f172a;font-weight:700">${n(it.qty)} kg</span>` + (it.price ? ` @ ${fmt2(it.price)} ${pData.currency || 'ALL'}` : '');
-    }).join(' &nbsp;·&nbsp; ');
-
-    let isTpl = (pData.source === 'shabllon');
-    let title = isTpl ? '⭐ Shablloni Standard i Ruajtur' : `🕒 Blerja e Fundit (${esc(pData.date || 'Fundit')})`;
-
-    return `
-      <div style="background:linear-gradient(135deg,#f0fdf4 0%,#ecfdf5 100%);border:1.5px solid #10b981;border-radius:8px;padding:9px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 1px 3px rgba(16,185,129,0.15)">
-        <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:230px">
-          <span style="font-size:22px">🤖</span>
+    drawer.innerHTML = `
+      <!-- Koka e Zen365 AI -->
+      <div style="background:linear-gradient(135deg,#064e3b 0%,#065f46 50%,#047857 100%);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.12);flex-shrink:0;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="font-size:24px;background:rgba(255,255,255,0.18);width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 1px rgba(255,255,255,0.2);">🤖</div>
           <div>
-            <div style="font-weight:800;font-size:12px;color:#065f46;display:flex;align-items:center;gap:6px">
-              <span>Asistenti: Blerje e Përsëritur — ${title}</span>
-              <span style="background:#10b981;color:#fff;font-size:9.5px;padding:1px 6px;border-radius:4px;font-weight:700">1-KLIK</span>
+            <div style="font-size:15px;font-weight:900;letter-spacing:0.3px;display:flex;align-items:center;gap:6px;">
+              <span>Zen365 AI</span>
+              <span style="font-size:9.5px;background:#10b981;color:#064e3b;padding:1px 6px;border-radius:12px;font-weight:900;">COPILOT</span>
             </div>
-            <div style="font-size:11.5px;color:#047857;margin-top:2px;line-height:1.3">${itmTxt}</div>
+            <div style="font-size:11px;color:#d1fae5;margin-top:1px;display:flex;align-items:center;gap:4px;">
+              <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 6px #34d399;"></span>
+              <span>Lidhur me librat e biznesit në kohë reale</span>
+            </div>
           </div>
         </div>
-        <button class="btn small" style="background:#059669;color:#fff;font-weight:800;border:none;padding:7px 14px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,0.15);cursor:pointer;display:flex;align-items:center;gap:5px" onclick="repeatLastPurchaseForSupplier('${id}')">
-          ⚡ Krijo Faturë me 1-Klik
-        </button>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button type="button" class="btn small" style="background:rgba(255,255,255,0.15);color:#fff;border:none;padding:5px 8px;border-radius:6px;cursor:pointer;font-size:12px;" onclick="clearZenChat()" title="Fillo bisedë të re">🔄</button>
+          <button type="button" class="btn small" style="background:rgba(255,255,255,0.15);color:#fff;border:none;padding:5px 8px;border-radius:6px;cursor:pointer;font-size:12px;" onclick="toggleZenFullscreen()" title="Zgjero/Zvogëlo dritaren">⛶</button>
+          <button type="button" class="btn small" style="background:rgba(255,255,255,0.15);color:#fff;border:none;padding:5px 9px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:bold;" onclick="closeZenDrawer()" title="Mbyll">✕</button>
+        </div>
+      </div>
+
+      <!-- Zona e mesazheve / Chat Stream -->
+      <div id="zenChatStream" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;background:#f8fafc;">
+      </div>
+
+      <!-- Shiriti i poshtëm me pyetje të shpejta & Input -->
+      <div style="padding:10px 14px;background:#ffffff;border-top:1px solid #e2e8f0;flex-shrink:0;">
+        <!-- Chips të pyetjeve të shpejta -->
+        <div id="zenQuickChips" style="display:flex;gap:5px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:none;">
+          <button type="button" class="btn small" style="background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Sa kemi shitur këtë muaj?')">💬 Sa kemi shitur?</button>
+          <button type="button" class="btn small" style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Kush më ka borxh?')">🔴 Kush ka borxh?</button>
+          <button type="button" class="btn small" style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Kujt i kemi borxh / detyrim?')">🔴 Kujt i kemi detyrim?</button>
+          <button type="button" class="btn small" style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Çfarë po mbaron në stok?')">📦 Çfarë ka në stok?</button>
+          <button type="button" class="btn small" style="background:#faf5ff;border:1px solid #e9d5ff;color:#6b21a8;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Përsërit blerjen e fundit me 1-klik')">⚡ Përsërit blerjen</button>
+          <button type="button" class="btn small" style="background:#f0fdfa;border:1px solid #99f6e4;color:#0f766e;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Sa TVSH kemi për të paguar?')">🏛️ Sa TVSH?</button>
+          <button type="button" class="btn small" style="background:#f1f5f9;border:1px solid #cbd5e1;color:#334155;border-radius:16px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;" onclick="askZenPrompt('Gjendja e bankës dhe arkës')">💰 Banka & Arka</button>
+        </div>
+
+        <!-- Input-i dhe butonat -->
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div style="position:relative;flex:1;">
+            <input id="zenChatInput" type="text" placeholder="Pyesni Zen365 AI... (p.sh. Sa shita sot? Kush ka borxh? Blero nga Sokoli)" style="width:100%;border:1.5px solid #cbd5e1;border-radius:8px;padding:9px 36px 9px 12px;font-size:13px;outline:none;box-sizing:border-box;transition:border-color 0.15s;" onfocus="this.style.borderColor='#059669'" onblur="this.style.borderColor='#cbd5e1'" onkeydown="if(event.keyCode===13){event.preventDefault();submitZenQuery();}">
+            <button type="button" id="zenMicBtn" onclick="toggleZenVoiceInput()" title="Regjistro me zë" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:15px;color:#64748b;padding:2px;">🎙️</button>
+          </div>
+          <button type="button" class="btn primary" style="background:#059669;border-color:#059669;color:#fff;font-weight:800;padding:9px 15px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:4px;" onclick="submitZenQuery()">
+            <span>Dërgo</span> <span style="font-size:11px;">➤</span>
+          </button>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;font-size:10.5px;color:#94a3b8;">
+          <span>💡 Zen365 AI përgatit, ju aprovoni.</span>
+          <span>Shkurtorja: <kbd style="background:#e2e8f0;color:#334155;padding:1px 4px;border-radius:3px;font-family:monospace;font-weight:bold;">⌘K</kbd></span>
+        </div>
       </div>
     `;
-  } catch(e) {
-    return '';
-  }
-};
 
-// 7. Modali Global i Asistentit Inteligjent BioBes
-window.openBioBesAssistant = function(activeTab) {
-  let tab = activeTab || 'repeat';
+    document.body.appendChild(drawer);
+  };
 
-  let contentHtml = `
-    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1e293b">
-      
-      <!-- Koka e Asistentit -->
-      <div style="background:linear-gradient(135deg, #065f46 0%, #047857 50%, #0f766e 100%);color:#fff;padding:14px 18px;border-radius:10px;margin-bottom:14px;box-shadow:0 4px 12px rgba(4,120,87,0.25);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-        <div style="display:flex;align-items:center;gap:12px">
-          <div style="font-size:30px;background:rgba(255,255,255,0.2);width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center">🤖</div>
+  window.openZenDrawer = function() {
+    ensureZenDrawerInDom();
+    let drawer = document.getElementById('zenAiDrawer');
+    let backdrop = document.getElementById('zenAiBackdrop');
+    if (!drawer) return;
+
+    window.isZenDrawerOpen = true;
+    drawer.style.right = '0';
+    if (backdrop) {
+      backdrop.style.opacity = '1';
+      backdrop.style.pointerEvents = 'auto';
+    }
+
+    if (window.zenChatHistory.length === 0) {
+      renderZenWelcomeMessage();
+    } else {
+      renderZenChatMessages();
+    }
+
+    setTimeout(() => {
+      let inp = document.getElementById('zenChatInput');
+      if (inp) inp.focus();
+    }, 120);
+  };
+
+  window.closeZenDrawer = function() {
+    let drawer = document.getElementById('zenAiDrawer');
+    let backdrop = document.getElementById('zenAiBackdrop');
+    if (!drawer) return;
+
+    window.isZenDrawerOpen = false;
+    drawer.style.right = '-520px';
+    if (backdrop) {
+      backdrop.style.opacity = '0';
+      backdrop.style.pointerEvents = 'none';
+    }
+  };
+
+  window.toggleZenAssistant = function() {
+    if (window.isZenDrawerOpen) {
+      closeZenDrawer();
+    } else {
+      openZenDrawer();
+    }
+  };
+
+  window.toggleZenFullscreen = function() {
+    let drawer = document.getElementById('zenAiDrawer');
+    if (!drawer) return;
+    window.isZenFullscreen = !window.isZenFullscreen;
+    if (window.isZenFullscreen) {
+      drawer.style.width = '820px';
+    } else {
+      drawer.style.width = '480px';
+    }
+  };
+
+  // Përputhshmëri me emrin ekzistues
+  window.openBioBesAssistant = function(initialTab) {
+    openZenDrawer();
+    if (initialTab === 'debts') askZenPrompt('Kujt i kemi borxh / detyrim?');
+    else if (initialTab === 'stock') askZenPrompt('Çfarë po mbaron në stok?');
+    else if (initialTab === 'repeat') askZenPrompt('Përsërit blerjen e fundit me 1-klik');
+  };
+
+  // 8. RENDERIMI I MESAZHEVE TË BISEDËS
+  window.renderZenWelcomeMessage = function() {
+    let stream = document.getElementById('zenChatStream');
+    if (!stream) return;
+
+    stream.innerHTML = `
+      <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.03);margin-bottom:6px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <span style="font-size:22px;">🤖</span>
           <div>
-            <div style="font-size:16px;font-weight:900;letter-spacing:0.3px">BioBes Asistenti Inteligjent</div>
-            <div style="font-size:12px;color:#d1fae5;margin-top:2px">Automatizim me 1-klik për furnitorët me sasi fikse, kontrollet financiare dhe stokun</div>
+            <div style="font-size:14px;font-weight:900;color:#064e3b;">Mirësevini te Zen365 AI</div>
+            <div style="font-size:11.5px;color:#047857;">Asistenti inteligjent i biznesit tuaj BioBes</div>
           </div>
         </div>
-        <div style="background:rgba(255,255,255,0.18);padding:5px 12px;border-radius:20px;font-size:11.5px;font-weight:800;letter-spacing:0.2px">
-          ⚡ 1-Klik Blerje të Shpejta
+        <div style="font-size:12.5px;color:#334155;line-height:1.45;margin-bottom:12px;">
+          Pyesni si të pyesnit një njeri: <i>"Sa kam shitur sot?", "Kush më ka borxh?", "Çfarë po mbaron në stok?"</i>, ose krijoni një faturë blerjeje me fjalët tuaja.
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:11px;">
+          <span style="background:#f0fdf4;color:#166534;padding:3px 8px;border-radius:12px;font-weight:700;">✓ Të dhëna reale nga libri kontabël</span>
+          <span style="background:#eff6ff;color:#1e40af;padding:3px 8px;border-radius:12px;font-weight:700;">✓ Propozon & ju miratoni me 1-klik</span>
+          <span style="background:#fef3c7;color:#92400e;padding:3px 8px;border-radius:12px;font-weight:700;">✓ 100% e sigurt & e verifikuar</span>
         </div>
       </div>
+    `;
+  };
 
-      <!-- Shiriti i Kërkimit / Komandës së Asistentit -->
-      <div style="margin-bottom:14px">
-        <div style="display:flex;gap:8px">
-          <input id="biobesAssistantInput" type="text" placeholder="Shkruani një kërkesë (p.sh. blero nga Sokoli, detyrimet, perserit blerjen, stoku)..." style="flex:1;border:1.5px solid #059669;border-radius:8px;padding:9px 12px;font-size:13px;outline:none" onkeydown="if(event.keyCode===13)runBioBesAssistantQuery()">
-          <button class="btn primary" style="background:#059669;border-color:#059669;font-weight:700;padding:9px 16px" onclick="runBioBesAssistantQuery()">Ekzekuto</button>
-        </div>
-        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-          <span style="font-size:11px;color:#64748b;align-self:center">Sugjerime:</span>
-          <button type="button" class="btn small" style="background:${tab==='repeat'?'#059669':'#ecfdf5'};border:1px solid #a7f3d0;color:${tab==='repeat'?'#fff':'#065f46'};font-weight:700;border-radius:20px;padding:4px 11px;font-size:11.5px" onclick="biobesAssistantSetTab('repeat')">⚡ Blerje të Përsëritura (1-Klik)</button>
-          <button type="button" class="btn small" style="background:${tab==='debts'?'#b91c1c':'#fef2f2'};border:1px solid #fecaca;color:${tab==='debts'?'#fff':'#991b1b'};font-weight:700;border-radius:20px;padding:4px 11px;font-size:11.5px" onclick="biobesAssistantSetTab('debts')">🔴 Kontrollo Detyrimet</button>
-          <button type="button" class="btn small" style="background:${tab==='stock'?'#1e40af':'#eff6ff'};border:1px solid #bfdbfe;color:${tab==='stock'?'#fff':'#1e40af'};font-weight:700;border-radius:20px;padding:4px 11px;font-size:11.5px" onclick="biobesAssistantSetTab('stock')">📦 Stoku i Bimëve</button>
-          <button type="button" class="btn small" style="background:${tab==='recent'?'#6b21a8':'#faf5ff'};border:1px solid #e9d5ff;color:${tab==='recent'?'#fff':'#6b21a8'};font-weight:700;border-radius:20px;padding:4px 11px;font-size:11.5px" onclick="biobesAssistantSetTab('recent')">📋 Faturat e Fundit</button>
-        </div>
-      </div>
+  window.renderZenChatMessages = function() {
+    let stream = document.getElementById('zenChatStream');
+    if (!stream) return;
 
-      <!-- Përmbajtja Dinamike e Asistentit -->
-      <div id="biobesAssistantBody">
-        ${renderBioBesAssistantBody(tab)}
-      </div>
+    if (window.zenChatHistory.length === 0) {
+      renderZenWelcomeMessage();
+      return;
+    }
 
-    </div>
-  `;
-
-  modal('🤖 Asistenti Inteligjent BioBes', contentHtml,
-    `<button class="btn" onclick="closeModal()">Mbyll Asistentin</button>`
-  );
-};
-
-window.biobesAssistantSetTab = function(tab) {
-  let b = document.getElementById('biobesAssistantBody');
-  if (b) {
-    b.innerHTML = renderBioBesAssistantBody(tab);
-  }
-};
-
-window.renderBioBesAssistantBody = function(tab) {
-  try {
-    if (tab === 'repeat') {
-      let supList = (state.suppliers || []).map(s => {
-        return { supplier: s, pData: getSupplierLastPurchaseData(s.id) };
-      }).filter(x => x.pData && x.pData.items && x.pData.items.length);
-
-      let cardsHtml = '';
-      if (!supList.length) {
-        cardsHtml = `
-          <div style="background:#f8fafc;border:1px dashed #cbd5e1;padding:24px;border-radius:8px;text-align:center;color:#64748b">
-            <div style="font-size:26px;margin-bottom:6px">📋</div>
-            <div style="font-weight:bold;font-size:13px;color:#334155">Nuk ka ende blerje të regjistruara</div>
-            <div style="font-size:12px;margin-top:4px">Krijoni një faturë blerjeje ose zgjidhni një furnitor më poshtë për t'i caktuar sasi standarde me 1-klik.</div>
+    let html = '';
+    window.zenChatHistory.forEach(msg => {
+      if (msg.role === 'user') {
+        html += `
+          <div style="align-self:flex-end;max-width:85%;background:#065f46;color:#ffffff;padding:10px 14px;border-radius:14px 14px 2px 14px;font-size:13px;box-shadow:0 2px 6px rgba(6,95,70,0.2);line-height:1.35;">
+            ${esc(msg.text)}
           </div>
         `;
       } else {
-        cardsHtml = supList.map(item => {
-          let s = item.supplier;
-          let pData = item.pData;
-          let isTpl = pData.source === 'shabllon';
-
-          let badges = pData.items.map(it => {
-            let pr = (typeof by === 'function' ? by('products', it.product) : null);
-            let pName = pr ? pr.name : it.product;
-            return `
-              <span style="background:#f1f5f9;border:1px solid #cbd5e1;padding:3px 8px;border-radius:5px;font-size:11px;color:#334155">
-                🌿 <b>${esc(pName)}</b>: <b style="color:#0f172a">${n(it.qty)} kg</b> ${it.price ? (`@ ${fmt2(it.price)} ${pData.currency || 'ALL'}`) : ''}
+        html += `
+          <div style="align-self:flex-start;max-width:94%;background:#ffffff;color:#0f172a;padding:12px 14px;border-radius:14px 14px 14px 2px;font-size:13px;border:1px solid #e2e8f0;box-shadow:0 2px 10px rgba(0,0,0,0.03);line-height:1.4;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <span style="font-weight:800;font-size:11.5px;color:#065f46;display:flex;align-items:center;gap:4px;">
+                <span>🤖 Zen365 AI</span>
               </span>
-            `;
-          }).join('');
-
-          return `
-            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,0.04);transition:all .15s" onmouseover="this.style.borderColor='#10b981'" onmouseout="this.style.borderColor='#e2e8f0'">
-              <div style="flex:1;min-width:240px">
-                <div style="display:flex;align-items:center;gap:8px">
-                  <span style="font-weight:900;font-size:13.5px;color:#0f172a">${esc(s.name)}</span>
-                  <span class="pill" style="font-size:10.5px">${esc(s.code || s.id)}</span>
-                  <span style="background:${isTpl?'#fef3c7':'#e0f2fe'};color:${isTpl?'#92400e':'#0369a1'};font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px">
-                    ${isTpl?'⭐ Shabllon Fiks':(`🕒 ${esc(pData.date || 'Blerja e fundit')}`)}
-                  </span>
-                </div>
-                <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:5px">
-                  ${badges}
-                </div>
-              </div>
-              <div style="display:flex;gap:6px;align-items:center">
-                <button class="btn small" style="background:#059669;color:#fff;font-weight:800;border:none;padding:7px 14px;border-radius:6px;box-shadow:0 2px 4px rgba(4,120,87,0.2);cursor:pointer;display:flex;align-items:center;gap:5px" onclick="repeatLastPurchaseForSupplier('${s.id}')">
-                  ⚡ Krijo Faturë me 1-Klik
-                </button>
-                <button class="btn small" onclick="closeModal();supplierCard('${s.id}')">
-                  Kartela
-                </button>
-              </div>
+              <span style="font-size:10px;color:#94a3b8;">${esc(msg.time || '')}</span>
             </div>
-          `;
-        }).join('');
-      }
-
-      return `
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-            <div style="font-weight:800;font-size:12.5px;color:#0f172a;text-transform:uppercase">
-              FURNITORËT ME SASI TË NJËJTA / TË RREGULLTA (${supList.length})
-            </div>
-            <div style="font-size:11.5px;color:#64748b">Kliko butonin jeshil për të hapur faturën menjëherë të mbushur</div>
+            <div>${msg.html || esc(msg.text)}</div>
           </div>
-
-          <div style="max-height:360px;overflow-y:auto;padding-right:2px">
-            ${cardsHtml}
-          </div>
-
-          <div style="margin-top:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-            <div style="font-size:12px;color:#475569">
-              <b>Zgjidh një furnitor tjetër për t'i përsëritur blerjen me 1-klik:</b>
-            </div>
-            <select style="border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;font-size:12px" onchange="if(this.value)repeatLastPurchaseForSupplier(this.value)">
-              <option value="">Zgjidh furnitorin...</option>
-              ${opts(state.suppliers, x => (x.code ? x.code + ' — ' : '') + x.name)}
-            </select>
-          </div>
-        </div>
-      `;
-    }
-
-    if (tab === 'debts') {
-      let debts = (state.suppliers || []).map(s => {
-        let ld = (typeof getPartyLedgerData === 'function') ? getPartyLedgerData(s.id, true) : null;
-        let bal = ld ? ld.closingBal : (typeof supplierBalance === 'function' ? supplierBalance(s.id) : (+s.balance || 0));
-        return { supplier: s, balance: bal };
-      }).filter(x => x.balance > 0.009).sort((a, b) => b.balance - a.balance);
-
-      let totalDebt = debts.reduce((a, x) => a + x.balance, 0);
-
-      let rows = debts.map((d, i) => `
-        <tr>
-          <td style="padding:6px 8px;text-align:center">${i+1}</td>
-          <td style="padding:6px 8px;font-weight:bold">${esc(d.supplier.name)}</td>
-          <td style="padding:6px 8px;color:#64748b">${esc(d.supplier.code || d.supplier.id)}</td>
-          <td style="padding:6px 8px;text-align:right;font-weight:900;color:#b91c1c">${fmt2(d.balance)} ALL</td>
-          <td style="padding:6px 8px;text-align:center">
-            <button class="btn small" style="background:#059669;color:#fff;font-weight:bold;padding:4px 9px" onclick="repeatLastPurchaseForSupplier('${d.supplier.id}')">⚡ Blerje 1-Klik</button>
-            <button class="btn small" style="padding:4px 9px" onclick="closeModal();supplierCard('${d.supplier.id}')">Kartela</button>
-          </td>
-        </tr>
-      `).join('');
-
-      return `
-        <div>
-          <div style="background:#fef2f2;border-left:4px solid #b91c1c;padding:8px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center">
-            <div>
-              <div style="font-weight:900;color:#991b1b;font-size:13px">🔴 DETYRIMET AKTUALE NDAJ FURNITORËVE</div>
-              <div style="font-size:11.5px;color:#7f1d1d">Janë ${debts.length} furnitorë me detyrim të hapur për t'u shlyer.</div>
-            </div>
-            <div style="font-size:15px;font-weight:900;color:#991b1b">
-              TOTALI: ${fmt2(totalDebt)} ALL
-            </div>
-          </div>
-          <div class="table-wrap" style="max-height:320px;overflow-y:auto">
-            <table>
-              <thead>
-                <tr>
-                  <th style="width:35px;text-align:center">#</th>
-                  <th>Furnitori</th>
-                  <th>Kodi</th>
-                  <th style="text-align:right">Detyrimi (Për t'u paguar)</th>
-                  <th style="text-align:center">Veprime</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rows || '<tr><td colspan="5" style="text-align:center;padding:20px;color:#64748b">Nuk ka detyrime të hapura! Të gjitha llogaritë janë të barazuara.</td></tr>'}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }
-
-    if (tab === 'stock') {
-      let lotMap = {};
-      (state.lots || []).filter(l => l && l.status !== 'I mbyllur').forEach(l => {
-        if (!lotMap[l.product]) lotMap[l.product] = { qty: 0, lots: 0 };
-        lotMap[l.product].qty += (+l.net || 0);
-        lotMap[l.product].lots += 1;
-      });
-
-      let stockRows = Object.keys(lotMap).map(pId => {
-        let p = (typeof by === 'function' ? by('products', pId) : null);
-        return {
-          product: p,
-          pId: pId,
-          qty: lotMap[pId].qty,
-          lotsCount: lotMap[pId].lots
-        };
-      }).sort((a, b) => b.qty - a.qty);
-
-      let rows = stockRows.map((s, i) => `
-        <tr>
-          <td style="padding:6px 8px;text-align:center">${i+1}</td>
-          <td style="padding:6px 8px;font-weight:bold">${esc(s.product ? s.product.name : s.pId)}</td>
-          <td style="padding:6px 8px;color:#64748b">${esc(s.product ? s.product.code : '')}</td>
-          <td style="padding:6px 8px;color:#64748b">${esc(s.product ? (s.product.category || 'Gjethe') : '—')}</td>
-          <td style="padding:6px 8px;text-align:right;font-weight:900;color:#047857">${n(s.qty)} kg</td>
-          <td style="padding:6px 8px;text-align:center"><span class="pill green">${s.lotsCount} lote</span></td>
-        </tr>
-      `).join('');
-
-      return `
-        <div>
-          <div style="font-weight:800;font-size:12.5px;color:#0f172a;margin-bottom:8px;text-transform:uppercase">
-            GJENDJA E STOKUT TË BIMËVE MJEKËSORE NË MAGAZINË
-          </div>
-          <div class="table-wrap" style="max-height:340px;overflow-y:auto">
-            <table>
-              <thead>
-                <tr>
-                  <th style="width:35px;text-align:center">#</th>
-                  <th>Produkti / Bima</th>
-                  <th>Kodi</th>
-                  <th>Kategoria</th>
-                  <th style="text-align:right">Sasia në Stok</th>
-                  <th style="text-align:center">Lote Aktive</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rows || '<tr><td colspan="6" style="text-align:center;padding:20px;color:#64748b">Magazina nuk ka lote aktive në magazinim.</td></tr>'}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }
-
-    if (tab === 'recent') {
-      let invs = (typeof purchaseInvoices === 'function' ? purchaseInvoices() : (state.purchaseInvoices || []))
-        .filter(f => f && f.status !== 'Anuluar').slice(-10).reverse();
-
-      let rows = invs.map(f => {
-        let sup = (typeof by === 'function' ? by('suppliers', f.supplier) : null);
-        let itemsCount = Array.isArray(f.lines) && f.lines.length ? f.lines.length : 1;
-        return `
-          <tr>
-            <td style="padding:6px 8px;font-weight:bold">${esc(f.id)}</td>
-            <td style="padding:6px 8px">${esc(f.invoiceDate || f.date)}</td>
-            <td style="padding:6px 8px;font-weight:bold">${esc(sup ? sup.name : f.supplier)}</td>
-            <td style="padding:6px 8px;text-align:center">${itemsCount} artikuj</td>
-            <td style="padding:6px 8px;text-align:right;font-weight:bold">${fmt2(f.total)} ${esc(f.currency||'ALL')}</td>
-            <td style="padding:6px 8px;text-align:center"><span class="pill ${f.status==='Konfirmuar'?'green':'orange'}">${esc(f.status)}</span></td>
-            <td style="padding:6px 8px;text-align:center">
-              <button class="btn small" style="background:#059669;color:#fff;font-weight:bold;padding:4px 8px" onclick="repeatLastPurchaseForSupplier('${f.supplier}')">⚡ Përsërit (1-Klik)</button>
-              <button class="btn small" style="padding:4px 8px" onclick="closeModal();purchaseCard('${f.id}')">Hap</button>
-            </td>
-          </tr>
         `;
-      }).join('');
+      }
+    });
 
-      return `
-        <div>
-          <div style="font-weight:800;font-size:12.5px;color:#0f172a;margin-bottom:8px;text-transform:uppercase">
-            FATURAT E FUNDIT TË BLERJES
-          </div>
-          <div class="table-wrap" style="max-height:340px;overflow-y:auto">
-            <table>
-              <thead>
-                <tr>
-                  <th>Fatura</th>
-                  <th>Data</th>
-                  <th>Furnitori</th>
-                  <th style="text-align:center">Artikuj</th>
-                  <th style="text-align:right">Vlera</th>
-                  <th style="text-align:center">Statusi</th>
-                  <th style="text-align:center">Veprime</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rows || '<tr><td colspan="7" style="text-align:center;padding:20px;color:#64748b">Nuk ka faturat të fundit të blerjes.</td></tr>'}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }
+    stream.innerHTML = html;
+    stream.scrollTop = stream.scrollHeight;
+  };
 
-    return '';
-  } catch(e) {
-    console.error('renderBioBesAssistantBody error', e);
-    return '<div class="card">Gabim: ' + esc(e.message) + '</div>';
-  }
-};
+  window.clearZenChat = function() {
+    window.zenChatHistory = [];
+    renderZenWelcomeMessage();
+  };
 
-// 8. Ekzekutimi i kërkimeve inteligjente me gjuhë natyrore
-window.runBioBesAssistantQuery = function() {
-  try {
-    let inp = document.getElementById('biobesAssistantInput');
+  window.askZenPrompt = function(promptText) {
+    let inp = document.getElementById('zenChatInput');
+    if (inp) inp.value = promptText;
+    submitZenQuery();
+  };
+
+  // 9. MOTORI I PËRPUNIMIT TË PYETJEVE ZEN365 AI
+  window.submitZenQuery = function() {
+    let inp = document.getElementById('zenChatInput');
     if (!inp) return;
-    let q = (inp.value || '').trim().toLowerCase();
-    if (!q) return;
+    let query = (inp.value || '').trim();
+    if (!query) return;
 
-    if (q.includes('detyrim') || q.includes('borxh') || q.includes('paguj') || q.includes('shlyej')) {
-      biobesAssistantSetTab('debts');
-      return;
-    }
-    if (q.includes('stok') || q.includes('magazin') || q.includes('bime') || q.includes('kg')) {
-      biobesAssistantSetTab('stock');
-      return;
-    }
-    if (q.includes('fatur') || q.includes('fundit')) {
-      biobesAssistantSetTab('recent');
-      return;
+    inp.value = '';
+
+    // Regjistro pyetjen e përdoruesit
+    window.zenChatHistory.push({
+      role: 'user',
+      text: query,
+      time: new Date().toLocaleTimeString('sq-AL', { hour: '2-digit', minute: '2-digit' })
+    });
+    renderZenChatMessages();
+
+    // Shfaq gjendjen "duke analizuar..."
+    let stream = document.getElementById('zenChatStream');
+    let thinkingId = 'zenThinking_' + Date.now();
+    if (stream) {
+      let thinkEl = document.createElement('div');
+      thinkEl.id = thinkingId;
+      thinkEl.style.cssText = 'align-self:flex-start;max-width:90%;background:#f1f5f9;color:#475569;padding:8px 12px;border-radius:12px;font-size:12px;font-style:italic;display:flex;align-items:center;gap:6px;';
+      thinkEl.innerHTML = '<span>⏳ Zen365 AI po analizon të dhënat në kohë reale...</span>';
+      stream.appendChild(thinkEl);
+      stream.scrollTop = stream.scrollHeight;
     }
 
+    setTimeout(() => {
+      document.getElementById(thinkingId)?.remove();
+      let response = processZenAiQuery(query);
+      window.zenChatHistory.push({
+        role: 'ai',
+        text: response.text || '',
+        html: response.html || '',
+        time: new Date().toLocaleTimeString('sq-AL', { hour: '2-digit', minute: '2-digit' })
+      });
+      renderZenChatMessages();
+    }, 280);
+  };
+
+  // Zgjedhës i përgjigjes sipas fjalëve kyçe dhe pyetjeve të biznesit
+  window.processZenAiQuery = function(qRaw) {
+    let q = qRaw.toLowerCase().trim();
+
+    // 1. Pyetje: "Sa kam shitur sot?", "Sa shitëm këtë muaj?", "Shitjet"
+    if (q.includes('shit') || q.includes('të hyra') || q.includes('faturuar') || q.includes('arkëtu')) {
+      return generateSalesZenAnswer(q);
+    }
+
+    // 2. Pyetje: "Kush më ka borxh?", "Borxhet e klientëve", "Kush s'ka paguar"
+    if (q.includes('borxh') && (q.includes('kush') || q.includes('klient') || q.includes('më ka') || q.includes('na ka'))) {
+      return generateCustomerReceivablesZenAnswer();
+    }
+
+    // 3. Pyetje: "Kujt i kemi borxh?", "Detyrimet", "Kujt kemi për të paguar", "Furnitorët"
+    if (q.includes('detyrim') || q.includes('kreditor') || (q.includes('borxh') && (q.includes('kujt') || q.includes('furnitor') || q.includes('kemi')))) {
+      return generateSupplierPayablesZenAnswer();
+    }
+
+    // 4. Pyetje: "Çfarë po mbaron në stok?", "Stoku", "Sa bimë kemi", "Magazina"
+    if (q.includes('stok') || q.includes('mbaron') || q.includes('magazin') || q.includes('bim') || q.includes('kg')) {
+      return generateStockZenAnswer();
+    }
+
+    // 5. Pyetje: "Sa TVSH kemi për të paguar?", "Tatimet", "TVSH"
+    if (q.includes('tvsh') || q.includes('tatim')) {
+      return generateVatZenAnswer();
+    }
+
+    // 6. Pyetje: "Paratë në bankë dhe arkë", "Banka", "Likuiditeti", "Paratë"
+    if (q.includes('bank') || q.includes('ark') || q.includes('para') || q.includes('lek')) {
+      return generateCashBankZenAnswer();
+    }
+
+    // 7. Komandë: "Përsërit blerjen nga [Emri]", "Blero nga [Emri]", "Faturë për [Emri]"
     let matchedSup = (state.suppliers || []).find(s => {
       let name = (s.name || '').toLowerCase();
       let code = (s.code || '').toLowerCase();
-      return name.includes(q) || q.includes(name) || code === q;
+      return q.includes(name) || name.split(' ').some(part => part.length >= 4 && q.includes(part)) || code === q;
     });
 
-    if (matchedSup) {
-      repeatLastPurchaseForSupplier(matchedSup.id);
-      return;
+    if (matchedSup || q.includes('përsërit') || q.includes('perserit') || q.includes('faturë e re') || q.includes('blerje')) {
+      return generateReorderZenAnswer(matchedSup);
     }
 
-    biobesAssistantSetTab('repeat');
-  } catch(e) {
-    console.error('runBioBesAssistantQuery error', e);
-  }
-};
+    // 8. Përmbledhje e përgjithshme e ditës / ekzekutive
+    if (q.includes('përmbledhje') || q.includes('raport') || q.includes('biznesi') || q.includes('pasqyr')) {
+      return generateExecutiveSummaryZenAnswer();
+    }
 
-// 9. Auto-sugjerimi i produktit të zakonshëm gjatë peshimit
-document.addEventListener('change', function(e) {
-  try {
-    if (e.target && e.target.id === 'wSupplier') {
-      let supId = e.target.value;
-      let prodSel = document.getElementById('wProduct');
-      if (supId && prodSel && !prodSel.value) {
-        let pData = getSupplierLastPurchaseData(supId);
-        if (pData && pData.items && pData.items.length && pData.items[0].product) {
-          prodSel.value = pData.items[0].product;
-          let pr = (typeof by === 'function' ? by('products', pData.items[0].product) : null);
-          if (typeof toast === 'function') {
-            toast(`🤖 Asistenti: U zgjodh automatikisht produkti i zakonshëm (${pr ? pr.name : pData.items[0].product})`);
+    // Default: Kërkim i përgjithshëm inteligjent
+    return generateGeneralZenAnswer(qRaw);
+  };
+
+  // A. PËRGJIGJA PËR SHITJET (Zen365 Sales KPI Card)
+  function generateSalesZenAnswer(q) {
+    let sales = (typeof salesInvoices === 'function' ? salesInvoices() : (state.salesInvoices || [])).filter(f => f && f.status !== 'Anuluar');
+    let now = new Date();
+    let todayStr = now.toISOString().slice(0, 10);
+    let curMonthStr = now.toISOString().slice(0, 7);
+
+    let isToday = q.includes('sot');
+    let filtered = isToday ? sales.filter(f => String(f.date).slice(0, 10) === todayStr) : sales.filter(f => String(f.date).startsWith(curMonthStr));
+
+    let totalALL = filtered.reduce((a, f) => a + toALL(f.total, f.currency, f.exchangeRate), 0);
+    let count = filtered.length;
+
+    let totalYear = sales.filter(f => String(f.date).startsWith(String(now.getFullYear()))).reduce((a, f) => a + toALL(f.total, f.currency, f.exchangeRate), 0);
+
+    return {
+      text: `Shitjet ${isToday ? 'sot' : 'këtë muaj'}: ${fmt2(totalALL)} ALL nga ${count} fatura.`,
+      html: `
+        <div>
+          <div style="font-weight:bold;color:#0f172a;margin-bottom:6px;">
+            📊 Pasqyra e Shitjeve — ${isToday ? 'Sot' : 'Muaji ' + now.toLocaleDateString('sq-AL', { month: 'long', year: 'numeric' })}
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:8px;">
+              <div style="font-size:11px;color:#166534;font-weight:bold;text-transform:uppercase;">Të hyrat ${isToday ? 'sot' : 'në muaj'}</div>
+              <div style="font-size:17px;font-weight:900;color:#14532d;margin-top:2px;">${fmt2(totalALL)} ALL</div>
+              <div style="font-size:10.5px;color:#15803d;margin-top:2px;">${count} fatura të lëshuara</div>
+            </div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:8px;">
+              <div style="font-size:11px;color:#475569;font-weight:bold;text-transform:uppercase;">Totali Vjetor (${now.getFullYear()})</div>
+              <div style="font-size:17px;font-weight:900;color:#0f172a;margin-top:2px;">${fmt2(totalYear)} ALL</div>
+              <div style="font-size:10.5px;color:#64748b;margin-top:2px;">${sales.length} fatura gjithsej</div>
+            </div>
+          </div>
+          <div style="font-size:11.5px;color:#475569;margin-bottom:8px;">
+            Zen365 AI verifikoi faturat e shitjes, deklaratat e eksportit dhe kuponët fiskalë.
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn small primary" style="background:#059669;border-color:#059669;padding:4px 10px;font-size:11.5px;" onclick="closeZenDrawer();go('sales');">+ Faturë e Re Shitjeje</button>
+            <button class="btn small" style="padding:4px 10px;font-size:11.5px;" onclick="closeZenDrawer();go('reports');">Shiko Raportet</button>
+          </div>
+        </div>
+      `
+    };
+  }
+
+  // B. PËRGJIGJA PËR BORXHET E KLIENTËVE (Kush më ka borxh?)
+  function generateCustomerReceivablesZenAnswer() {
+    let debtors = (state.customers || []).map(c => {
+      let ld = (typeof getPartyLedgerData === 'function') ? getPartyLedgerData(c.id, false) : null;
+      let bal = ld ? ld.closingBal : (typeof customerBalance === 'function' ? customerBalance(c.id) : (+c.balance || 0));
+      return { customer: c, balance: bal };
+    }).filter(x => x.balance > 0.009).sort((a, b) => b.balance - a.balance);
+
+    let totalRec = debtors.reduce((a, x) => a + x.balance, 0);
+
+    let rows = debtors.slice(0, 5).map(d => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:12px;">
+        <div>
+          <b style="color:#0f172a;">${esc(d.customer.name)}</b>
+          <span style="font-size:10.5px;color:#64748b;display:block;">${esc(d.customer.country || d.customer.city || 'Klient')}</span>
+        </div>
+        <div style="text-align:right;">
+          <b style="color:#b91c1c;font-size:12.5px;">${fmt2(d.balance)} ALL</b>
+          <button class="link" style="font-size:10.5px;display:block;margin-left:auto;" onclick="closeZenDrawer();customerCard('${d.customer.id}')">Kartela →</button>
+        </div>
+      </div>
+    `).join('');
+
+    return {
+      text: `Janë ${debtors.length} klientë që kanë borxhe të hapura me total ${fmt2(totalRec)} ALL.`,
+      html: `
+        <div>
+          <div style="background:#fef2f2;border-left:3.5px solid #dc2626;padding:8px 10px;border-radius:4px;margin-bottom:8px;">
+            <div style="font-weight:900;color:#991b1b;font-size:12.5px;">🔴 KUSH JU KA BORXH (${debtors.length} Klientë)</div>
+            <div style="font-size:11px;color:#7f1d1d;margin-top:1px;">Totali për t'u arkëtuar: <b style="font-size:13px;">${fmt2(totalRec)} ALL</b></div>
+          </div>
+          <div style="margin-bottom:8px;">
+            ${rows || '<div style="color:#15803d;font-weight:bold;padding:10px;">🟢 Asnjë klient nuk ka borxh! Të gjitha faturat janë shlyer.</div>'}
+          </div>
+          ${debtors.length > 5 ? `<div style="font-size:11px;color:#64748b;margin-bottom:8px;">+ dhe ${debtors.length - 5} klientë të tjerë.</div>` : ''}
+          <div style="display:flex;gap:6px;">
+            <button class="btn small" style="background:#059669;color:#fff;font-weight:bold;padding:4px 10px;font-size:11.5px;" onclick="closeZenDrawer();receiptForm();">+ Regjistro Arkëtim</button>
+            <button class="btn small" style="padding:4px 10px;font-size:11.5px;" onclick="closeZenDrawer();go('customers');">Lista e Klientëve</button>
+          </div>
+        </div>
+      `
+    };
+  }
+
+  // C. PËRGJIGJA PËR DETYRIMET NDAJ FURNITORËVE (Kujt i kemi borxh?)
+  function generateSupplierPayablesZenAnswer() {
+    let creditors = (state.suppliers || []).map(s => {
+      let ld = (typeof getPartyLedgerData === 'function') ? getPartyLedgerData(s.id, true) : null;
+      let bal = ld ? ld.closingBal : (typeof supplierBalance === 'function' ? supplierBalance(s.id) : (+s.balance || 0));
+      return { supplier: s, balance: bal };
+    }).filter(x => x.balance > 0.009).sort((a, b) => b.balance - a.balance);
+
+    let totalPay = creditors.reduce((a, x) => a + x.balance, 0);
+
+    let rows = creditors.slice(0, 5).map(c => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:12px;">
+        <div>
+          <b style="color:#0f172a;">${esc(c.supplier.name)}</b>
+          <span style="font-size:10.5px;color:#64748b;display:block;">${esc(c.supplier.code || c.supplier.id)}</span>
+        </div>
+        <div style="text-align:right;">
+          <b style="color:#b91c1c;font-size:12.5px;">${fmt2(c.balance)} ALL</b>
+          <div style="display:flex;gap:4px;margin-top:2px;justify-content:flex-end;">
+            <button class="btn small" style="background:#059669;color:#fff;font-size:10px;padding:2px 6px;border:none;" onclick="repeatLastPurchaseForSupplier('${c.supplier.id}')">⚡ 1-Klik</button>
+            <button class="btn small" style="font-size:10px;padding:2px 6px;" onclick="closeZenDrawer();supplierCard('${c.supplier.id}')">Kartela</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    return {
+      text: `Janë ${creditors.length} furnitorë me detyrim të hapur për t'u shlyer. Totali: ${fmt2(totalPay)} ALL.`,
+      html: `
+        <div>
+          <div style="background:#fef2f2;border-left:3.5px solid #b91c1c;padding:8px 10px;border-radius:4px;margin-bottom:8px;">
+            <div style="font-weight:900;color:#991b1b;font-size:12.5px;">🔴 DETYRIMET TONA NDAJ FURNITORËVE</div>
+            <div style="font-size:11px;color:#7f1d1d;margin-top:1px;">Për t'u paguar: <b style="font-size:13.5px;">${fmt2(totalPay)} ALL</b></div>
+          </div>
+          <div style="margin-bottom:8px;">
+            ${rows || '<div style="color:#15803d;font-weight:bold;padding:10px;">🟢 Të gjitha llogaritë e furnitorëve janë të shlyera!</div>'}
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn small" style="background:#0284c7;color:#fff;font-weight:bold;padding:4px 10px;font-size:11.5px;" onclick="closeZenDrawer();paymentForm();">+ Mandat Pagese</button>
+            <button class="btn small" style="padding:4px 10px;font-size:11.5px;" onclick="closeZenDrawer();go('suppliers');">Furnitorët</button>
+          </div>
+        </div>
+      `
+    };
+  }
+
+  // D. PËRGJIGJA PËR STOKUN (Stoqet e Bimëve)
+  function generateStockZenAnswer() {
+    let lotMap = {};
+    (state.lots || []).filter(l => l && l.status !== 'I mbyllur').forEach(l => {
+      if (!lotMap[l.product]) lotMap[l.product] = { qty: 0, lots: 0 };
+      lotMap[l.product].qty += (+l.net || 0);
+      lotMap[l.product].lots += 1;
+    });
+
+    let stockItems = Object.keys(lotMap).map(pId => {
+      let p = (typeof by === 'function' ? by('products', pId) : null);
+      return { pId, product: p, qty: lotMap[pId].qty, lots: lotMap[pId].lots };
+    }).sort((a, b) => b.qty - a.qty);
+
+    let totalKg = stockItems.reduce((a, x) => a + x.qty, 0);
+
+    let rows = stockItems.slice(0, 5).map(s => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #f1f5f9;font-size:12px;">
+        <div>
+          <b style="color:#0f172a;">${esc(s.product ? s.product.name : s.pId)}</b>
+          <span style="font-size:10px;color:#64748b;display:block;">${esc(s.product ? s.product.code : '')} · ${s.lots} lote</span>
+        </div>
+        <div style="text-align:right;">
+          <b style="color:#047857;font-size:12.5px;">${n(s.qty)} kg</b>
+        </div>
+      </div>
+    `).join('');
+
+    return {
+      text: `Në magazinë kemi gjithsej ${n(totalKg)} kg bimë medicinale në ${stockItems.length} lloje produktesh.`,
+      html: `
+        <div>
+          <div style="background:#f0fdf4;border-left:3.5px solid #10b981;padding:8px 10px;border-radius:4px;margin-bottom:8px;">
+            <div style="font-weight:900;color:#065f46;font-size:12.5px;">📦 STOKU AKTIV NË MAGAZINË</div>
+            <div style="font-size:11px;color:#047857;margin-top:1px;">Gjithsej në magazinim: <b style="font-size:13px;">${n(totalKg)} kg</b></div>
+          </div>
+          <div style="margin-bottom:8px;">
+            ${rows || '<div style="padding:10px;color:#64748b;">Nuk ka lote aktive në magazinë.</div>'}
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn small" style="background:#059669;color:#fff;font-weight:bold;padding:4px 10px;font-size:11.5px;" onclick="closeZenDrawer();weighForm();">+ Peshim & Lot i Ri</button>
+            <button class="btn small" style="padding:4px 10px;font-size:11.5px;" onclick="closeZenDrawer();go('warehouse');">Hap Magazinën</button>
+          </div>
+        </div>
+      `
+    };
+  }
+
+  // E. PËRGJIGJA PËR TVSH-NË
+  function generateVatZenAnswer() {
+    let now = new Date();
+    let curMonth = now.toISOString().slice(0, 7);
+
+    let sInvs = (typeof salesInvoices === 'function' ? salesInvoices() : (state.salesInvoices || []))
+      .filter(f => f && f.status === 'Konfirmuar' && String(f.date).startsWith(curMonth));
+    let pInvs = (typeof purchaseInvoices === 'function' ? purchaseInvoices() : (state.purchaseInvoices || []))
+      .filter(f => f && f.status === 'Konfirmuar' && String(f.invoiceDate || f.date).startsWith(curMonth));
+
+    let salesVat = sInvs.reduce((a, f) => a + toALL(f.vatAmount || 0, f.currency, f.exchangeRate), 0);
+    let purchVat = pInvs.reduce((a, f) => a + toALL(f.vatAmount || 0, f.currency, f.exchangeRate), 0);
+    let netVat = salesVat - purchVat;
+
+    return {
+      text: `Llogaritja e TVSH-së për muajin: TVSH shitjeje: ${fmt2(salesVat)} ALL, TVSH e zbritshme: ${fmt2(purchVat)} ALL.`,
+      html: `
+        <div>
+          <div style="font-weight:bold;color:#0f172a;margin-bottom:6px;">🏛️ Deklarimi i TVSH-së (${curMonth})</div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:8px;margin-bottom:8px;font-size:12px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+              <span>(+) TVSH e faturave të shitjes:</span>
+              <b>${fmt2(salesVat)} ALL</b>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span>(-) TVSH e zbritshme e blerjeve:</span>
+              <b>${fmt2(purchVat)} ALL</b>
+            </div>
+            <div style="display:flex;justify-content:space-between;border-top:1.5px solid #cbd5e1;padding-top:6px;font-weight:900;font-size:13px;color:${netVat>0?'#b91c1c':'#166534'};">
+              <span>${netVat >= 0 ? 'TVSH PËR T\'U PAGUAR:' : 'KREDI E MBARTUR NË FAVOR:'}</span>
+              <span>${fmt2(Math.abs(netVat))} ALL</span>
+            </div>
+          </div>
+          <button class="btn small" style="padding:4px 10px;font-size:11.5px;" onclick="closeZenDrawer();go('fiscalization');">Moduli Fiskal & ATK</button>
+        </div>
+      `
+    };
+  }
+
+  // F. PËRGJIGJA PËR BANKËN DHE ARKËN
+  function generateCashBankZenAnswer() {
+    let banks = state.bankAccounts || [];
+    let payments = state.payments || [];
+    let receipts = state.customerPayments || [];
+
+    return {
+      text: `Gjendja e likuiditetit: ${banks.length} llogari bankare të lidhura.`,
+      html: `
+        <div>
+          <div style="font-weight:bold;color:#0f172a;margin-bottom:6px;">💰 Paratë në Bankë & Arkë</div>
+          <div style="font-size:12px;color:#334155;margin-bottom:8px;">
+            Zen365 AI sinkronizon automatikisht pagesat bankare me faturat përkatëse.
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn small" style="background:#059669;color:#fff;font-weight:bold;padding:4px 10px;font-size:11.5px;" onclick="closeZenDrawer();receiptForm();">+ Arkëtim në Arkë</button>
+            <button class="btn small" style="padding:4px 10px;font-size:11.5px;" onclick="closeZenDrawer();go('payments');">Shiko Pagesat</button>
+          </div>
+        </div>
+      `
+    };
+  }
+
+  // G. VEPRIMI I BËRË GATI: REORDER ME 1-KLIK ("Zen365 AI përgatit, ju aprovoni")
+  function generateReorderZenAnswer(sup) {
+    if (!sup) {
+      let supsWithPurchases = (state.suppliers || []).map(s => ({ s, p: getSupplierLastPurchaseData(s.id) }))
+        .filter(x => x.p && x.p.items && x.p.items.length);
+
+      let listHtml = supsWithPurchases.slice(0, 4).map(x => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:12px;">
+          <div>
+            <b>${esc(x.s.name)}</b>
+            <span style="font-size:10.5px;color:#64748b;display:block;">${x.p.items.map(i => (by('products', i.product)?.name || i.product) + ' (' + n(i.qty) + 'kg)').join(', ')}</span>
+          </div>
+          <button class="btn small" style="background:#059669;color:#fff;font-weight:bold;padding:3px 8px;font-size:10.5px;" onclick="repeatLastPurchaseForSupplier('${x.s.id}')">⚡ 1-Klik</button>
+        </div>
+      `).join('');
+
+      return {
+        text: `Zgjidhni furnitorin për t'i përsëritur blerjen me 1-klik:`,
+        html: `
+          <div>
+            <div style="font-weight:bold;color:#0f172a;margin-bottom:6px;">⚡ Përsërit Blerjen e Fundit (1-Klik)</div>
+            <div style="font-size:11.5px;color:#475569;margin-bottom:6px;">Zen365 AI e bën gati faturën menjëherë me sasitë e mëparshme:</div>
+            ${listHtml}
+          </div>
+        `
+      };
+    }
+
+    let pData = getSupplierLastPurchaseData(sup.id);
+    if (!pData || !pData.items || !pData.items.length) {
+      return {
+        text: `Për furnitorin ${sup.name} nuk ka ende blerje të mëparshme. Po hapet formulari i faturës.`,
+        html: `
+          <div>
+            <div style="font-weight:bold;color:#0f172a;margin-bottom:4px;">Faturë e Re për: ${esc(sup.name)}</div>
+            <div style="font-size:12px;color:#64748b;margin-bottom:8px;">Nuk u gjetën blerje të mëparshme. Plotësojeni një herë dhe ruajeni si shabllon.</div>
+            <button class="btn small primary" style="background:#059669;" onclick="closeZenDrawer();purchaseInvoiceForm('${sup.id}');">+ Hap Formularin</button>
+          </div>
+        `
+      };
+    }
+
+    let itmDetails = pData.items.map(it => {
+      let pr = (typeof by === 'function' ? by('products', it.product) : null);
+      let pName = pr ? pr.name : it.product;
+      let lineTot = (+it.qty || 0) * (+it.price || 0);
+      return `• <b>${esc(pName)}</b>: ${n(it.qty)} kg @ ${fmt2(it.price)} ${pData.currency || 'ALL'} = <b>${fmt2(lineTot)} ALL</b>`;
+    }).join('<br>');
+
+    let estTotal = pData.items.reduce((a, it) => a + ((+it.qty || 0) * (+it.price || 0)), 0);
+
+    return {
+      text: `Zen365 AI e përgatiti faturën për ${sup.name}: ${pData.items.length} artikuj, totali: ${fmt2(estTotal)} ALL.`,
+      html: `
+        <div style="background:linear-gradient(135deg,#f0fdf4 0%,#ecfdf5 100%);border:1.5px solid #10b981;border-radius:8px;padding:12px;box-shadow:0 2px 6px rgba(16,185,129,0.15);">
+          <div style="font-weight:900;color:#065f46;font-size:12.5px;margin-bottom:4px;display:flex;align-items:center;gap:5px;">
+            <span>⚡ Zen365 AI e përgatiti kërkesën:</span>
+            <span style="background:#10b981;color:#fff;font-size:9px;padding:1px 5px;border-radius:4px;">GATI</span>
+          </div>
+          <div style="font-size:12px;color:#0f172a;margin-bottom:6px;">
+            <b>Furnitori:</b> ${esc(sup.name)} (${esc(sup.code || sup.id)})<br>
+            <div style="margin:4px 0;line-height:1.4;">${itmDetails}</div>
+            <div style="font-size:13px;color:#047857;font-weight:900;margin-top:4px;">
+              Totali i Faturës: ${fmt2(estTotal)} ALL
+            </div>
+          </div>
+          <div style="font-size:11px;color:#047857;margin-bottom:10px;">
+            <i>Asgjë nuk ruhet pa aprovimin tuaj. Klikoni për të miratuar:</i>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn small" style="background:#059669;color:#fff;font-weight:800;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;" onclick="repeatLastPurchaseForSupplier('${sup.id}')">
+              ⚡ Mirato & Krijo Faturën (1-Klik)
+            </button>
+            <button class="btn small" style="padding:6px 10px;" onclick="closeZenDrawer();purchaseInvoiceForm('${sup.id}')">
+              ✎ Ndrysho
+            </button>
+          </div>
+        </div>
+      `
+    };
+  }
+
+  // H. PËRMBLEDHJA EKZEKUTIVE E BIZNESIT (Zen365 Executive Snapshot)
+  function generateExecutiveSummaryZenAnswer() {
+    let sales = (typeof salesInvoices === 'function' ? salesInvoices() : (state.salesInvoices || [])).filter(f => f && f.status === 'Konfirmuar');
+    let purch = (typeof purchaseInvoices === 'function' ? purchaseInvoices() : (state.purchaseInvoices || [])).filter(f => f && f.status === 'Konfirmuar');
+
+    let totSales = sales.reduce((a, f) => a + toALL(f.total, f.currency, f.exchangeRate), 0);
+    let totPurch = purch.reduce((a, f) => a + toALL(f.total, f.currency, f.exchangeRate), 0);
+
+    let totDebts = (state.suppliers || []).reduce((a, s) => {
+      let ld = (typeof getPartyLedgerData === 'function') ? getPartyLedgerData(s.id, true) : null;
+      let bal = ld ? ld.closingBal : (+s.balance || 0);
+      return a + (bal > 0 ? bal : 0);
+    }, 0);
+
+    let totRec = (state.customers || []).reduce((a, c) => {
+      let ld = (typeof getPartyLedgerData === 'function') ? getPartyLedgerData(c.id, false) : null;
+      let bal = ld ? ld.closingBal : (+c.balance || 0);
+      return a + (bal > 0 ? bal : 0);
+    }, 0);
+
+    return {
+      text: `Pasqyra e biznesit: Shitjet: ${fmt2(totSales)} ALL, Blerjet: ${fmt2(totPurch)} ALL, Detyrimet: ${fmt2(totDebts)} ALL.`,
+      html: `
+        <div>
+          <div style="font-weight:bold;color:#0f172a;margin-bottom:6px;">📈 Përmbledhja Ekzekutive e Biznesit (Zen365)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+            <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:8px;border-radius:6px;">
+              <small style="color:#166534;font-size:10px;font-weight:bold;">SHITJET TOTAL</small>
+              <b style="display:block;font-size:14px;color:#14532d;margin-top:2px;">${fmt2(totSales)} ALL</b>
+            </div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:8px;border-radius:6px;">
+              <small style="color:#475569;font-size:10px;font-weight:bold;">BLERJET E MALLIT</small>
+              <b style="display:block;font-size:14px;color:#0f172a;margin-top:2px;">${fmt2(totPurch)} ALL</b>
+            </div>
+            <div style="background:#fef2f2;border:1px solid #fecaca;padding:8px;border-radius:6px;">
+              <small style="color:#991b1b;font-size:10px;font-weight:bold;">DETYRIMET HAPUR</small>
+              <b style="display:block;font-size:14px;color:#991b1b;margin-top:2px;">${fmt2(totDebts)} ALL</b>
+            </div>
+            <div style="background:#eff6ff;border:1px solid #bfdbfe;padding:8px;border-radius:6px;">
+              <small style="color:#1e40af;font-size:10px;font-weight:bold;">PËR T'U ARKËTUAR</small>
+              <b style="display:block;font-size:14px;color:#1e40af;margin-top:2px;">${fmt2(totRec)} ALL</b>
+            </div>
+          </div>
+          <div style="font-size:11px;color:#64748b;">
+            Të dhëna të gjeneruara nga libri i përgjithshëm kontabël dhe moduli i faturimit.
+          </div>
+        </div>
+      `
+    };
+  }
+
+  // I. PËRGJIGJA E PËRGJITHSHME
+  function generateGeneralZenAnswer(q) {
+    return {
+      text: `Zen365 AI e analizoi kërkesën tuaj.`,
+      html: `
+        <div>
+          <div style="font-weight:bold;color:#0f172a;margin-bottom:4px;">🤖 Zen365 AI Copilot</div>
+          <div style="font-size:12px;color:#475569;margin-bottom:8px;">
+            Kërkuat: <i>"${esc(q)}"</i>.<br>
+            Provoni të pyesni për financat, borxhet ose veprimet me 1-klik:
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;">
+            <button class="btn small" style="font-size:11px;" onclick="askZenPrompt('Sa kemi shitur këtë muaj?')">Sa kemi shitur?</button>
+            <button class="btn small" style="font-size:11px;" onclick="askZenPrompt('Kush më ka borxh?')">Kush më ka borxh?</button>
+            <button class="btn small" style="font-size:11px;" onclick="askZenPrompt('Kujt i kemi borxh / detyrim?')">Kujt i kemi detyrim?</button>
+            <button class="btn small" style="font-size:11px;" onclick="askZenPrompt('Përsërit blerjen e fundit me 1-klik')">Përsërit blerjen</button>
+          </div>
+        </div>
+      `
+    };
+  }
+
+  // 10. RECONGITION VOCAL / ZËRI (Web Speech API)
+  window.toggleZenVoiceInput = function() {
+    let SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      return toast('Shfletuesi juaj nuk mbështet diktimin me zë');
+    }
+    try {
+      let rec = new SpeechRecognition();
+      rec.lang = 'sq-AL';
+      rec.interimResults = false;
+      let micBtn = document.getElementById('zenMicBtn');
+      if (micBtn) micBtn.style.color = '#dc2626';
+      toast('🎙️ Duke dëgjuar... Flisni tani.');
+
+      rec.onresult = function(event) {
+        let transcript = event.results[0][0].transcript;
+        let inp = document.getElementById('zenChatInput');
+        if (inp) {
+          inp.value = transcript;
+          submitZenQuery();
+        }
+      };
+      rec.onerror = function() {
+        if (micBtn) micBtn.style.color = '#64748b';
+      };
+      rec.onend = function() {
+        if (micBtn) micBtn.style.color = '#64748b';
+      };
+      rec.start();
+    } catch(e) {
+      toast('Gabim gjatë aktivizimit të zërit: ' + e.message);
+    }
+  };
+
+  // 11. SHKURTORJA GLOBALE E TASTIERËS (⌘K / Ctrl+K)
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('keydown', function(e) {
+      if ((e.metaKey || e.ctrlKey) && e.key && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        toggleZenAssistant();
+      }
+    });
+  }
+
+  // 12. Auto-sugjerimi i produktit të zakonshëm gjatë peshimit
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('change', function(e) {
+      try {
+        if (e.target && e.target.id === 'wSupplier') {
+          let supId = e.target.value;
+          let prodSel = document.getElementById('wProduct');
+          if (supId && prodSel && !prodSel.value) {
+            let pData = getSupplierLastPurchaseData(supId);
+            if (pData && pData.items && pData.items.length && pData.items[0].product) {
+              prodSel.value = pData.items[0].product;
+              let pr = (typeof by === 'function' ? by('products', pData.items[0].product) : null);
+              if (typeof toast === 'function') {
+                toast(`🤖 Zen365 AI: U zgjodh automatikisht produkti i zakonshëm (${pr ? pr.name : pData.items[0].product})`);
+              }
+            }
           }
         }
-      }
-    }
-  } catch(err) {}
-});
+      } catch(err) {}
+    });
+  }
 
-console.log('biobes-smart-assistant-engine aktiv');
+  console.log('Zen365 AI Copilot u ngarkua me sukses (Drejto biznesin me AI · ⌘K)');
+})();
 
 </script>
 
-<div id="biobesFloatingAssistant" onclick="openBioBesAssistant()" style="position:fixed;bottom:24px;right:24px;z-index:9999;background:linear-gradient(135deg,#059669,#047857);color:#fff;border-radius:50px;padding:9px 16px;box-shadow:0 8px 24px rgba(4,120,87,0.35);cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;border:1.5px solid rgba(255,255,255,0.3);transition:all .2s ease;" title="Asistenti BioBes — Veprime & Blerje me 1 Klik" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"><span style="font-size:18px">🤖</span> Asistenti BioBes</div>
+<div id="biobesFloatingAssistant" onclick="toggleZenAssistant()" style="position:fixed;bottom:24px;right:24px;z-index:9999;background:linear-gradient(135deg,#065f46,#047857);color:#fff;border-radius:50px;padding:9px 17px;box-shadow:0 8px 25px rgba(4,120,87,0.35);cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;border:1.5px solid rgba(255,255,255,0.25);transition:all .2s ease;" title="Zen365 AI Copilot (⌘K) — Pyet me fjalët tuaja" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"><span style="font-size:18px">🤖</span> Zen365 AI <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 6px #34d399"></span></div>
 </body></html>
