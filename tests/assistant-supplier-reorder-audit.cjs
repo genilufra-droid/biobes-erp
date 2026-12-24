@@ -470,6 +470,23 @@ ctx.renderZenTabContent('radar', tabContentEl);
 assert.ok(tabContentEl.innerHTML.includes('Radari i Rreziqeve & Alerteve Proaktive'), 'Radar tab content missing header');
 console.log('✓ Multi-level width expansion (650px / 980px / 100vw) and multi-tab workspace validated');
 
+// R. Diella AI e-Albania Methodology: Flexible Intent Routing for "Krijo Faturë"
+const genericInvoiceAns = ctx.processZenAiQuery('krijo faturë');
+assert.ok(genericInvoiceAns.html.includes('Diella AI'), 'Response must identify as Diella AI');
+assert.ok(genericInvoiceAns.html.includes('FATURË BLERJEJE'), 'Must suggest purchase invoice for suppliers');
+assert.ok(genericInvoiceAns.html.includes('FATURË SHITJEJE'), 'Must suggest sales invoice for customers');
+assert.ok(genericInvoiceAns.html.includes('Flamur Guri'), 'Top supplier Flamur Guri must be suggested');
+assert.ok(genericInvoiceAns.html.includes('AgroExport') || genericInvoiceAns.html.includes('Nutreco'), 'Top customer must be suggested');
+console.log('✓ Diella AI e-Albania flexible invoice suggestion with top suppliers and customers validated');
+
+const buyAns = ctx.processZenAiQuery('dua faturë blerjeje');
+assert.ok(buyAns.html.includes('Furnitorin për Blerje'), 'Must suggest suppliers for purchase');
+console.log('✓ Diella AI specific purchase invoice intent suggestion validated');
+
+const sellAns = ctx.processZenAiQuery('dua faturë shitjeje');
+assert.ok(sellAns.html.includes('Klientin për Faturë Shitjeje'), 'Must suggest customers for sale');
+console.log('✓ Diella AI specific sales invoice intent suggestion validated');
+
 console.log('\n========================================================================');
-console.log('ALL ZEN365 AI COPILOT, ACCOUNTS.AL & EXPERT BI TESTS PASSED (100% SUCCESS)!');
+console.log('ALL DIELLA AI (WHATSAPP & E-ALBANIA) & ERP TESTS PASSED (100% SUCCESS)!');
 console.log('========================================================================\n');

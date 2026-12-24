@@ -1,83 +1,76 @@
-# BioBes ERP: Asistenti Ekzekutiv Inteligjent (Zen365 AI + Accounts.al BI Workspace)
+# BioBes ERP: Diella AI — Asistenti Inteligjent (Modeli WhatsApp & e-Albania)
 
-Ky dokument pasqyron zgjerimin e plotë arkitekturor dhe funksional të asistentit të BioBes ERP në një **Hapësirë Pune Ekzekutive (Executive BI Workspace)** të gjerë, me mbështetje për analizën e thellë të biznesit të bimëve mjekësore dhe aromatike, rendimentit të përpunimit, humbjes në tharje, rrjedhës së parave (Cash Flow), kontratave të eksportit dhe radarit të rreziqeve.
-
----
-
-## 1. Zgjerimi i Ndërfaqes (Ergonomia dhe Përmasat)
-
-- **Gjerësi Standarde e Zgjeruar:** Asistenti hapet me një gjerësi standarde prej **`650px`** (nga 480px që ishte më parë), duke ofruar hapësirë të bollshme për tabela, karta krahasuese dhe grafikë KPI.
-- **Butoni i Zgjerimit me 3 Nivele (`⛶ Zgjero`):**
-  1. **650px** — Pamje standarde e zgjeruar për biseda dhe veprime të shpejta.
-  2. **980px** — Pamje e gjerë analitike me dy kolona (Split-View BI) për krahasimin e të dhënave, analizën e loteve dhe bilancet financiare.
-  3. **100vw** — Pamje në ekran të plotë (Full-screen Cockpit) për analiza të thelluara të bordit drejtues.
-- **Navigim me 5 Tab-e Ekzekutive në Kokë:**
-  - 💬 **Biseda AI (Copilot)**
-  - 📊 **Paneli Ekzekutiv BI**
-  - 🌿 **Rendimenti & Tharja**
-  - 🚢 **Eksporti & Kontratat**
-  - 🔔 **Radari i Rreziqeve**
+Ky dokument pasqyron ridizenjimin e plotë të asistentit të **BioBes ERP** sipas modelit bisedor **WhatsApp (1-më-1, X bisedon me Y)** dhe inteligjencës metodologjike të **Diellës së e-Albania**.
 
 ---
 
-## 2. Modulet dhe Motorët e Rinj Analitikë
+## 1. Dizajni i Ri: Modeli i Pastër WhatsApp
 
-### A. 📊 Paneli Ekzekutiv i Drejtorit (Executive BI)
-- **Të Hyrat, Fitimi Neto & Marzhi:**
-  $$\text{Fitimi Neto} = \text{Të Hyrat (Shitjet)} - \text{COGS (Blerjet)} - \text{Shpenzimet Operative}$$
-- **Parashikimi i Rrjedhës së Parave (Cash Flow - 30 Ditët e Ardhshme):**
-  - Llogarit automatikisht: Gjendja e lirë (Bankë + Arkë) + Faturat e hapura të klientëve (Inflow) - Detyrimet e hapura ndaj furnitorëve & shpenzimet fikse (Outflow).
-- **Top 5 Bimët Medicinale sipas Qarkullimit:**
-  - Renditja e bimëve (Sherëbelë, Dafinë, Rozmarinë, Rigon, Ferrë) me kg të shitura, të ardhurat në ALL dhe çmimin mesatar të shitjes.
-- **Mosha e Debitorëve (Receivables Aging):**
-  - 🟢 Në afat (0 - 15 ditë)
-  - 🟡 Afati po afron (16 - 30 ditë)
-  - 🔴 Me vonesë kritike (> 30 ditë)
-- **Eksporti / Printimi me 1-Klik:** Butoni `🖨️ Printo / PDF` për eksport të menjëhershëm të raportit.
+U eliminuan të gjitha tab-et dhe ngarkesat vizuale që e bënin ndërfaqen të rënduar. Tani asistenti është një **dritare e pastër bisede si në WhatsApp**:
 
----
+1. **Koka e Bisedës (WhatsApp Dark Teal `#008069`):**
+   - Foto profili e rrumbullakët me simbolin e Diellës ☀️ dhe pikën e gjelbër të statusit aktiv 🟢.
+   - Emri: **Diella AI**
+   - Nën-titulli: *BioBes ERP · në linjë*
+   - Butona të thjeshtë: 🔄 (Pastro bisedën) dhe ✕ (Mbyll).
 
-### B. 🌿 Rendimenti i Përpunimit & Tharja (Herbal Processing & Yield)
-- **Rendimenti Mesatar Neto (%):**
-  $$\text{Rendimenti (\%)} = \frac{\text{Pesha Dalëse (Output kg)}}{\text{Pesha Hyrëse (Input kg)}} \times 100\%$$
-- **Humbja në Tharje & Pastrim (%):**
-  - Matja e lagështisë së hequr gjatë tharjes dhe mbetjeve/pluhurit gjatë sitjes dhe seleksionimit mekanik.
-- **Gjendja e Magazinës sipas Kulturës Botanike:**
-  - Tabela e loteve fizike aktive, pesha në magazinë dhe vendndodhja në rafte.
-- **Veprim i Shpejtë:**
-  - Butoni `+ Fillo Proces të Ri Përpunimi` për të lëshuar urdhrin e tharjes ose seleksionimit me 1-klik.
+2. **Sfondi i Bisedës (WhatsApp Wallpaper `#efeae2`):**
+   - Sfond autentik WhatsApp i qetë për syrin.
+   - Ndarës me datën në qendër: `SOT`.
 
----
+3. **Flluskat e Mesazheve (X bisedon me Y):**
+   - **Përdoruesi (X - Djathtas):**
+     - Ngjyrë e gjelbër karakteristike e WhatsApp (`#d9fdd3`).
+     - Tekst i qartë, orari në cep me dy vija të kaltra (`14:35 ✓✓`).
+   - **Diella AI (Y - Majtas):**
+     - Flluskë e bardhë e pastër (`#ffffff`) me hije të lehtë WhatsApp.
+     - Etiketa identifikuese: `Diella AI ☀️`.
+     - Orari në këndin e poshtëm.
 
-### C. 🚢 Eksporti & Kontratat Ndërkombëtare (International Export Dossier)
-- **Realizimi i Kontratave sipas Blerësve të Huaj:**
-  - Përqindja progresive e realizimit (Progress Bar) për klientët kryesorë ndërkombëtarë: Nutreco Switzerland GmbH, Alfred Galke GmbH, Martin Bauer, etj.
-- **Gjurmimi i Ngarkesave (Shipments & Seals):**
-  - Regjistri i ngarkesave me targa kamioni, numra plumbçeje doganore dhe pesha neto të dorëzuara.
-- **Checklist i Dosjes Doganore të Eksportit (BE / Zvicër):**
-  - Commercial Invoice, Packing List, CMR, Certifikatë Fitosanitare, EUR.1 dhe Raport Analize Laboratorike.
+4. **Shiriti i Poshtëm i Mesazheve (WhatsApp Pill Input):**
+   - Kapsulë e bardhë e lakuar (`border-radius: 22px`) me fushë shkrimi: *"Shkruani një mesazh për Diellën..."*.
+   - Buton mikrofoni 🎙️ për diktim me zë në shqip.
+   - Buton i rrumbullakët i gjelbër dërgimi (`#00a884`) me ikonën e avionit prej letre `➤`.
+   - Pilula sugjerimi të shpejta sipër fushës së shkrimit: `⚡ Krijo faturë`, `💎 Sa fituam?`, `🔴 Kush ka borxh?`, `🔴 Kujt i kemi borxh?`, `🧺 Ambalazhet`, `💵 Llogarit kusurin`.
 
 ---
 
-### D. 🔔 Radari i Rreziqeve & Alerteve Proaktive (Risk Radar)
-- 🔴 **Fatura me vonesë mbi 30 ditë:** Numri i faturave dhe shuma totale e bllokuar në treg me listën e debitorëve.
-- 🟡 **Stoqe të fjetura (> 180 ditë):** Lote bimësh medicinale me mbi 6 muaj në magazinë që rrezikojnë humbjen e vajit esencial.
-- 🧺 **Ambalazhe jashtë:** Thasë jute dhe paleta druri që grumbulluesit/fermerët ende nuk i kanë kthyer.
-- 🏛️ **Pozicioni i TVSH-së mujore:** Llogaritja neto e detyrimit të TVSH-së për periudhën tatimore.
+## 2. Metodologjia Inteligjente si Diella e e-Albania
 
----
+Asistenti është bërë tepër fleksibël në kuptimin e qëllimit (intent) të përdoruesit. Nuk kërkon komanda të ngurta, por bën dialog udhëzues:
 
-### E. 🧺 Inovacionet e Accounts.al & 1-Click Actions
-- **Kontrolli i Ambalazheve:** Balancë automatike e thasëve tek furnitorët dhe paletave tek klientët.
-- **Llogaritësi i Kusurit (Cash Change Calculator):** Përllogaritje në kohë reale e kthimit të parave të gatshme ose debitit të mbetur në rast pagesash të pjesshme.
-- **Lista Çmimesh të Klientit:** Sugjerim i menjëhershëm i çmimit të dakorduar për faturat e reja të shitjes.
-- **1-Click Supplier Reorder:** Autofill automatik i artikujve, sasive dhe çmimeve në faturën e blerjes.
+### Shembulli 1: Përdoruesi shkruan *"Krijo faturë"* (ose *"Dua faturë"*)
+Diella nuk jep gabim dhe nuk hap formular të verbër. Ajo përgjigjet miqësisht:
+> *"Përshëndetje! Me kënaqësi ju ndihmoj të përgatisni faturën. Për cilën palë dëshironi të bëni faturë?"*
+>
+> 📥 **Faturë Blerjeje (Furnitorët Kryesorë):**
+> - `[⚡ Flamur Guri (Detyrimi: 350.000 ALL)]`
+> - `[⚡ Sokol Agalliu]`
+> - `[⚡ Arben Koci]`
+> - `[+ Zgjidh një furnitor tjetër...]`
+>
+> 📤 **Faturë Shitjeje / Eksporti (Klientët Kryesorë):**
+> - `[⚡ AgroExport Sh.p.k (1.200 ALL/kg - Çmim i dakorduar)]`
+> - `[⚡ Nutreco Switzerland GmbH (Eksport)]`
+> - `[⚡ Alfred Galke GmbH (Eksport)]`
+> - `[+ Zgjidh një klient tjetër...]`
+
+Klikimi mbi cilindo buton e hap faturën menjëherë me artikujt e mbushur automatikisht me 1-klik!
+
+### Shembulli 2: Përdoruesi shkruan *"Faturë blerjeje"*
+Diella sugjeron menjëherë furnitorët kryesorë me detyrimet përkatëse dhe butonin e përsëritjes së blerjes së fundit me 1-klik.
+
+### Shembulli 3: Përdoruesi shkruan *"Faturë shitjeje"*
+Diella sugjeron menjëherë klientët e eksportit me çmimet e tyre të dakorduara.
+
+### Shembulli 4: Përdoruesi shkruan *"Dua të paguaj"* / *"Paguaj"*
+Diella liston furnitorët kreditorë që presin likuidim me shumat përkatëse dhe butonin e pagesës me 1-klik.
 
 ---
 
 ## 3. Verifikimi me Teste të Automatizuara
 
-Të gjitha testet e integruara ekzekutohen me komandën:
+Testet ekzekutohen me:
 ```bash
 node tests/assistant-supplier-reorder-audit.cjs
 npm run test:syntax
@@ -86,5 +79,5 @@ npm run test:syntax
 Rezultati:
 ```
 index.html: 213 scripts, 0 syntax errors
-ALL ZEN365 AI COPILOT, ACCOUNTS.AL & EXPERT BI TESTS PASSED (100% SUCCESS)!
+ALL DIELLA AI (WHATSAPP & E-ALBANIA) & ERP TESTS PASSED (100% SUCCESS)!
 ```
