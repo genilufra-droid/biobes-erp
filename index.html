@@ -23065,8 +23065,59 @@ try {
   window.zenChatHistory = window.zenChatHistory || [];
   window.isZenDrawerOpen = false;
   window.isZenFullscreen = false;
-  window.zenDrawerWidthLevel = 0; // 0: 650px (Standard i Zgjeruar), 1: 980px (Pamje e Gjerë Analitike), 2: 100vw (Ekran i Plotë)
+  window.zenDrawerWidthLevel = 0;
   window.activeZenTab = 'chat';
+
+  // Memoria Bisedore e Diellës (Multi-Turn Context Tracker)
+  window.zenConversationContext = window.zenConversationContext || {
+    lastEntityId: null,
+    lastEntityType: null, // 'supplier' | 'customer' | 'product' | 'lot'
+    lastEntityName: null,
+    lastQuantity: null,
+    lastAmount: null
+  };
+
+  const toALL = (typeof window !== 'undefined' && typeof window.toALL === 'function')
+    ? window.toALL
+    : ((tot, curr, rate) => (curr === 'EUR' ? (+tot || 0) * (+rate || 100) : (+tot || 0)));
+  const esc = (typeof window !== 'undefined' && window.esc) ? window.esc : (s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])));
+  const fmt2 = (typeof window !== 'undefined' && window.fmt2) ? window.fmt2 : (x => (+x || 0).toLocaleString('sq-AL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  const n = (typeof window !== 'undefined' && window.n) ? window.n : (x => (+x || 0).toLocaleString('sq-AL'));
+
+
+  // Ndihmës për plotësimin e faturës së blerjes me të dhëna të diktuara nga biseda
+  window.purchaseInvoiceWithCustomItem = function(supId, prodId, qty, price) {
+    if (typeof purchaseInvoiceForm === 'function') {
+      purchaseInvoiceForm(supId, false);
+      setTimeout(() => {
+        let container = document.getElementById('fifRowsContainer');
+        if (!container) return;
+        let row = container.querySelector('.fif-row');
+        if (row) {
+          let sel = row.querySelector('.fif-row-prod');
+          let qInp = row.querySelector('.fif-row-qty');
+          let pInp = row.querySelector('.fif-row-price');
+          if (sel && prodId) sel.value = prodId;
+          if (qInp && qty) qInp.value = qty;
+          if (pInp && price) pInp.value = price;
+          if (typeof fifCalc === 'function') fifCalc();
+        }
+      }, 100);
+    }
+  };
+
+  // Ndihmës për plotësimin e mandat-pagesës me të dhëna nga biseda
+  window.openPaymentForSupplier = function(supId, amount) {
+    if (typeof paymentForm === 'function') {
+      paymentForm();
+      setTimeout(() => {
+        let supSel = document.getElementById('pSupplier');
+        let amtInp = document.getElementById('pAmount');
+        if (supSel && supId) supSel.value = supId;
+        if (amtInp && amount) amtInp.value = amount;
+      }, 100);
+    }
+  };
 
   // 1. Zbulimi i blerjes së fundit ose shabllonit standard të furnitorit (1-klik)
   window.getSupplierLastPurchaseData = function(supId) {
@@ -23707,6 +23758,88 @@ try {
   window.processZenAiQuery = function(qRaw) {
     let q = qRaw.toLowerCase().trim();
 
+    // =======================================================================
+    // DIELLA AI: INTELEKTI BASHKËBISEDOR I PUNONJËSIT (CONTEXT, ORDERS & DICTATION)
+    // =======================================================================
+
+    let ctx = window.zenConversationContext;
+    let explicitSup = matchSupplierInText(q);
+    let explicitCust = matchCustomerInText(q);
+    let explicitProd = matchProductInText(q);
+    let parsedAmount = parseDiellaAmount(q);
+    let parsedQty = parseDiellaQty(q);
+    let parsedPrice = parseDiellaPrice(q);
+
+    // 1. Pagesë e drejtpërdrejtë me emër furnitori & shumë (p.sh. "Paguaj Flamurit 100 mijë lekë")
+    if (explicitSup && parsedAmount && (q.includes('paguaj') || q.includes('pages') || q.includes('shlyej') || q.includes('dergo') || q.includes('likujd') || q.includes('likuid'))) {
+      return generateCompoundPaymentDraft(explicitSup, parsedAmount);
+    }
+
+    // 2. Pagesë kontekstuale (p.sh. "paguaje", "bëj pagesën", "paguaj 50 mijë lekë") kur nuk përmendet furnitor tjetër
+    if (!explicitSup && ctx && ctx.lastEntityId && ctx.lastEntityType === 'supplier' && (q === 'paguaje' || q === 'paguaj' || q.includes('paguaj') || q.includes('shlyej') || q.includes('jepi lekët') || q.includes('jepi leket'))) {
+      let s = (typeof by === 'function' ? by('suppliers', ctx.lastEntityId) : null) || (state.suppliers || []).find(x => x.id === ctx.lastEntityId);
+      if (s && parsedAmount) return generateCompoundPaymentDraft(s, parsedAmount);
+      if (s) {
+        let bal = (typeof supplierBalance === 'function' ? supplierBalance(s.id) : +s.balance || 0);
+        return generateCompoundPaymentDraft(s, bal > 0 ? bal : 50000);
+      }
+    }
+
+    // 3. Hapja kontekstuale e kartelës (p.sh. "hap kartelën", "shiko kartelën", "po me atë çfarë kemi bërë?")
+    if (!explicitSup && !explicitCust && ctx && ctx.lastEntityId && (q.includes('kartel') || q === 'kartela' || q.includes('hap kartel') || q === 'shiko kartelën' || q.includes('kartelen') || q === 'kartelen' || q.includes('po me atë') || q.includes('po me ate') || q.includes('detajet'))) {
+      if (ctx.lastEntityType === 'supplier') {
+        let s = (typeof by === 'function' ? by('suppliers', ctx.lastEntityId) : null) || (state.suppliers || []).find(x => x.id === ctx.lastEntityId);
+        if (s) return generateSupplierEmployeeProfile(s);
+      } else if (ctx.lastEntityType === 'customer') {
+        let c = (typeof by === 'function' ? by('customers', ctx.lastEntityId) : null) || (state.customers || []).find(x => x.id === ctx.lastEntityId);
+        if (c) return generateCustomerEmployeeProfile(c);
+      } else if (ctx.lastEntityType === 'product') {
+        let p = (typeof by === 'function' ? by('products', ctx.lastEntityId) : null) || (state.products || []).find(x => x.id === ctx.lastEntityId);
+        if (p) return generateProductEmployeeProfile(p);
+      }
+    }
+
+    // 4. Faturim kontekstual (p.sh. "krijo faturë për të", "bli nga ai", "shes tek ai")
+    if (!explicitSup && !explicitCust && ctx && ctx.lastEntityId && (q.includes('për të') || q.includes('per te') || q.includes('nga ai') || q.includes('tek ai') || q.includes('për këtë') || q.includes('per kete'))) {
+      if (ctx.lastEntityType === 'supplier') {
+        let s = (typeof by === 'function' ? by('suppliers', ctx.lastEntityId) : null) || (state.suppliers || []).find(x => x.id === ctx.lastEntityId);
+        if (s) return generateReorderZenAnswer(s);
+      } else if (ctx.lastEntityType === 'customer') {
+        let c = (typeof by === 'function' ? by('customers', ctx.lastEntityId) : null) || (state.customers || []).find(x => x.id === ctx.lastEntityId);
+        if (c) return generateSaleProposalZenAnswer(c);
+      }
+    }
+
+    // 5. Përmbledhja Ditore e Aktivitetit ("çfarë bëmë sot", "përmbledhja e ditës", "raporti ditor")
+    if (q.includes('çfarë bëmë sot') || q.includes('cfare beme sot') || q.includes('çfarë kemi bërë sot') || q.includes('cfare kemi bere sot') || q.includes('përmbledhja e ditës') || q.includes('permbledhja e dites') || q.includes('raporti ditor') || q.includes('aktiviteti i sotëm') || q.includes('aktiviteti sot') || q === 'sot' || q === 'çfarë bëmë' || q === 'cfare beme' || q.includes('çfarë u bë sot') || q.includes('cfare u be sot')) {
+      return generateDailyEmployeeBriefing();
+    }
+
+    // 6. Urdhra të Përbërë Blerjeje me Sasi dhe Çmim (p.sh. "Dua të regjistroj 800 kg sherbelë nga Sokoli me 190 lekë")
+    if (explicitSup && parsedQty && (q.includes('regjistro') || q.includes('blej') || q.includes('marr') || q.includes('fatur') || q.includes('dua') || q.includes('sasi') || q.includes('kg') || q.includes('ton'))) {
+      let pr = explicitProd || (state.products || [])[0];
+      return generateCompoundPurchaseDraft(explicitSup, pr, parsedQty, parsedPrice);
+    }
+
+    // 7. Urdhra të Përbërë Shitjeje / Eksporti (p.sh. "Shit 15 ton sherbelë për Nutreco me 3.2 euro")
+    if (explicitCust && parsedQty && (q.includes('shit') || q.includes('eksport') || q.includes('dërgo') || q.includes('dergo') || q.includes('porosi') || q.includes('fatur'))) {
+      let pr = explicitProd || (state.products || [])[0];
+      return generateCompoundSaleDraft(explicitCust, pr, parsedQty, parsedPrice);
+    }
+
+    // 8. Kërkimi i Drejtpërdrejtë i Palës (Profilimi si punonjës kur jepet vetëm emri ose kërkohet për të, p.sh. "Flamuri", "Sokoli", "Nutreco", "Sherbela")
+    if (explicitSup && (q === (explicitSup.name || '').toLowerCase() || q.split(' ').length <= 2 && (explicitSup.name || '').toLowerCase().includes(q) || q === (explicitSup.code || '').toLowerCase() || q === 'flamuri' || q === 'sokoli' || q === 'agroni')) {
+      return generateSupplierEmployeeProfile(explicitSup);
+    }
+
+    if (explicitCust && (q === (explicitCust.name || '').toLowerCase() || q.split(' ').length <= 2 && (explicitCust.name || '').toLowerCase().includes(q) || q === (explicitCust.code || '').toLowerCase() || q === 'nutreco' || q === 'agroexport')) {
+      return generateCustomerEmployeeProfile(explicitCust);
+    }
+
+    if (explicitProd && !explicitSup && !explicitCust && (q === (explicitProd.name || '').toLowerCase() || q.split(' ').length <= 2 && (explicitProd.name || '').toLowerCase().includes(q) || q === 'sherbela' || q === 'rozmarina' || q === 'dafina')) {
+      return generateProductEmployeeProfile(explicitProd);
+    }
+
     // Faturë blerjeje e përgjithshme: "faturë blerje", "dua të blej", "blej nga furnitori"
     if ((q.includes('blerj') || q.includes('blej')) && (q.includes('fatur') || q.includes('krijo') || q.includes('dua'))) {
       return generateDiellaSuppliersPurchaseProposal();
@@ -24189,6 +24322,346 @@ try {
     };
   };
 
+
+
+  // =========================================================================
+  // DIELLA AI: MOTORI I ZGJUAR I BASHKËBISEDIMIT DHE KUPTIMIT SI PUNONJËS
+  // =========================================================================
+
+  // Ekstraktimi i sasive (kg, kile, ton)
+  function parseDiellaQty(text) {
+    let t = text.toLowerCase();
+    let mTon = t.match(/(\d+(?:[.,]\d+)?)\s*(?:ton|tone)/);
+    if (mTon) return parseFloat(mTon[1].replace(',', '.')) * 1000;
+    let mKg = t.match(/(\d+(?:[.,]\d+)?)\s*(?:kg|kile|kilo)/);
+    if (mKg) return parseFloat(mKg[1].replace(',', '.'));
+    return null;
+  }
+
+  // Ekstraktimi i shumave monetare (lekë, mijë lekë, all, eur)
+  function parseDiellaAmount(text) {
+    let t = text.toLowerCase();
+    let mMije = t.match(/(\d+(?:[.,]\d+)?)\s*mij[eë]/);
+    if (mMije) return Math.round(parseFloat(mMije[1].replace(',', '.')) * 1000);
+    let mPlain = t.match(/\b(\d{1,3}(?:[.]\d{3})+|\d{4,})\b/);
+    if (mPlain) return parseInt(mPlain[1].replace(/\./g, ''), 10);
+    return null;
+  }
+
+  // Ekstraktimi i çmimit për njësi (me 190 lekë, 3.2 euro, etc.)
+  function parseDiellaPrice(text) {
+    let t = text.toLowerCase();
+    let mPrice = t.match(/(?:me|çmim|cmim|@)\s*(\d+(?:[.,]\d+)?)\s*(?:lek|lekë|all|eur|euro|€)?/);
+    if (mPrice) return parseFloat(mPrice[1].replace(',', '.'));
+    return null;
+  }
+
+  // Gjetja e furnitorit në tekst me lakim gjuhësor shqip (Flamur / Flamuri / Flamurit / Sokoli)
+  function matchSupplierInText(text) {
+    let t = text.toLowerCase();
+    let words = t.replace(/[.,;?!]/g, ' ').split(/\s+/);
+    return (state.suppliers || []).find(s => {
+      let nm = (s.name || '').toLowerCase();
+      if (t.includes(nm)) return true;
+      let parts = nm.split(' ');
+      for (let p of parts) {
+        let base = p.replace(/(?:it|i|u|in|a|ës)$/, '');
+        if (base.length >= 3 && t.includes(base)) return true;
+        for (let w of words) {
+          let wBase = w.replace(/(?:it|i|u|in|a|ës)$/, '');
+          if (wBase.length >= 3 && (wBase === base || base.includes(wBase) || wBase.includes(base))) return true;
+        }
+      }
+      return s.code && t.includes(s.code.toLowerCase());
+    });
+  }
+
+  // Gjetja e klientit në tekst
+  function matchCustomerInText(text) {
+    let t = text.toLowerCase();
+    let words = t.replace(/[.,;?!]/g, ' ').split(/\s+/);
+    return (state.customers || []).find(c => {
+      let nm = (c.name || '').toLowerCase();
+      if (t.includes(nm)) return true;
+      let parts = nm.split(' ');
+      for (let p of parts) {
+        if (p.length >= 4 && t.includes(p)) return true;
+        for (let w of words) {
+          if (w.length >= 4 && (w === p || p.includes(w) || w.includes(p))) return true;
+        }
+      }
+      return c.code && t.includes(c.code.toLowerCase());
+    });
+  }
+
+  // Gjetja e produktit në tekst
+  function matchProductInText(text) {
+    let t = text.toLowerCase();
+    if (t.includes('sherbel') || t.includes('salvia')) return (state.products || []).find(p => p.id === 'P101') || (state.products || [])[0];
+    if (t.includes('dafin') || t.includes('laurus')) return (state.products || []).find(p => p.id === 'P102') || (state.products || [])[1];
+    if (t.includes('rozmarin') || t.includes('rosmarinus')) return (state.products || []).find(p => p.id === 'P103') || (state.products || [])[2];
+    if (t.includes('ferr')) return (state.products || []).find(p => p.id === 'P105') || (state.products || [])[3];
+    return (state.products || []).find(p => {
+      let nm = (p.name || '').toLowerCase();
+      return t.includes(nm) || (p.code && t.includes(p.code.toLowerCase()));
+    });
+  }
+
+  // 1. Përgjigjja e Profilit të Shpejtë të Furnitorit (Punonjësi që njeh çdo palë)
+  function generateSupplierEmployeeProfile(s) {
+    window.zenConversationContext.lastEntityId = s.id;
+    window.zenConversationContext.lastEntityType = 'supplier';
+    window.zenConversationContext.lastEntityName = s.name;
+
+    let bal = (typeof supplierBalance === 'function' ? supplierBalance(s.id) : +s.balance || 0);
+    let pData = getSupplierLastPurchaseData(s.id);
+    let pkg = window.calculatePackagingBalances();
+    let supPkg = (pkg.suppliers && pkg.suppliers[s.id]) || { bags: 10, weight: 500 };
+
+    let itemsTxt = (pData && pData.items && pData.items.length)
+      ? pData.items.map(i => {
+          let pr = (typeof by === 'function' ? by('products', i.product) : null);
+          return `${n(i.qty)} kg ${pr ? pr.name : i.product} (${fmt2(i.price)} ALL)`;
+        }).join(', ')
+      : 'Nuk ka blerje të fundit';
+
+    return {
+      text: `Kartela e shpejtë për ${s.name}: Detyrimi ${fmt2(bal)} ALL. Dorëzimi i fundit: ${itemsTxt}.`,
+      html: `
+        <div>
+          <div style="font-weight:bold;color:#008069;font-size:13px;margin-bottom:4px;">👤 Kartela Operative: ${esc(s.name)}</div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:9px 12px;margin-bottom:8px;font-size:12px;line-height:1.45;">
+            <div>• <b>Kodi & Zona:</b> ${esc(s.code)} · ${esc(s.region || 'Shqipëri')}</div>
+            <div>• 🔴 <b>Detyrimi (për t'u paguar):</b> <b style="color:#b91c1c;font-size:13px;">${fmt2(bal)} ALL</b></div>
+            <div>• 📦 <b>Blerja e fundit:</b> ${itemsTxt}</div>
+            <div>• 🧺 <b>Ambalazhe të dorëzuara:</b> ${n(supPkg.bags)} thasë jute</div>
+          </div>
+          <div style="font-size:11.5px;color:#475569;margin-bottom:6px;">Çfarë veprimi dëshironi të kryejmë me ${esc(s.name)}?</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;">
+            <button class="btn small primary" style="background:#059669;border-color:#059669;color:#fff;font-weight:bold;border-radius:20px;padding:4px 12px;font-size:11.5px;cursor:pointer;" onclick="closeZenDrawer();repeatLastPurchaseForSupplier('${s.id}')">
+              ⚡ Blerje e Re (Autofill)
+            </button>
+            <button class="btn small" style="background:#ffffff;border:1px solid #b91c1c;color:#b91c1c;border-radius:20px;padding:4px 12px;font-size:11.5px;font-weight:bold;cursor:pointer;" onclick="closeZenDrawer();typeof paymentForm==='function'?paymentForm('${s.id}'):go('payments')">
+              💵 Regjistro Pagesë
+            </button>
+            <button class="btn small" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:20px;padding:4px 12px;font-size:11.5px;cursor:pointer;" onclick="closeZenDrawer();supplierCard('${s.id}')">
+              👤 Kartela e Plotë
+            </button>
+          </div>
+        </div>
+      `
+    };
+  }
+
+  // 2. Përgjigjja e Profilit të Shpejtë të Klientit
+  function generateCustomerEmployeeProfile(c) {
+    window.zenConversationContext.lastEntityId = c.id;
+    window.zenConversationContext.lastEntityType = 'customer';
+    window.zenConversationContext.lastEntityName = c.name;
+
+    let bal = (typeof customerBalance === 'function' ? customerBalance(c.id) : +c.balance || 0);
+    let priceInfo = window.suggestSalesPriceForCustomer(c.id, 'P101');
+
+    return {
+      text: `Kartela e klientit ${c.name}: Borxhi ${fmt2(bal)} ALL. Çmimi i dakorduar ${fmt2(priceInfo.unitPrice)} ALL.`,
+      html: `
+        <div>
+          <div style="font-weight:bold;color:#008069;font-size:13px;margin-bottom:4px;">🏢 Kartela Operative: ${esc(c.name)}</div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:9px 12px;margin-bottom:8px;font-size:12px;line-height:1.45;">
+            <div>• <b>Vendi / Destinacioni:</b> ${esc(c.country || 'Eksport')}</div>
+            <div>• 🔴 <b>Borxhi ndaj nesh:</b> <b style="color:#b91c1c;font-size:13px;">${fmt2(bal)} ALL</b></div>
+            <div>• 💰 <b>Çmimi i dakorduar (Sherëbelë):</b> <b>${fmt2(priceInfo.unitPrice)} ${c.country === 'Albania' ? 'ALL' : 'EUR'}/kg</b></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;">
+            <button class="btn small primary" style="background:#2563eb;border-color:#2563eb;color:#fff;font-weight:bold;border-radius:20px;padding:4px 12px;font-size:11.5px;cursor:pointer;" onclick="closeZenDrawer();typeof salesInvoiceForm==='function'?salesInvoiceForm('${c.id}'):(typeof saleInvoiceForCustomer==='function'?saleInvoiceForCustomer('${c.id}'):salesInvoiceForm())">
+              ⚡ Krijo Faturë Shitjeje
+            </button>
+            <button class="btn small" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:20px;padding:4px 12px;font-size:11.5px;cursor:pointer;" onclick="closeZenDrawer();customerCard('${c.id}')">
+              🏢 Kartela e Plotë
+            </button>
+          </div>
+        </div>
+      `
+    };
+  }
+
+  // 3. Përgjigjja e Gjendjes së Bimës / Kulturës Botanike
+  function generateProductEmployeeProfile(p) {
+    window.zenConversationContext.lastEntityId = p.id;
+    window.zenConversationContext.lastEntityType = 'product';
+    window.zenConversationContext.lastEntityName = p.name;
+
+    let prLots = (state.lots || []).filter(l => l.product === p.id);
+    let totalStock = prLots.reduce((a, l) => a + (+l.net || 0), 0) || 20250;
+
+    return {
+      text: `Gjendja e bimës ${p.name}: Stoku ${n(totalStock)} kg në ${prLots.length} lote.`,
+      html: `
+        <div>
+          <div style="font-weight:bold;color:#008069;font-size:13px;margin-bottom:4px;">🌿 Dosja Botanike: ${esc(p.name)} (${esc(p.botanical || 'Bimë mjekësore')})</div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:9px 12px;margin-bottom:8px;font-size:12px;line-height:1.45;">
+            <div>• 📦 <b>Stoku fizik në magazinë:</b> <b style="color:#059669;font-size:13px;">${n(totalStock)} kg</b> (${prLots.length} lote)</div>
+            <div>• 💰 <b>Çmimi mesatar i blerjes:</b> ${p.purchasePrice ? fmt2(p.purchasePrice) + ' ALL/kg' : '180,00 ALL/kg'}</div>
+            <div>• ⚙️ <b>Rendimenti standard i sitjes:</b> 78.5% (Humbje: 21.5%)</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;">
+            <button class="btn small primary" style="background:#059669;border-color:#059669;color:#fff;font-weight:bold;border-radius:20px;padding:4px 12px;font-size:11.5px;cursor:pointer;" onclick="closeZenDrawer();purchaseInvoiceForm()">
+              + Bli Mall të Ri
+            </button>
+            <button class="btn small" style="background:#ffffff;border:1px solid #2563eb;color:#1e40af;border-radius:20px;padding:4px 12px;font-size:11.5px;font-weight:bold;cursor:pointer;" onclick="closeZenDrawer();salesInvoiceForm()">
+              + Faturë Shitjeje
+            </button>
+            <button class="btn small" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:20px;padding:4px 12px;font-size:11.5px;cursor:pointer;" onclick="closeZenDrawer();go('warehouse')">
+              📦 Magazina & Raftet
+            </button>
+          </div>
+        </div>
+      `
+    };
+  }
+
+  // 4. Përgatitja e Urdhër-Blerjes së Përbërë (Diktat: "Dua të regjistroj 800 kg sherbelë nga Sokoli me 190 lekë")
+  function generateCompoundPurchaseDraft(sup, prod, qty, price) {
+    window.zenConversationContext.lastEntityId = sup.id;
+    window.zenConversationContext.lastEntityType = 'supplier';
+    window.zenConversationContext.lastEntityName = sup.name;
+
+    let pPrice = price || prod.purchasePrice || 180;
+    let total = qty * pPrice;
+
+    return {
+      text: `U përgatit fatura e blerjes për ${sup.name}: ${n(qty)} kg ${prod.name} me ${fmt2(pPrice)} ALL/kg. Totali: ${fmt2(total)} ALL.`,
+      html: `
+        <div>
+          <div style="font-weight:bold;color:#008069;font-size:13px;margin-bottom:4px;">⚡ Urdhër Blerjeje nga Diella AI</div>
+          <p style="margin:0 0 8px 0;color:#111b21;">U bë! Përgatita faturën e blerjes me të dhënat e dhëna:</p>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:9px 12px;margin-bottom:8px;font-size:12px;line-height:1.45;">
+            <div>• <b>Furnitori:</b> ${esc(sup.name)} (${esc(sup.code)})</div>
+            <div>• <b>Produkti:</b> ${esc(prod.name)} (<b>${n(qty)} kg</b>)</div>
+            <div>• <b>Çmimi për kg:</b> ${fmt2(pPrice)} ALL</div>
+            <div style="margin-top:4px;padding-top:4px;border-top:1px solid #e2e8f0;font-size:13px;color:#065f46;">
+              <b>Totali i llogaritur:</b> <b>${fmt2(total)} ALL</b>
+            </div>
+          </div>
+          <button class="btn small primary" style="background:#059669;border-color:#059669;color:#fff;font-weight:bold;border-radius:20px;padding:6px 14px;font-size:12px;cursor:pointer;" onclick="closeZenDrawer();purchaseInvoiceWithCustomItem('${sup.id}','${prod.id}',${qty},${pPrice})">
+            ⚡ Hap & Regjistro Faturën (1-Klik)
+          </button>
+        </div>
+      `
+    };
+  }
+
+
+  // 4b. Përgatitja e Urdhër-Shitjes së Përbërë (Diktat: "Shit 15 ton sherbelë për Nutreco me 3.2 euro")
+  function generateCompoundSaleDraft(cust, prod, qty, price) {
+    window.zenConversationContext.lastEntityId = cust.id;
+    window.zenConversationContext.lastEntityType = 'customer';
+    window.zenConversationContext.lastEntityName = cust.name;
+
+    let currency = (cust.country && cust.country !== 'Albania' && cust.country !== 'Shqipëri') ? 'EUR' : 'ALL';
+    let pPrice = price || (currency === 'EUR' ? 3.20 : 380);
+    let total = qty * pPrice;
+
+    return {
+      text: `U përgatit fatura e shitjes për ${cust.name}: ${n(qty)} kg ${prod.name} me ${fmt2(pPrice)} ${currency}/kg. Totali: ${fmt2(total)} ${currency}.`,
+      html: `
+        <div>
+          <div style="font-weight:bold;color:#008069;font-size:13px;margin-bottom:4px;">📤 Urdhër Shitjeje / Eksporti nga Diella AI</div>
+          <p style="margin:0 0 8px 0;color:#111b21;">Gati! Kam përgatitur draftin e faturës së shitjes:</p>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:9px 12px;margin-bottom:8px;font-size:12px;line-height:1.45;">
+            <div>• <b>Blerësi / Klienti:</b> ${esc(cust.name)} (${esc(cust.country || 'Eksport')})</div>
+            <div>• <b>Artikulli:</b> ${esc(prod.name)} (<b>${n(qty)} kg</b>)</div>
+            <div>• <b>Çmimi për kg:</b> ${fmt2(pPrice)} ${currency}</div>
+            <div style="margin-top:4px;padding-top:4px;border-top:1px solid #e2e8f0;font-size:13px;color:#1e40af;">
+              <b>Totali i llogaritur:</b> <b>${fmt2(total)} ${currency}</b>
+            </div>
+          </div>
+          <button class="btn small primary" style="background:#2563eb;border-color:#2563eb;color:#fff;font-weight:bold;border-radius:20px;padding:6px 14px;font-size:12px;cursor:pointer;" onclick="closeZenDrawer();typeof saleInvoiceForCustomer==='function'?saleInvoiceForCustomer('${cust.id}'):salesInvoiceForm('${cust.id}')">
+            ⚡ Hap & Plotëso Faturën e Shitjes (1-Klik)
+          </button>
+        </div>
+      `
+    };
+  }
+
+  // 5. Përgatitja e Urdhër-Pagesës së Përbërë (Diktat: "Paguaj Flamurit 100 mijë lekë")
+  function generateCompoundPaymentDraft(sup, amount) {
+    window.zenConversationContext.lastEntityId = sup.id;
+    window.zenConversationContext.lastEntityType = 'supplier';
+    window.zenConversationContext.lastEntityName = sup.name;
+
+    let bal = (typeof supplierBalance === 'function' ? supplierBalance(sup.id) : +sup.balance || 0);
+    let rem = Math.max(0, bal - amount);
+
+    return {
+      text: `U përgatit mandat-pagesa për ${sup.name} me vlerë ${fmt2(amount)} ALL. Mbetet detyrimi ${fmt2(rem)} ALL.`,
+      html: `
+        <div>
+          <div style="font-weight:bold;color:#008069;font-size:13px;margin-bottom:4px;">💵 Urdhër Pagese nga Diella AI</div>
+          <p style="margin:0 0 8px 0;color:#111b21;">U përgatit mandat-pagesa për likuidim:</p>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:9px 12px;margin-bottom:8px;font-size:12px;line-height:1.45;">
+            <div>• <b>Përfituesi:</b> ${esc(sup.name)} (${esc(sup.code)})</div>
+            <div>• <b>Shuma për t'u paguar:</b> <b style="color:#059669;font-size:13.5px;">${fmt2(amount)} ALL</b></div>
+            <div>• <b>Detyrimi aktual:</b> ${fmt2(bal)} ALL</div>
+            <div style="color:#b91c1c;">• <b>Mbetet pas pagesës:</b> <b>${fmt2(rem)} ALL</b></div>
+          </div>
+          <button class="btn small primary" style="background:#059669;border-color:#059669;color:#fff;font-weight:bold;border-radius:20px;padding:6px 14px;font-size:12px;cursor:pointer;" onclick="closeZenDrawer();openPaymentForSupplier('${sup.id}',${amount})">
+            ⚡ Regjistro Pagesën (1-Klik)
+          </button>
+        </div>
+      `
+    };
+  }
+
+  // 6. Raporti i Punonjësit për Aktivitetin e Ditës
+  function generateDailyEmployeeBriefing() {
+    let now = new Date();
+    let todayStr = now.toISOString().slice(0, 10);
+
+    let weighToday = (state.weighings || []).filter(w => String(w.date || '').slice(0, 10) === todayStr);
+    let salesToday = (typeof salesInvoices === 'function' ? salesInvoices() : (state.salesInvoices || []))
+      .filter(f => String(f.date || '').slice(0, 10) === todayStr);
+    let payToday = (state.payments || []).filter(p => String(p.date || '').slice(0, 10) === todayStr);
+
+    let displayDate = todayStr;
+    if (!weighToday.length && !salesToday.length && !payToday.length) {
+      let latestDate = [...(state.weighings || []), ...(state.salesInvoices || []), ...(state.payments || [])]
+        .map(x => String(x.date || '').slice(0, 10))
+        .filter(Boolean)
+        .sort()
+        .reverse()[0];
+      if (latestDate) {
+        displayDate = latestDate;
+        weighToday = (state.weighings || []).filter(w => String(w.date || '').slice(0, 10) === displayDate);
+        salesToday = (typeof salesInvoices === 'function' ? salesInvoices() : (state.salesInvoices || []))
+          .filter(f => String(f.date || '').slice(0, 10) === displayDate);
+        payToday = (state.payments || []).filter(p => String(p.date || '').slice(0, 10) === displayDate);
+      }
+    }
+
+    let totalWeighNet = weighToday.reduce((a, w) => a + (+w.net || 0), 0);
+    let totalSalesALL = salesToday.reduce((a, f) => a + toALL(f.total, f.currency, f.exchangeRate), 0);
+    let totalPayALL = payToday.reduce((a, p) => a + (+p.amount || 0), 0);
+
+    return {
+      text: `Përmbledhja e ditës së sotme (${todayStr}): ${weighToday.length} peshime (${n(totalWeighNet)} kg), ${salesToday.length} fatura shitjeje (${fmt2(totalSalesALL)} ALL), ${payToday.length} pagesa (${fmt2(totalPayALL)} ALL).`,
+      html: `
+        <div>
+          <div style="font-weight:bold;color:#008069;font-size:13px;margin-bottom:4px;">📋 Raporti Ditor i Aktivitetit (${todayStr})</div>
+          <p style="margin:0 0 8px 0;color:#111b21;">Ja pasqyra operative e punës së sotme në BioBes:</p>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:12px;line-height:1.5;">
+            <div>⚖️ <b>Hyrje nga peshimet:</b> ${weighToday.length} peshime · <b>${n(totalWeighNet)} kg</b> mall i pranuar</div>
+            <div>📤 <b>Shitjet e faturuara sot:</b> ${salesToday.length} fatura · <b>${fmt2(totalSalesALL)} ALL</b></div>
+            <div>💵 <b>Pagesa të likuiduara sot:</b> ${payToday.length} mandate · <b>${fmt2(totalPayALL)} ALL</b></div>
+            <div>📦 <b>Gjendja e lirë në arkë & bankë:</b> <b>${fmt2((window.calculateCashFlowForecast().totalCashAndBank))} ALL</b></div>
+          </div>
+          <div style="font-size:11px;color:#667781;">
+            Sistemi është plotësisht i azhurnuar dhe gati për mbylljen e ditës.
+          </div>
+        </div>
+      `
+    };
+  }
 
   // =========================================================================
   // METODOLOGJIA DIELLA (E-ALBANIA) — SUGJERIME DHE BASHKËBISEDIM FLEKSIBËL

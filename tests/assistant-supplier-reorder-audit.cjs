@@ -487,6 +487,39 @@ const sellAns = ctx.processZenAiQuery('dua faturë shitjeje');
 assert.ok(sellAns.html.includes('Klientin për Faturë Shitjeje'), 'Must suggest customers for sale');
 console.log('✓ Diella AI specific sales invoice intent suggestion validated');
 
+// S. Diella AI Deep Employee Intelligence (Multi-turn Memory, Compound Parsing, Daily Briefing)
+const entityAns = ctx.processZenAiQuery('Flamuri');
+assert.ok(entityAns.html.includes('Flamur Guri'), 'Must identify Flamur Guri profile');
+assert.strictEqual(ctx.zenConversationContext.lastEntityId, 'S2', 'Conversation memory must remember S2 (Flamur Guri)');
+console.log('✓ Diella AI instant entity operational briefing validated');
+
+const followUpCardAns = ctx.processZenAiQuery('hap kartelën');
+assert.ok(followUpCardAns.html.includes('Flamur Guri'), 'Must resolve follow-up using conversational context');
+console.log('✓ Diella AI multi-turn conversational memory (follow-up pronoun) validated');
+
+const compoundPurchaseAns = ctx.processZenAiQuery('Dua të regjistroj 800 kg sherbelë nga Sokoli me 190 lekë');
+assert.ok(compoundPurchaseAns.text.includes('Sokol Agalliu') && compoundPurchaseAns.text.includes('800') && compoundPurchaseAns.text.includes('152'), 'Must parse quantity, supplier, price and total');
+assert.ok(compoundPurchaseAns.html.includes('purchaseInvoiceWithCustomItem'), 'Must embed 1-click pre-filled invoice trigger');
+console.log('✓ Diella AI compound purchase order natural language parsing validated');
+
+const compoundPaymentAns = ctx.processZenAiQuery('Paguaj Flamurit 100 mijë lekë');
+assert.ok(compoundPaymentAns.text.includes('Flamur Guri') && compoundPaymentAns.text.includes('100'), 'Must parse supplier and amount (100 mijë -> 100,000)');
+assert.ok(compoundPaymentAns.html.includes('openPaymentForSupplier'), 'Must embed 1-click payment creation trigger');
+console.log('✓ Diella AI compound payment order natural language parsing validated');
+
+ctx.processZenAiQuery('Flamuri');
+const contextualPayAns = ctx.processZenAiQuery('paguaje');
+assert.ok(contextualPayAns.text.includes('Flamur Guri'), 'Must execute contextual payment for Flamur Guri');
+console.log('✓ Diella AI contextual 1-click payment resolution validated');
+
+const compoundSaleAns = ctx.processZenAiQuery('Shit 15 ton sherbelë për Nutreco me 3.2 euro');
+assert.ok(compoundSaleAns.text.includes('Nutreco') && compoundSaleAns.text.includes('15') && compoundSaleAns.text.includes('48'), 'Must parse tons to kg, customer, price and total EUR');
+console.log('✓ Diella AI compound export/sales order parsing validated');
+
+const dailyAns = ctx.processZenAiQuery('çfarë bëmë sot?');
+assert.ok(dailyAns.html.includes('Raporti Ditor i Aktivitetit') || dailyAns.text.includes('Përmbledhja e ditës'), 'Must generate daily operational activity briefing');
+console.log('✓ Diella AI daily executive operational briefing validated');
+
 console.log('\n========================================================================');
 console.log('ALL DIELLA AI (WHATSAPP & E-ALBANIA) & ERP TESTS PASSED (100% SUCCESS)!');
 console.log('========================================================================\n');

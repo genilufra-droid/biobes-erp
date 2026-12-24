@@ -68,7 +68,37 @@ Diella liston furnitorët kreditorë që presin likuidim me shumat përkatëse d
 
 ---
 
-## 3. Verifikimi me Teste të Automatizuara
+## 4. Inteligjenca Operative e Nivelit të Punonjësit ("Tamam si Punonjës")
+
+Përveç ndërfaqes WhatsApp dhe sugjerimeve udhëzuese, Diella AI sillet tashmë si një **punonjës i mirëfilltë i brendshëm i BioBes**:
+
+### A. Kujtesa Bisedore (Multi-Turn Context Memory):
+- Diella ruan në kujtesë entitetin e fundit të diskutuar (`window.zenConversationContext`).
+- Kur shkruani *"Flamuri"*, Diella paraqet kartelën operative të Flamurit.
+- Nëse më pas shkruani thjesht: *"hap kartelën"*, *"paguaje"*, ose *"krijo faturë për të"*, Diella e kupton automatikisht përemrin lidhës dhe vepron për Flamur Gurin pa kërkuar ripërsëritjen e emrit.
+
+### B. Kuptimi i Urdhrave të Përbërë me Sasi dhe Çmime (NLP):
+- **Blerje me diktim të lirë:**
+  - Shkruani: *"Dua të regjistroj 800 kg sherbelë nga Sokoli me 190 lekë"*
+  - Diella nxjerr automatikisht: Furnitorin (`Sokol Agalliu`), Produktin (`Sherbelë`), Sasinë (`800 kg`), Çmimin (`190 ALL`), llogarit totalin (`152,000 ALL`) dhe ofron kartën e draftimit me butonin **⚡ Hap & Regjistro Faturën (1-Klik)** me fushat tërësisht të paraplotësuara (`purchaseInvoiceWithCustomItem`).
+- **Shitje / Eksport me konvertim njësish:**
+  - Shkruani: *"Shit 15 ton sherbelë për Nutreco me 3.2 euro"*
+  - Diella konverton 15 ton në 15,000 kg, nxjerr klientin `Nutreco Switzerland GmbH`, çmimin 3.20 EUR/kg, llogarit totalin prej 48,000 EUR dhe përgatit faturën e eksportit.
+- **Pagesa të shprehura me fjalë:**
+  - Shkruani: *"Paguaj Flamurit 100 mijë lekë"*
+  - Diella interpreton "100 mijë" si `100,000 ALL`, llogarit mbetjen e detyrimit dhe gjeneron urdhër-pagesën e gatshme për konfirmim me 1-klik.
+
+### C. Profilimi i Menjëhershëm Operativ (Quick Briefing):
+- Nëse përdoruesi shkruan vetëm një emër: *"Flamuri"*, *"Sokoli"*, *"Nutreco"*, ose *"Sherbela"*:
+  - Diella nuk jep gabim, por paraqet menjëherë dosjen operative të palës: kodi, zona, detyrimet/kreditë, dorëzimi i fundit, ambalazhet e hapura dhe shkurtoret për faturim, pagesë apo kartelë të plotë.
+
+### D. Raporti Ditor Ekzekutiv ("Çfarë bëmë sot?"):
+- Pyetje si *"çfarë bëmë sot?"*, *"përmbledhja e ditës"*, *"aktiviteti i sotëm"*:
+  - Diella llogarit peshimet e pranuara në kg, faturat e lëshuara të shitjes në ALL, pagesat e kryera dhe gjendjen e lirë të likuiditetit (arkë/bankë).
+
+---
+
+## 5. Verifikimi me Teste të Automatizuara
 
 Testet ekzekutohen me:
 ```bash
@@ -79,5 +109,14 @@ npm run test:syntax
 Rezultati:
 ```
 index.html: 213 scripts, 0 syntax errors
+✓ Diella AI instant entity operational briefing validated
+✓ Diella AI multi-turn conversational memory (follow-up pronoun) validated
+✓ Diella AI compound purchase order natural language parsing validated
+✓ Diella AI compound payment order natural language parsing validated
+✓ Diella AI contextual 1-click payment resolution validated
+✓ Diella AI compound export/sales order parsing validated
+✓ Diella AI daily executive operational briefing validated
+========================================================================
 ALL DIELLA AI (WHATSAPP & E-ALBANIA) & ERP TESTS PASSED (100% SUCCESS)!
+========================================================================
 ```
