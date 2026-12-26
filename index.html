@@ -22071,7 +22071,7 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
     let handledWeighings = new Set();
 
     // 1. Faturat e blerjes (dhe parapagimet)
-    pInvs.filter(f => f && f.supplier === id && f.status !== 'Anuluar').forEach(f => {
+    pInvs.filter(f => f && f.supplier === id && (f.status || 'Konfirmuar') === 'Konfirmuar').forEach(f => {
       let p = by('products', f.product);
       let pName = (p?.code ? p.code + ' ' : '') + (p?.name || 'Blerje');
       let dt = f.invoiceDate || f.date || '2026-01-01';
@@ -22108,7 +22108,7 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
     });
 
     // 2. Peshimet që nuk kanë faturë të veçantë blerjeje
-    (state.weighings || []).filter(w => w && w.supplier === id && w.status !== 'Anuluar' && !handledWeighings.has(w.id)).forEach(w => {
+    (state.weighings || []).filter(w => w && w.supplier === id && (w.status || 'Konfirmuar') === 'Konfirmuar' && !handledWeighings.has(w.id)).forEach(w => {
       let p = by('products', w.product);
       let pName = (p?.code ? p.code + ' ' : '') + (p?.name || 'Blerje');
       let price = +w.price || 0;
@@ -22131,7 +22131,7 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
     });
 
     // 3. Pagesat
-    (state.payments || []).filter(x => x && x.supplier === id && x.status !== 'Anuluar').forEach(x => {
+    (state.payments || []).filter(x => x && x.supplier === id && (x.status || 'Konfirmuar') === 'Konfirmuar').forEach(x => {
       let valALL = toALL(x.amount, x.currency, x.exchangeRate || x.rate);
       rawRows.push({
         date: x.date || '2026-01-01',
@@ -22149,7 +22149,7 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
 
     // 4. Kthimet
     let sRets = (typeof supplierReturns === 'function' ? supplierReturns() : (state.supplierReturns || []));
-    sRets.filter(x => x && x.supplier === id && x.status !== 'Anuluar').forEach(x => {
+    sRets.filter(x => x && x.supplier === id && (x.status || 'Konfirmuar') === 'Konfirmuar').forEach(x => {
       let valALL = toALL(x.total, x.currency, x.exchangeRate || x.rate);
       rawRows.push({
         date: x.date || '2026-01-01',
@@ -22168,7 +22168,7 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
   } else {
     // Klientët
     let sInvs = (typeof salesInvoices === 'function' ? salesInvoices() : (state.salesInvoices || []));
-    sInvs.filter(f => f && f.customer === id && f.status !== 'Anuluar').forEach(f => {
+    sInvs.filter(f => f && f.customer === id && (f.status || 'Konfirmuar') === 'Konfirmuar').forEach(f => {
       let dt = f.date || '2026-01-01';
       let valALL = toALL(f.total, f.currency, f.exchangeRate);
       if (f.isPrepayment) {
@@ -22202,7 +22202,7 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
 
     // Arkëtimet nga klienti
     let cPays = (typeof customerPayments === 'function' ? customerPayments() : (state.customerPayments || []));
-    cPays.filter(x => x && x.customer === id && x.status !== 'Anuluar').forEach(x => {
+    cPays.filter(x => x && x.customer === id && (x.status || 'Konfirmuar') === 'Konfirmuar').forEach(x => {
       let valALL = toALL(x.amount, x.currency, x.rate);
       rawRows.push({
         date: x.date || '2026-01-01',
@@ -22220,7 +22220,7 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
 
     // Kthimet nga klienti
     let cRets = (typeof customerReturns === 'function' ? customerReturns() : (state.customerReturns || []));
-    cRets.filter(x => x && x.customer === id && x.status !== 'Anuluar').forEach(x => {
+    cRets.filter(x => x && x.customer === id && (x.status || 'Konfirmuar') === 'Konfirmuar').forEach(x => {
       let valALL = toALL(x.total, x.currency, x.exchangeRate);
       rawRows.push({
         date: x.date || '2026-01-01',
@@ -22241,13 +22241,13 @@ window.getPartyLedgerData = function(id, isSupplier, fromDate, toDate, docTypeFi
   rawRows.sort((a, b) => String(a.date).localeCompare(String(b.date)));
 
   // Initial opening balance
+  // Gjendja fillestare vjen vetëm nga openingBalance, njësoj si supplierBalance/customerBalance.
+  // Fusha e vjetër party.balance është vlerë e ruajtur ndihmëse dhe nuk duhet të shtohet si saldo fillestare.
   let initialOpening = 0;
   if (typeof obOf === 'function' && party.openingBalance != null && party.openingBalance !== '') {
     initialOpening = +obOf(party) || 0;
   } else if (party.openingBalance != null && party.openingBalance !== '') {
     initialOpening = +party.openingBalance || 0;
-  } else if (party.balance != null && party.balance !== '') {
-    initialOpening = +party.balance || 0;
   }
 
   let openingBal = initialOpening;
@@ -23979,6 +23979,9 @@ try {
       if (multiItems.length >= 2) {
         return generateMultiItemPurchaseProposal(explicitSup, multiItems);
       }
+      if (multiItems.length >= 1 && multiItems.unknown && multiItems.unknown.length) {
+        return generateUnknownItemProposal(explicitSup, multiItems, multiItems.unknown);
+      }
     }
 
         // 1. Pagesë e drejtpërdrejtë me emër furnitori & shumë (p.sh. "Paguaj Flamurit 100 mijë lekë")
@@ -24086,6 +24089,12 @@ try {
       return generateCashFlowForecastZenAnswer();
     }
 
+    // 1. Inovacioni Accounts.al: Kontrolli i ambalazheve (Thasë & Paleta)
+    // Duhet të vijë para kontratave të eksportit: "sa paleta kemi eksportuar" është pyetje ambalazhi.
+    if (q.includes('ambalazh') || q.includes('thas') || q.includes('palet') || q.includes('kuti')) {
+      return generatePackagingZenAnswer();
+    }
+
     // Kontratat e Eksportit & Ngarkesat
     if (q.includes('kontrat') || q.includes('eksport') || q.includes('dërges') || q.includes('derges') || q.includes('nutreco') || q.includes('galke')) {
       return generateExportFulfillmentZenAnswer();
@@ -24094,11 +24103,6 @@ try {
     // Radari i Rreziqeve & Alerteve
     if (q.includes('radar') || q.includes('alert') || q.includes('rrezik') || q.includes('vones')) {
       return generateRiskRadarZenAnswer();
-    }
-
-    // 1. Inovacioni Accounts.al: Kontrolli i ambalazheve (Thasë & Paleta)
-    if (q.includes('ambalazh') || q.includes('thas') || q.includes('palet') || q.includes('kuti')) {
-      return generatePackagingZenAnswer();
     }
 
     // 2. Inovacioni Accounts.al: Llogaritësi i kusurit & pagesa e pjesshme
@@ -24633,21 +24637,28 @@ try {
 
   // Gjetja e furnitorit në tekst me lakim gjuhësor shqip (Flamur / Flamuri / Flamurit / Sokoli)
   function matchSupplierInText(text) {
-    let t = text.toLowerCase();
-    let words = t.replace(/[.,;?!]/g, ' ').split(/\s+/);
+    let t = String(text || '').toLowerCase();
+    let words = t.replace(/[^\p{L}\p{N}]+/gu, ' ').split(/\s+/).filter(Boolean);
+    let stem = w => String(w || '').replace(/(?:it|in|i|u|a|ës)$/, '');
+    // Fjalët e urdhrave nuk janë emra furnitorësh
+    let stop = new Set(['paguaj', 'paguaje', 'paguani', 'pagesa', 'pagese', 'pagesen', 'fatura', 'fature', 'fatur', 'regjistro', 'krijo', 'sipas', 'direkt', 'nga', 'per', 'me', 'dhe', 'ton', 'tonelata', 'kilo', 'thase', 'leke', 'lek', 'mije', 'mijera', 'shlyej', 'blerje', 'shitje']);
+    let wordStems = words.filter(w => w.length >= 4 && !stop.has(w)).map(stem).filter(w => w.length >= 4);
     return (state.suppliers || []).find(s => {
       let nm = (s.name || '').toLowerCase();
-      if (t.includes(nm)) return true;
-      let parts = nm.split(' ');
+      if (nm && t.includes(nm)) return true;
+      let parts = nm.split(/\s+/).filter(Boolean);
       for (let p of parts) {
-        let base = p.replace(/(?:it|i|u|in|a|ës)$/, '');
-        if (base.length >= 3 && t.includes(base)) return true;
-        for (let w of words) {
-          let wBase = w.replace(/(?:it|i|u|in|a|ës)$/, '');
-          if (wBase.length >= 3 && (wBase === base || base.includes(wBase) || wBase.includes(base))) return true;
-        }
+        if (p.length < 4) continue;
+        let base = stem(p);
+        if (base.length < 4) continue;
+        if (wordStems.includes(base)) return true;
+        try {
+          let escBase = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          if (new RegExp('(^|[^\\p{L}])' + escBase, 'u').test(t)) return true;
+        } catch (e) {}
       }
-      return s.code && t.includes(s.code.toLowerCase());
+      let code = String(s.code || '').toLowerCase();
+      return code.length >= 2 && words.includes(code);
     });
   }
 
@@ -24679,6 +24690,7 @@ try {
     if (t.includes('rigon') || t.includes('origano') || t.includes('origanum')) return (state.products || []).find(p => p.id === 'P104' || (p.name||'').toLowerCase().includes('rigon')) || (state.products || [])[0];
     if (t.includes('kamomil') || t.includes('kamomili')) return (state.products || []).find(p => (p.name||'').toLowerCase().includes('kamomil')) || (state.products || [])[0];
     if (t.includes('blir') || t.includes('bliri')) return (state.products || []).find(p => (p.name||'').toLowerCase().includes('blir')) || (state.products || [])[0];
+    if (t.includes('trumz') || t.includes('timus') || t.includes('thymus')) return (state.products || []).find(p => /timus|trumz|thym/i.test((p.name || '') + ' ' + (p.botanical || ''))) || (state.products || []).find(p => p.id === 'P809') || null;
     return (state.products || []).find(p => {
       let nm = (p.name || '').toLowerCase();
       let parts = nm.split(' ');
@@ -24963,12 +24975,17 @@ try {
       let prod = matchProductInText(ch);
       let price = parseDiellaPrice(ch);
       if (qty && prod) {
-        items.append = items.push({
+        items.push({
           prodId: prod.id,
           prodName: prod.name,
           qty: qty,
           price: price || prod.purchasePrice || 180
         });
+      } else if (qty && !prod) {
+        // Artikull i panjohur: nuk hidhet pa zë
+        let guess = (ch.match(/(?:kg|ton|tonelata|tonelatë|kilo)\s+([\p{L}]+)/u) || [])[1] || ch.trim().slice(0, 40);
+        if (!items.unknown) items.unknown = [];
+        items.unknown.push(guess);
       }
     }
     return items;
@@ -25016,7 +25033,9 @@ try {
 
     let lotCode = (typeof window.lotCodeAuto === 'function')
       ? window.lotCodeAuto(sup.id)
-      : `B1${sup.code || 'S'}-${prod.code || 'P'}-${String(yr).slice(-2)}`;
+      : '';
+    if (!lotCode) lotCode = `B1${sup.code || sup.id || 'S'}-${prod.code || '000'}-${String(yr).slice(-2)}`;
+    if (typeof uniq === 'function') lotCode = uniq(lotCode);
     let lotId = (typeof uid === 'function') ? uid('L') : ('L-' + Date.now());
 
     let lot = {
@@ -25265,6 +25284,39 @@ try {
           </div>
           <button class="btn small primary" style="background:#059669;border-color:#059669;color:#fff;font-weight:bold;border-radius:20px;padding:6px 14px;font-size:12px;cursor:pointer;" onclick="closeZenDrawer();purchaseInvoiceWithCustomItems('${sup.id}', JSON.parse('${itemsJson}'))">
             ⚡ Hap & Regjistro Faturën me ${items.length} Artikuj (1-Klik)
+          </button>
+          <div style="margin-top:7px;padding-top:6px;border-top:1px solid #e2e8f0;font-size:10.5px;font-weight:600;color:#065f46;text-align:center;">🛡️ Verifikuar nga Diella AI · BioBes ERP (Modeli e-Albania) · ZYRTARE</div>
+        </div>
+      `
+    };
+  }
+
+  // 3b. Artikuj të panjohur në faturën me shumë artikuj (nuk hidhen pa zë)
+  function generateUnknownItemProposal(sup, items, unknown) {
+    let rowsHtml = items.map(it => {
+      let sub = it.qty * it.price;
+      return `<div>• <b>${esc(it.prodName)}:</b> ${n(it.qty)} kg @ ${fmt2(it.price)} ALL = <b>${fmt2(sub)} ALL</b></div>`;
+    }).join('');
+    let grandTotal = items.reduce((a, it) => a + (it.qty * it.price), 0);
+    let unknownTxt = unknown.map(u => esc(u)).join(', ');
+    let itemsJson = JSON.stringify(items).replace(/"/g, '&quot;');
+    return {
+      text: `Nuk e njoh artikullin: ${unknown.join(', ')}. U njohën ${items.length} artikuj për ${sup.name}, totali ${fmt2(grandTotal)} ALL. Kontrolloni emrin e artikullit të panjohur.`,
+      html: `
+        <div>
+          <div style="font-weight:bold;color:#008069;font-size:13px;margin-bottom:4px;">⚡ Operatori Diella: Faturë me Shumë Artikuj</div>
+          <div style="background:#fef2f2;border-left:3px solid #dc2626;padding:7px 10px;border-radius:4px;margin-bottom:8px;font-size:12px;color:#7f1d1d;">
+            ⚠️ <b>Nuk e njoh artikullin:</b> ${unknownTxt}. Ai nuk u shtua në faturë.
+          </div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:9px 12px;margin-bottom:8px;font-size:12px;line-height:1.5;">
+            <div>• <b>Furnitori:</b> ${esc(sup.name)} (${esc(sup.code)})</div>
+            ${rowsHtml}
+            <div style="margin-top:5px;padding-top:5px;border-top:1px solid #cbd5e1;font-size:13px;color:#065f46;">
+              <b>Totali i artikujve të njohur:</b> <b style="font-size:13.5px;">${fmt2(grandTotal)} ALL</b>
+            </div>
+          </div>
+          <button class="btn small primary" style="background:#059669;border-color:#059669;color:#fff;font-weight:bold;border-radius:20px;padding:6px 14px;font-size:12px;cursor:pointer;" onclick="closeZenDrawer();purchaseInvoiceWithCustomItems('${sup.id}', JSON.parse('${itemsJson}'))">
+            ⚡ Regjistro vetëm ${items.length} artikujt e njohur (1-Klik)
           </button>
           <div style="margin-top:7px;padding-top:6px;border-top:1px solid #e2e8f0;font-size:10.5px;font-weight:600;color:#065f46;text-align:center;">🛡️ Verifikuar nga Diella AI · BioBes ERP (Modeli e-Albania) · ZYRTARE</div>
         </div>
@@ -26227,7 +26279,7 @@ try {
   function generateCustomerReceivablesZenAnswer() {
     let debtors = (state.customers || []).map(c => {
       let ld = (typeof getPartyLedgerData === 'function') ? getPartyLedgerData(c.id, false) : null;
-      let bal = ld ? ld.closingBal : (typeof customerBalance === 'function' ? customerBalance(c.id) : (+c.balance || 0));
+      let bal = (typeof customerBalance === 'function') ? customerBalance(c.id) : (ld ? ld.closingBal : (+c.balance || 0));
       return { customer: c, balance: bal };
     }).filter(x => x.balance > 0.009).sort((a, b) => b.balance - a.balance);
 
@@ -26271,7 +26323,7 @@ try {
   function generateSupplierPayablesZenAnswer() {
     let creditors = (state.suppliers || []).map(s => {
       let ld = (typeof getPartyLedgerData === 'function') ? getPartyLedgerData(s.id, true) : null;
-      let bal = ld ? ld.closingBal : (typeof supplierBalance === 'function' ? supplierBalance(s.id) : (+s.balance || 0));
+      let bal = (typeof supplierBalance === 'function') ? supplierBalance(s.id) : (ld ? ld.closingBal : (+s.balance || 0));
       return { supplier: s, balance: bal };
     }).filter(x => x.balance > 0.009).sort((a, b) => b.balance - a.balance);
 

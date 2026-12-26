@@ -153,7 +153,8 @@ const testState = {
     { id: 'P101', code: '101', name: 'Sherëbelë', purchasePrice: 180 },
     { id: 'P102', code: '102', name: 'Dafinë', purchasePrice: 140 },
     { id: 'P103', code: '103', name: 'Rozmarinë', purchasePrice: 120 },
-    { id: 'P105', code: '105', name: 'Ferrë', purchasePrice: 90 }
+    { id: 'P105', code: '105', name: 'Ferrë', purchasePrice: 90 },
+    { id: 'P809', code: '809', name: 'Timus capitatus', botanical: 'Thymus capitatus', purchasePrice: 160 }
   ],
   lots: [
     { id: 'L1', code: 'B1S01/1-105-26', supplier: 'S1', product: 'P105', gross: 1240, tare: 40, net: 1200, status: 'Në magazinim' }
@@ -622,6 +623,46 @@ assert.ok(html.includes('Printo A4'), 'Diella AI bubbles must show the "Printo A
 assert.ok(html.includes('@page{size:A4 portrait;margin:14mm}'), 'A4 portrait page rule must exist for Diella print');
 assert.ok(html.includes('Përmbledhje e gjeneruar nga Diella AI'), 'A4 print header must identify Diella summary');
 console.log('✓ Diella AI printable A4 summary option validated');
+
+// XII. Rregullime pas testimit live
+// a) Loti i peshimit automatik merr kod (nuk mbetet bosh)
+const autoLots = testState.lots.filter(l => l.weighing);
+assert.ok(autoLots.length >= 2, 'Automated weighings must create lots');
+autoLots.forEach(l => assert.ok(l.code && String(l.code).trim().length >= 3, 'Automated lot must have a code: ' + JSON.stringify(l)));
+assert.ok(!autoWeighAns.text.includes('Loti .') && !autoWeighAns.html.includes('Loti .'), 'Weighing answer must not show empty lot code');
+console.log('✓ Automated weighing lot code is always filled');
+
+// b) Faturë blerjeje me trumzë (sinonim bimor) → 2 artikuj
+const thymeAns = ctx.processZenAiQuery('Faturë blerjeje nga Sokoli 1000 kg sherbelë me 180 lekë dhe 200 kg trumzë me 100 lekë');
+assert.ok(thymeAns.text.includes('2 artikuj'), 'Thyme purchase must yield 2 items: ' + thymeAns.text);
+assert.ok(thymeAns.html.includes('Timus'), 'Thyme must resolve to Timus capitatus');
+assert.ok(/200[\s.,\u00a0\u202f]?000/.test(thymeAns.html), 'Total of both items must be 200,000 ALL');
+console.log('✓ Multi-item purchase resolves "trumzë" and totals both items');
+
+// c) Artikull i panjohur nuk hidhet pa zë
+const unknownAns = ctx.processZenAiQuery('Faturë blerjeje nga Sokoli 1000 kg sherbelë me 180 lekë dhe 200 kg mandarina me 100 lekë');
+assert.ok(unknownAns.text.includes('mandarina'), 'Unknown item name must be reported: ' + unknownAns.text);
+assert.ok(unknownAns.html.includes('Nuk e njoh artikullin'), 'Unknown item warning card must be shown');
+console.log('✓ Unknown product in multi-item purchase is reported, not dropped');
+
+// d) Pyetja e ambalazheve me fjalën "eksportuar" shkon te ambalazhet
+const pkgExportAns = ctx.processZenAiQuery('Sa thasë jute kemi marrë dhe sa paleta kemi eksportuar?');
+assert.ok(pkgExportAns.html.includes('KONTROLLI I AMBALAZHEVE'), 'Packaging question with "eksportuar" must route to packaging answer');
+console.log('✓ Packaging question with "eksportuar" routes to packaging answer');
+
+// e) Fatura Draft nuk llogaritet si detyrim ndaj furnitorit
+const draftInv = { id: 'FB-DRAFT-1', supplier: 'S3', date: '2026-09-20', invoiceDate: '2026-09-20', currency: 'ALL', exchangeRate: 1, total: 130000, vatAmount: 0, status: 'Draft' };
+testState.purchaseInvoices.push(draftInv);
+const draftPayAns = ctx.processZenAiQuery('Kujt i kemi borxh / detyrim?');
+assert.ok(!/130[\s.,\u00a0\u202f]?000/.test(draftPayAns.html), 'Draft invoice must not count as supplier liability');
+testState.purchaseInvoices.pop();
+console.log('✓ Draft purchase invoice does not count as supplier liability');
+
+// f) "paguaje" nuk kap furnitor të gabuar
+ctx.processZenAiQuery('Flamuri');
+const contextPay2 = ctx.processZenAiQuery('paguaje');
+assert.ok(contextPay2.text.includes('Flamur Guri'), 'Contextual "paguaje" must use the remembered supplier');
+console.log('✓ Contextual "paguaje" uses the remembered supplier');
 
 console.log('\n========================================================================');
 console.log('ALL DIELLA AI (WHATSAPP & E-ALBANIA) & ERP TESTS PASSED (100% SUCCESS)!');
