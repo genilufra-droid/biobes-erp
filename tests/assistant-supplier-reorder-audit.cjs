@@ -545,6 +545,34 @@ ctx.stopZenVoiceInput();
 assert.strictEqual(statusBarEl.style.display, 'none', 'Status bar must hide on stopZenVoiceInput');
 console.log('✓ Diella AI voice microphone & 3-second post-speech silence rule validated');
 
+// U. Diella AI in the Role of Autonomous Data Operator (Direct Execution & Automation)
+const prevWeighCount = testState.weighings.length;
+const prevLotCount = testState.lots.length;
+const autoWeighAns = ctx.processZenAiQuery('Erdhi kamioni i Flamurit me 2.5 ton sherbelë, 50 thasë, bëje peshimin dhe futi në magazinë');
+assert.ok(autoWeighAns.text.includes('PS-') && autoWeighAns.text.includes('Flamur Guri') && autoWeighAns.text.includes('2500'), 'Must confirm automated weighing');
+assert.strictEqual(testState.weighings.length, prevWeighCount + 1, 'Weighing must be inserted into state');
+assert.strictEqual(testState.lots.length, prevLotCount + 1, 'Lot must be created in state');
+console.log('✓ Diella AI data operator automated direct weighing and lot creation validated');
+
+const flamurSup = testState.suppliers.find(s => s.id === 'S2');
+const prevBal = flamurSup.balance;
+const autoPayAns = ctx.processZenAiQuery('Regjistro pagesë 80 mijë lekë për Flamurin nga arka');
+assert.ok(autoPayAns.text.includes('P-') && autoPayAns.text.includes('Flamur Guri') && autoPayAns.text.includes('80'), 'Must confirm automated payment');
+assert.strictEqual(flamurSup.balance, prevBal - 80000, 'Supplier balance must be decremented by 80,000 ALL');
+console.log('✓ Diella AI data operator automated direct payment validated');
+
+const multiItemAns = ctx.processZenAiQuery('Dua nga Sokoli 800 kg sherbelë me 190 lekë dhe 500 kg dafinë me 140 lekë');
+assert.ok(multiItemAns.text.includes('2 artikuj') && multiItemAns.text.includes('222'), 'Must parse multiple items with combined 222,000 ALL total');
+console.log('✓ Diella AI data operator multi-item purchase NLP parsing validated');
+
+const auditAns = ctx.processZenAiQuery('Skano situatën');
+assert.ok(auditAns.html.includes('Skanimi i Situatës Operative') || auditAns.text.includes('Skanimi i Operatorit'), 'Must generate data operator situation audit');
+console.log('✓ Diella AI data operator situation audit validated');
+
+const closeAns = ctx.processZenAiQuery('Mbylle ditën e punës');
+assert.ok(closeAns.text.includes('u mbyll me sukses') && closeAns.html.includes('MBYLLJA E PLOTË DITORE'), 'Must execute automated day close');
+console.log('✓ Diella AI data operator automated day close validated');
+
 console.log('\n========================================================================');
 console.log('ALL DIELLA AI (WHATSAPP & E-ALBANIA) & ERP TESTS PASSED (100% SUCCESS)!');
 console.log('========================================================================\n');

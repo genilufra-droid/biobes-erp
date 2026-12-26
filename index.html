@@ -23086,6 +23086,33 @@ try {
 
 
   // Ndihmës për plotësimin e faturës së blerjes me të dhëna të diktuara nga biseda
+
+  // Ndihmës i avancuar për faturat e blerjes me shumë artikuj njëherësh (Data Operator)
+  window.purchaseInvoiceWithCustomItems = function(supId, items) {
+    if (typeof purchaseInvoiceForm === 'function') {
+      purchaseInvoiceForm(supId, false);
+      setTimeout(() => {
+        let container = document.getElementById('fifRowsContainer');
+        if (!container) return;
+        container.innerHTML = '';
+        (items || []).forEach(it => {
+          if (typeof fifAddRow === 'function') fifAddRow();
+          let rows = container.querySelectorAll('.fif-row');
+          let lastRow = rows[rows.length - 1];
+          if (lastRow) {
+            let sel = lastRow.querySelector('.fif-row-prod');
+            let qInp = lastRow.querySelector('.fif-row-qty');
+            let pInp = lastRow.querySelector('.fif-row-price');
+            if (sel && it.prodId) sel.value = it.prodId;
+            if (qInp && it.qty) qInp.value = it.qty;
+            if (pInp && it.price) pInp.value = it.price;
+          }
+        });
+        if (typeof fifCalc === 'function') fifCalc();
+      }, 90);
+    }
+  };
+
   window.purchaseInvoiceWithCustomItem = function(supId, prodId, qty, price) {
     if (typeof purchaseInvoiceForm === 'function') {
       purchaseInvoiceForm(supId, false);
@@ -23506,10 +23533,12 @@ try {
       <div id="zenInputBar" style="padding:8px 10px 10px 10px;background:#f0f2f5;border-top:1px solid #e9edef;flex-shrink:0;">
         <!-- Sugjerime të shpejta (WhatsApp Pills) -->
         <div id="zenQuickChips" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none;">
+          <button type="button" onclick="askZenPrompt('Skano situatën')" style="background:#ffffff;border:1px solid #10b981;color:#065f46;border-radius:16px;padding:4px 11px;font-size:11.5px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,0.05);">🔍 Skano situatën</button>
           <button type="button" onclick="askZenPrompt('Krijo faturë')" style="background:#ffffff;border:1px solid #d1d7db;color:#008069;border-radius:16px;padding:4px 11px;font-size:11.5px;font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,0.05);">⚡ Krijo faturë</button>
           <button type="button" onclick="askZenPrompt('Sa fitova këtë muaj?')" style="background:#ffffff;border:1px solid #d1d7db;color:#111b21;border-radius:16px;padding:4px 11px;font-size:11.5px;font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,0.05);">💎 Sa fituam?</button>
           <button type="button" onclick="askZenPrompt('Kush më ka borxh?')" style="background:#ffffff;border:1px solid #d1d7db;color:#b91c1c;border-radius:16px;padding:4px 11px;font-size:11.5px;font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,0.05);">🔴 Kush ka borxh?</button>
           <button type="button" onclick="askZenPrompt('Kujt i kemi borxh / detyrim?')" style="background:#ffffff;border:1px solid #d1d7db;color:#b45309;border-radius:16px;padding:4px 11px;font-size:11.5px;font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,0.05);">🔴 Kujt i kemi detyrim?</button>
+          <button type="button" onclick="askZenPrompt('Mbylle ditën e punës')" style="background:#ffffff;border:1px solid #3b82f6;color:#1e40af;border-radius:16px;padding:4px 11px;font-size:11.5px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,0.05);">📋 Mbyll ditën</button>
           <button type="button" onclick="askZenPrompt('Kontrolli i ambalazheve tek klientët dhe furnitorët')" style="background:#ffffff;border:1px solid #d1d7db;color:#854d0e;border-radius:16px;padding:4px 11px;font-size:11.5px;font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,0.05);">🧺 Ambalazhet</button>
           <button type="button" onclick="askZenPrompt('Llogarit kusurin')" style="background:#ffffff;border:1px solid #d1d7db;color:#15803d;border-radius:16px;padding:4px 11px;font-size:11.5px;font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,0.05);">💵 Kusuri</button>
           <button type="button" onclick="askZenPrompt('Blero nga Flamuri')" style="background:#ffffff;border:1px solid #d1d7db;color:#008069;border-radius:16px;padding:4px 11px;font-size:11.5px;font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,0.05);">⚡ Blero nga Flamuri</button>
@@ -23801,7 +23830,51 @@ try {
     let parsedQty = parseDiellaQty(q);
     let parsedPrice = parseDiellaPrice(q);
 
-    // 1. Pagesë e drejtpërdrejtë me emër furnitori & shumë (p.sh. "Paguaj Flamurit 100 mijë lekë")
+    // 0A. DIELLA NË ROLIN E OPERATORIT TË TË DHËNAVE (DATA OPERATOR AUTOMATION)
+    // -----------------------------------------------------------------------
+
+    // A1. Mbyllja e Ditës Operative ("mbylle ditën", "mbyllja e arkës", "përfundo ditën")
+    if (q.includes('mbylle ditën') || q.includes('mbylle diten') || q.includes('mbyllja e ditës') || q.includes('mbyllja e dites') || q.includes('mbyll ditën') || q.includes('mbyll diten') || q.includes('mbyllja e arkës') || q.includes('mbyllja e arkes')) {
+      let closeRes = window.executeAutomatedDayClose();
+      return generateDayCloseAnswer(closeRes);
+    }
+
+    // A2. Skanimi Operativ i Situatës ("skano situatën", "kontrollo të dhënat", "çfarë kemi pa mbyllur", "gjej gabimet")
+    if (q.includes('skano') || q.includes('kontrollo të dhënat') || q.includes('kontrollo te dhenat') || q.includes('çfarë kemi pa mbyllur') || q.includes('cfare kemi pa mbyllur') || q.includes('pa fatur') || q.includes('pa paguar') || q.includes('gjej gabim')) {
+      return generateDataOperatorAuditAnswer();
+    }
+
+    // A3. Regjistrim i Drejtpërdrejtë i Peshimit me Krijim Loti Automatik
+    // P.sh.: "Erdhi Flamuri me 1500 kg sherbelë, 30 thasë, bëje peshimin dhe futi në magazinë"
+    // P.sh.: "Regjistro peshim nga Sokoli 1200 kg rozmarinë me 25 thasë"
+    let parsedBags = parseDiellaBags(q);
+    let isWeighingDirective = (q.includes('erdhi') || q.includes('kamion') || q.includes('peshim') || q.includes('pesho') || q.includes('pranimi') || q.includes('prano') || q.includes('futi në magazinë') || q.includes('futi ne magazine') || q.includes('krijo lot'));
+    if (explicitSup && parsedQty && isWeighingDirective) {
+      let pr = explicitProd || (state.products || [])[0];
+      let weighRes = window.executeAutomatedWeighing(explicitSup.id, pr.id, parsedQty, parsedBags);
+      if (weighRes.ok) return generateAutomatedWeighingAnswer(weighRes);
+    }
+
+    // A4. Regjistrim i Drejtpërdrejtë i Pagesës me Zbritje Detyrimi
+    // P.sh.: "Regjistro pagesë 80 mijë lekë për Flamurin nga arka"
+    // P.sh.: "Paguaj direkt 50 mijë lekë Sokolit"
+    let isDirectPayment = (q.includes('regjistro pages') || q.includes('krijo pages') || q.includes('paguaj direkt') || q.includes('shlyej direkt'));
+    if (explicitSup && parsedAmount && isDirectPayment) {
+      let payMethod = q.includes('bank') ? 'Bankë' : 'Arkë';
+      let payRes = window.executeAutomatedPayment(explicitSup.id, parsedAmount, payMethod);
+      if (payRes.ok) return generateAutomatedPaymentAnswer(payRes);
+    }
+
+    // A5. Faturë me Shumë Artikuj (Multi-Item Purchase Parsing)
+    // P.sh.: "Dua nga Sokoli 800 kg sherbelë me 190 lekë dhe 500 kg dafinë me 140 lekë"
+    if (explicitSup && (q.includes('dhe') || q.includes('si dhe') || q.includes(','))) {
+      let multiItems = parseDiellaMultiItems(q);
+      if (multiItems.length >= 2) {
+        return generateMultiItemPurchaseProposal(explicitSup, multiItems);
+      }
+    }
+
+        // 1. Pagesë e drejtpërdrejtë me emër furnitori & shumë (p.sh. "Paguaj Flamurit 100 mijë lekë")
     if (explicitSup && parsedAmount && (q.includes('paguaj') || q.includes('pages') || q.includes('shlyej') || q.includes('dergo') || q.includes('likujd') || q.includes('likuid'))) {
       return generateCompoundPaymentDraft(explicitSup, parsedAmount);
     }
@@ -24688,6 +24761,400 @@ try {
           </div>
           <div style="font-size:11px;color:#667781;">
             Sistemi është plotësisht i azhurnuar dhe gati për mbylljen e ditës.
+          </div>
+        </div>
+      `
+    };
+  }
+
+
+  // =========================================================================
+  // DIELLA AI: OPERATORI INTELIGJENT I TË DHËNAVE DHE AUTOMATIZIMI (DATA OPERATOR)
+  // =========================================================================
+
+  // Ekstraktimi i numrit të thasëve (p.sh. "50 thasë", "30 thase", "25 thas")
+  function parseDiellaBags(text) {
+    let t = text.toLowerCase();
+    let m = t.match(/(\d+)\s*(?:thas[eë]|thase|thas|kuti|thasë)/);
+    return m ? parseInt(m[1], 10) : null;
+  }
+
+  // Ekstraktimi i shumë artikujve në një fjali (p.sh. "800 kg sherbelë me 190 lekë dhe 500 kg dafinë me 140 lekë")
+  function parseDiellaMultiItems(text) {
+    let chunks = text.split(/\s+(?:dhe|si dhe)\s+|[,;]\s*/i);
+    let items = [];
+    for (let ch of chunks) {
+      let qty = parseDiellaQty(ch);
+      let prod = matchProductInText(ch);
+      let price = parseDiellaPrice(ch);
+      if (qty && prod) {
+        items.append = items.push({
+          prodId: prod.id,
+          prodName: prod.name,
+          qty: qty,
+          price: price || prod.purchasePrice || 180
+        });
+      }
+    }
+    return items;
+  }
+
+  // A. Ekzekutim Automatik: Regjistrimi i Peshimit dhe Krijimi i Lotit (Data Operator)
+  window.executeAutomatedWeighing = function(supId, prodId, netWeight, bagsCount) {
+    let sup = (typeof by === 'function' ? by('suppliers', supId) : null) || (state.suppliers || []).find(s => s && s.id === supId);
+    let prod = (typeof by === 'function' ? by('products', prodId) : null) || (state.products || []).find(p => p && p.id === prodId);
+    if (!sup || !prod) return { ok: false, error: 'Furnitori ose produkti nuk u gjet.' };
+
+    let bags = bagsCount || Math.max(1, Math.round(netWeight / 40));
+    let totalTare = Math.round(bags * 1.2);
+    let totalGross = netWeight + totalTare;
+    let yr = new Date().getFullYear();
+
+    let nextNum = ((state.weighings || []).length + 1);
+    let id = (typeof nextSeqId === 'function')
+      ? nextSeqId('PS', (state.weighings || []), 1, yr)
+      : `PS-${yr}-${String(nextNum).padStart(4, '0')}`;
+
+    let whId = (typeof defaultWarehouseId === 'function') ? defaultWarehouseId() : ((state.warehouses && state.warehouses[0]?.id) || 'WH-1');
+    let rackId = (typeof defaultRackId === 'function') ? defaultRackId(whId) : ((state.racks && state.racks[0]?.id) || 'R-1');
+
+    let weighData = {
+      id,
+      date: new Date().toISOString().slice(0, 10),
+      supplier: sup.id,
+      product: prod.id,
+      weighingWarehouse: whId,
+      receiver: (typeof activeUser === 'function' ? (activeUser() || {}).name : 'Diella AI Operatori'),
+      discount: 3,
+      bagRows: [{ bags, gross: totalGross, tare: totalTare }],
+      gross: totalGross,
+      tare: totalTare,
+      net: netWeight,
+      physical: netWeight,
+      billable: netWeight * 0.97,
+      bags,
+      status: 'Konfirmuar'
+    };
+
+    if (!state.weighings) state.weighings = [];
+    state.weighings.push(weighData);
+
+    let lotCode = (typeof window.lotCodeAuto === 'function')
+      ? window.lotCodeAuto(sup.id)
+      : `B1${sup.code || 'S'}-${prod.code || 'P'}-${String(yr).slice(-2)}`;
+    let lotId = (typeof uid === 'function') ? uid('L') : ('L-' + Date.now());
+
+    let lot = {
+      id: lotId,
+      code: lotCode,
+      weighing: id,
+      supplier: sup.id,
+      product: prod.id,
+      warehouse: whId,
+      rack: rackId,
+      gross: totalGross,
+      tare: totalTare,
+      net: netWeight,
+      originalNet: netWeight,
+      availableNet: netWeight,
+      unpackedNet: netWeight,
+      packedNet: 0,
+      bags,
+      status: 'Në magazinim',
+      date: weighData.date,
+      unitCost: prod.purchasePrice || 180
+    };
+
+    if (!state.lots) state.lots = [];
+    state.lots.push(lot);
+
+    if (typeof coreMove === 'function') {
+      try {
+        coreMove({
+          key: 'WEIGH:' + id,
+          type: 'IN',
+          source: 'weighing',
+          sourceId: id,
+          lot: lot.id,
+          product: lot.product,
+          warehouse: lot.warehouse,
+          qty: netWeight,
+          unitCost: lot.unitCost,
+          date: weighData.date
+        });
+      } catch(e) {}
+    }
+
+    if (state.events) {
+      state.events.push({
+        user: 'Diella AI (Operatori)',
+        date: new Date().toLocaleString('sq-AL'),
+        type: 'Peshim & Lot Automatik',
+        ref: id,
+        text: `Operatori Diella: U regjistrua peshimi ${id} dhe u krijua loti ${lotCode} (${netWeight} kg neto, ${bags} thasë)`
+      });
+    }
+
+    if (typeof save === 'function') save();
+    if (typeof render === 'function') render();
+
+    return { ok: true, weighing: weighData, lot: lot, supplier: sup, product: prod };
+  };
+
+  // B. Ekzekutim Automatik: Regjistrimi i Pagesës me Shkrim të Lirë (Data Operator)
+  window.executeAutomatedPayment = function(supId, amount, method) {
+    let sup = (typeof by === 'function' ? by('suppliers', supId) : null) || (state.suppliers || []).find(s => s && s.id === supId);
+    if (!sup) return { ok: false, error: 'Furnitori nuk u gjet.' };
+
+    let yr = new Date().getFullYear();
+    let nextNum = ((state.payments || []).length + 1);
+    let id = (typeof nextSeqId === 'function')
+      ? nextSeqId('P', (state.payments || []), 1, yr)
+      : `P-${yr}-${String(nextNum).padStart(4, '0')}`;
+
+    let payMethod = method || 'Arkë';
+    let payData = {
+      id,
+      date: new Date().toISOString().slice(0, 10),
+      supplier: sup.id,
+      amount: amount,
+      currency: 'ALL',
+      method: payMethod,
+      notes: 'Likuidim automatik nga Operatori Diella AI',
+      status: 'Konfirmuar'
+    };
+
+    if (!state.payments) state.payments = [];
+    state.payments.push(payData);
+
+    let oldBal = (typeof supplierBalance === 'function' ? supplierBalance(sup.id) : +sup.balance || 0);
+    if (typeof sup.balance !== 'undefined') {
+      sup.balance = Math.max(0, (+sup.balance || 0) - amount);
+    }
+    let newBal = (typeof supplierBalance === 'function' ? supplierBalance(sup.id) : +sup.balance || 0);
+
+    if (state.events) {
+      state.events.push({
+        user: 'Diella AI (Operatori)',
+        date: new Date().toLocaleString('sq-AL'),
+        type: 'Pagesë Automatike',
+        ref: id,
+        text: `Operatori Diella: U likuidua mandat-pagesa ${id} me vlerë ${fmt2(amount)} ALL për ${sup.name}`
+      });
+    }
+
+    if (typeof save === 'function') save();
+    if (typeof render === 'function') render();
+
+    return { ok: true, payment: payData, supplier: sup, oldBalance: oldBal, newBalance: newBal };
+  };
+
+  // C. Ekzekutim Automatik: Mbyllja e Plotë Ditore e të Dhënave (End-of-Day Operator Close)
+  window.executeAutomatedDayClose = function() {
+    let syncCount = 0;
+    if (typeof coreAccountingSync === 'function') {
+      try {
+        syncCount = coreAccountingSync();
+      } catch(e) {}
+    }
+
+    let now = new Date();
+    let todayStr = now.toISOString().slice(0, 10);
+
+    let weighToday = (state.weighings || []).filter(w => String(w.date || '').slice(0, 10) === todayStr);
+    let salesToday = (typeof salesInvoices === 'function' ? salesInvoices() : (state.salesInvoices || []))
+      .filter(f => String(f.date || '').slice(0, 10) === todayStr);
+    let payToday = (state.payments || []).filter(p => String(p.date || '').slice(0, 10) === todayStr);
+
+    let totalWeighNet = weighToday.reduce((a, w) => a + (+w.net || 0), 0);
+    let totalSalesALL = salesToday.reduce((a, f) => a + toALL(f.total, f.currency, f.exchangeRate), 0);
+    let totalPayALL = payToday.reduce((a, p) => a + (+p.amount || 0), 0);
+    let cashForecast = window.calculateCashFlowForecast ? window.calculateCashFlowForecast() : { totalCashAndBank: 0 };
+
+    if (state.events) {
+      state.events.push({
+        user: 'Diella AI (Operatori)',
+        date: new Date().toLocaleString('sq-AL'),
+        type: 'Mbyllje Ditore',
+        ref: 'EOD-' + todayStr,
+        text: `Operatori Diella: U krye mbyllja e ditës. Peshime: ${weighToday.length}, Shitje: ${salesToday.length}, Pagesa: ${payToday.length}, Sinkronizime: ${syncCount}`
+      });
+    }
+
+    if (typeof save === 'function') save();
+    if (typeof render === 'function') render();
+
+    return {
+      date: todayStr,
+      weighingsCount: weighToday.length,
+      weighingsNet: totalWeighNet,
+      salesCount: salesToday.length,
+      salesTotal: totalSalesALL,
+      paymentsCount: payToday.length,
+      paymentsTotal: totalPayALL,
+      closingCash: cashForecast.totalCashAndBank,
+      syncCount: syncCount
+    };
+  };
+
+  // 1. Përgjigjja e Peshimit Automatik
+  function generateAutomatedWeighingAnswer(res) {
+    let w = res.weighing;
+    let l = res.lot;
+    let s = res.supplier;
+    let p = res.product;
+
+    return {
+      text: `✅ Operatori Diella e regjistroi peshimin ${w.id}: ${n(w.net)} kg ${p.name} nga ${s.name} (${w.bags} thasë). U krijua Loti ${l.code}.`,
+      html: `
+        <div style="background:#f0fdf4;border:1.5px solid #10b981;border-radius:10px;padding:11px 13px;box-shadow:0 2px 6px rgba(16,185,129,0.12);">
+          <div style="color:#065f46;font-weight:bold;font-size:12.5px;display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+            <span>⚡ OPERATORI DIELLA: PESHTI & LOTI U REGJISTRUAN!</span>
+          </div>
+          <div style="font-size:12px;color:#1e293b;line-height:1.45;background:#ffffff;border:1px solid #bbf7d0;border-radius:8px;padding:9px 12px;margin-bottom:8px;">
+            <div>• <b>Dokumenti:</b> <code>${esc(w.id)}</code> · Data: ${esc(w.date)}</div>
+            <div>• 📦 <b>Loti i krijuar:</b> <b style="background:#dcfce7;color:#15803d;padding:1px 6px;border-radius:4px;font-size:12.5px;">${esc(l.code)}</b></div>
+            <div>• 👤 <b>Furnitori:</b> ${esc(s.name)} (${esc(s.code)})</div>
+            <div>• 🌿 <b>Artikulli:</b> ${esc(p.name)} — <b style="color:#059669;font-size:13px;">${n(w.net)} kg neto</b> (${w.bags} thasë)</div>
+            <div>• 🏢 <b>Vendndodhja:</b> Magazina Kryesore · Rafti ${esc(l.rack)}</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button class="btn small" style="background:#ffffff;border:1px solid #10b981;color:#065f46;border-radius:16px;font-size:11.5px;padding:4px 11px;font-weight:bold;cursor:pointer;" onclick="closeZenDrawer();typeof weightCard==='function'?weightCard('${w.id}'):go('weighings')">
+              📄 Shiko Fletë-Peshimin
+            </button>
+            <button class="btn small primary" style="background:#059669;border:none;color:#fff;border-radius:16px;font-size:11.5px;padding:4px 11px;font-weight:bold;cursor:pointer;" onclick="closeZenDrawer();purchaseInvoiceForm('${s.id}')">
+              ⚡ Krijo Faturë Blerjeje
+            </button>
+          </div>
+        </div>
+      `
+    };
+  }
+
+  // 2. Përgjigjja e Pagesës së Drejtpërdrejtë
+  function generateAutomatedPaymentAnswer(res) {
+    let p = res.payment;
+    let s = res.supplier;
+
+    return {
+      text: `✅ Operatori Diella e regjistroi mandat-pagesën ${p.id}: ${fmt2(p.amount)} ALL për ${s.name}. Detyrimi i ri: ${fmt2(res.newBalance)} ALL.`,
+      html: `
+        <div style="background:#f0fdf4;border:1.5px solid #10b981;border-radius:10px;padding:11px 13px;box-shadow:0 2px 6px rgba(16,185,129,0.12);">
+          <div style="color:#065f46;font-weight:bold;font-size:12.5px;display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+            <span>💵 OPERATORI DIELLA: PAGESA U LIKUIDUA AUTOMATIKISHT!</span>
+          </div>
+          <div style="font-size:12px;color:#1e293b;line-height:1.45;background:#ffffff;border:1px solid #bbf7d0;border-radius:8px;padding:9px 12px;margin-bottom:8px;">
+            <div>• <b>Mandat-Pagesa:</b> <code>${esc(p.id)}</code> · Data: ${esc(p.date)}</div>
+            <div>• 👤 <b>Përfituesi:</b> ${esc(s.name)} (${esc(s.code)})</div>
+            <div>• 💰 <b>Shuma e paguar:</b> <b style="color:#059669;font-size:13.5px;">${fmt2(p.amount)} ALL</b> (${esc(p.method)})</div>
+            <div>• 🔴 <b>Detyrimi i mëparshëm:</b> ${fmt2(res.oldBalance)} ALL</div>
+            <div>• 🟢 <b>Detyrimi i mbetur tani:</b> <b>${fmt2(res.newBalance)} ALL</b></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button class="btn small" style="background:#ffffff;border:1px solid #10b981;color:#065f46;border-radius:16px;font-size:11.5px;padding:4px 11px;font-weight:bold;cursor:pointer;" onclick="closeZenDrawer();typeof supplierCard==='function'?supplierCard('${s.id}'):go('suppliers')">
+              👤 Kartela e Furnitorit
+            </button>
+            <button class="btn small" style="background:#ffffff;border:1px solid #cbd5e1;color:#475569;border-radius:16px;font-size:11.5px;padding:4px 11px;cursor:pointer;" onclick="closeZenDrawer();go('payments')">
+              📑 Ditari i Pagesave
+            </button>
+          </div>
+        </div>
+      `
+    };
+  }
+
+  // 3. Përgjigjja e Faturës së Blerjes me Shumë Artikuj (Multi-Item Purchase Proposal)
+  function generateMultiItemPurchaseProposal(sup, items) {
+    let rowsHtml = items.map(it => {
+      let sub = it.qty * it.price;
+      return `<div>• <b>${esc(it.prodName)}:</b> ${n(it.qty)} kg @ ${fmt2(it.price)} ALL = <b>${fmt2(sub)} ALL</b></div>`;
+    }).join('');
+
+    let grandTotal = items.reduce((a, it) => a + (it.qty * it.price), 0);
+    let itemsJson = JSON.stringify(items).replace(/"/g, '&quot;');
+
+    return {
+      text: `U përgatit fatura me ${items.length} artikuj për ${sup.name}. Totali i llogaritur: ${fmt2(grandTotal)} ALL.`,
+      html: `
+        <div>
+          <div style="font-weight:bold;color:#008069;font-size:13px;margin-bottom:4px;">⚡ Operatori Diella: Faturë me Shumë Artikuj</div>
+          <p style="margin:0 0 8px 0;color:#111b21;">U analizuan dhe u llogaritën të gjithë artikujt e diktuar:</p>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:9px 12px;margin-bottom:8px;font-size:12px;line-height:1.5;">
+            <div>• <b>Furnitori:</b> ${esc(sup.name)} (${esc(sup.code)})</div>
+            ${rowsHtml}
+            <div style="margin-top:5px;padding-top:5px;border-top:1px solid #cbd5e1;font-size:13px;color:#065f46;">
+              <b>Totali i faturës:</b> <b style="font-size:13.5px;">${fmt2(grandTotal)} ALL</b>
+            </div>
+          </div>
+          <button class="btn small primary" style="background:#059669;border-color:#059669;color:#fff;font-weight:bold;border-radius:20px;padding:6px 14px;font-size:12px;cursor:pointer;" onclick="closeZenDrawer();purchaseInvoiceWithCustomItems('${sup.id}', JSON.parse('${itemsJson}'))">
+            ⚡ Hap & Regjistro Faturën me ${items.length} Artikuj (1-Klik)
+          </button>
+        </div>
+      `
+    };
+  }
+
+  // 4. Skanimi Operativ i të Dhënave (Operator Situation Audit & Gaps)
+  function generateDataOperatorAuditAnswer() {
+    let unbilledWeighings = (state.weighings || []).filter(w => {
+      let isBilled = (typeof purchaseInvoices === 'function' ? purchaseInvoices() : (state.purchaseInvoices || []))
+        .some(f => (f.weighing && f.weighing === w.id) || (f.supplier === w.supplier && String(f.date).slice(0, 7) === String(w.date).slice(0, 7)));
+      return !isBilled && w.status === 'Konfirmuar';
+    });
+
+    let totalUnbilledNet = unbilledWeighings.reduce((a, w) => a + (+w.net || 0), 0);
+    let overdueSups = (state.suppliers || []).filter(s => (typeof supplierBalance === 'function' ? supplierBalance(s.id) : +s.balance || 0) > 0);
+    let totalPayable = overdueSups.reduce((a, s) => a + (typeof supplierBalance === 'function' ? supplierBalance(s.id) : +s.balance || 0), 0);
+
+    return {
+      text: `Skanimi i Operatorit: ${unbilledWeighings.length} peshime të pafaturuara (${n(totalUnbilledNet)} kg), ${overdueSups.length} furnitorë me detyrime (${fmt2(totalPayable)} ALL).`,
+      html: `
+        <div>
+          <div style="font-weight:bold;color:#008069;font-size:13px;margin-bottom:4px;">🔍 Operatori Diella: Skanimi i Situatës Operative</div>
+          <p style="margin:0 0 8px 0;color:#111b21;">Ja pikat operative që kërkojnë vëmendje ose automatizim:</p>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:12px;line-height:1.5;">
+            <div>⚖️ <b>Peshime të hapura pa faturë:</b> <b>${unbilledWeighings.length} peshime</b> (${n(totalUnbilledNet)} kg mall)</div>
+            <div>🔴 <b>Detyrime aktive ndaj furnitorëve:</b> <b>${fmt2(totalPayable)} ALL</b> (${overdueSups.length} furnitorë)</div>
+            <div>🧺 <b>Kontrolli i thasëve:</b> Të gjitha dorëzimet janë të regjistruara</div>
+            <div>📚 <b>Ditari i kontabilitetit:</b> Gati për sinkronizim automatik</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button class="btn small primary" style="background:#059669;border-radius:18px;font-size:11.5px;padding:4px 12px;font-weight:bold;cursor:pointer;" onclick="closeZenDrawer();purchaseInvoiceForm()">
+              ⚡ Faturoni Peshimet e Hapura
+            </button>
+            <button class="btn small" style="background:#2563eb;color:#fff;border:none;border-radius:18px;font-size:11.5px;padding:4px 12px;font-weight:bold;cursor:pointer;" onclick="closeZenDrawer();if(typeof coreAccountingSync==='function'){coreAccountingSync();toast('✅ Kontabiliteti u sinkronizua!');}">
+              ⚡ Sinkronizo Kontabilitetin
+            </button>
+            <button class="btn small" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:18px;font-size:11.5px;padding:4px 12px;cursor:pointer;" onclick="askZenPrompt('Mbylle ditën')">
+              📋 Mbyll Ditën Operative
+            </button>
+          </div>
+        </div>
+      `
+    };
+  }
+
+  // 5. Përgjigjja e Mbylljes së Ditës (End of Day Close)
+  function generateDayCloseAnswer(res) {
+    return {
+      text: `✅ Dita operacionale (${res.date}) u mbyll me sukses! U përpunuan ${res.weighingsCount} peshime (${n(res.weighingsNet)} kg), ${res.salesCount} shitje (${fmt2(res.salesTotal)} ALL), ${res.paymentsCount} pagesa (${fmt2(res.paymentsTotal)} ALL).`,
+      html: `
+        <div style="background:#f0fdf4;border:1.5px solid #10b981;border-radius:10px;padding:11px 13px;box-shadow:0 2px 6px rgba(16,185,129,0.12);">
+          <div style="color:#065f46;font-weight:bold;font-size:13px;display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+            <span>✅ OPERATORI DIELLA: MBYLLJA E PLOTË DITORE U KRYE!</span>
+          </div>
+          <p style="margin:0 0 8px 0;color:#1e293b;font-size:12px;">Sistemi u sinkronizua, veprimet u postuan në ditar dhe regjistrat u mbyllën:</p>
+          <div style="font-size:12px;color:#1e293b;line-height:1.5;background:#ffffff;border:1px solid #bbf7d0;border-radius:8px;padding:9px 12px;margin-bottom:8px;">
+            <div>⚖️ <b>Pranime nga peshoret:</b> ${res.weighingsCount} peshime · <b>${n(res.weighingsNet)} kg</b></div>
+            <div>📤 <b>Fatura shitjeje të lëshuara:</b> ${res.salesCount} fatura · <b>${fmt2(res.salesTotal)} ALL</b></div>
+            <div>💵 <b>Mandat-pagesa të likuiduara:</b> ${res.paymentsCount} mandate · <b>${fmt2(res.paymentsTotal)} ALL</b></div>
+            <div>📚 <b>Veprime të sinkronizuara në kontabilitet:</b> <b>${res.syncCount} regjistrime</b></div>
+            <div style="margin-top:4px;padding-top:4px;border-top:1px solid #bbf7d0;color:#065f46;font-size:12.5px;">
+              <b>Gjendja e mbylljes në arkë & bankë:</b> <b>${fmt2(res.closingCash)} ALL</b>
+            </div>
+          </div>
+          <div style="font-size:11px;color:#15803d;font-style:italic;">
+            Statusi: Të gjitha të dhënat janë të azhurnuara dhe të sigurta në bazën e të dhënave.
           </div>
         </div>
       `

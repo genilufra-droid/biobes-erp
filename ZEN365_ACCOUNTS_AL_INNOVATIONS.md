@@ -110,7 +110,52 @@ Përveç ndërfaqes WhatsApp dhe sugjerimeve udhëzuese, Diella AI sillet tashm�
 
 ---
 
-## 5. Verifikimi me Teste të Automatizuara
+## 5. Diella në Rolin e Operatorit Autonom të të Dhënave (Data Operator Automation)
+
+Në përgjigje të kërkesës për të qenë **"operator të dhënash që kupton situatën shpejt dhe bën automatizim"**, Diella AI kryen veprime të drejtpërdrejta operacionale në bazën e të dhënave të BioBes pa pasur nevojë për hapje të formularëve manualë:
+
+### A. Regjistrim i Drejtpërdrejtë i Peshimit dhe Krijimi i Lotit:
+- **Diktati:** *"Erdhi kamioni i Flamurit me 2.5 ton sherbelë, 50 thasë, bëje peshimin dhe futi në magazinë"*
+- **Veprimi Autonom:**
+  - Krijon dokumentin e peshimit (`PS-2026-XXXX`).
+  - Llogarit automatikisht bruto, tarë, dhe neto (2,500 kg).
+  - Gjeneron kodin zyrtar të lotit BioBes (`B1S01/2-101-26`).
+  - E fut mallin në magazinë dhe raftin përkatës.
+  - Regjistron ngjarjen në ditarin e auditit dhe thërret `save()` dhe `render()`.
+  - Paraqet kartën e konfirmimit me butonin e fletë-peshimit dhe faturimit.
+
+### B. Regjistrim i Drejtpërdrejtë i Mandat-Pagesës:
+- **Diktati:** *"Regjistro pagesë 80 mijë lekë për Flamurin nga arka"*
+- **Veprimi Autonom:**
+  - Krijon mandat-pagesën zyrtare (`P-2026-XXXX`) me shumën 80,000 ALL.
+  - Zbret automatikisht detyrimin e hapur ndaj furnitorit nga 350,000 në 270,000 ALL.
+  - Regjistron lëvizjen në arkë dhe ruan të dhënat në sistem.
+
+### C. Faturim me Shumë Artikuj (Multi-Item Purchase NLP):
+- **Diktati:** *"Dua nga Sokoli 800 kg sherbelë me 190 lekë dhe 500 kg dafinë me 140 lekë"*
+- **Veprimi Autonom:**
+  - Ndalon fjalitë e ndërlikuara me `"dhe"` apo presje.
+  - Nxjerr çdo artikull me sasinë dhe çmimin përkatës.
+  - Llogarit nëntotalet ($152,000\text{ ALL} + 70,000\text{ ALL}$) dhe totalin e kombinuar prej $222,000\text{ ALL}$.
+  - Hap formularin me të dy rreshtat e paraplotësuar me 1-klik përmes `purchaseInvoiceWithCustomItems`.
+
+### D. Skaneri Operativ i të Dhënave (Operator Audit & Gaps):
+- **Diktati:** *"Skano situatën"* ose *"Çfarë kemi pa mbyllur?"*
+- **Veprimi Autonom:**
+  - Identifikon peshimet e pranuara në magazinë që ende nuk janë faturuar.
+  - Identifikon detyrimet me afat të tejkaluar ndaj furnitorëve.
+  - Ofron butona veprimi të shpejtë për faturim në bllok dhe sinkronizim kontabël.
+
+### E. Mbyllja e Plotë Ditore Operative (Automated End-of-Day Close):
+- **Diktati:** *"Mbylle ditën e punës"* ose *"Mbyllja e arkës"*
+- **Veprimi Autonom:**
+  - Ekzekuton sinkronizimin kontabël (`coreAccountingSync()`) duke postuar të gjitha blerjet, shitjet dhe pagesat e ditës në ditarin e përgjithshëm.
+  - Llogarit bilancin e mbylljes së arkës dhe bankës.
+  - Paraqet dosjen zyrtare të mbylljes ditore.
+
+---
+
+## 6. Verifikimi me Teste të Automatizuara
 
 Testet ekzekutohen me:
 ```bash
@@ -129,6 +174,11 @@ index.html: 213 scripts, 0 syntax errors
 ✓ Diella AI compound export/sales order parsing validated
 ✓ Diella AI daily executive operational briefing validated
 ✓ Diella AI voice microphone & 3-second post-speech silence rule validated
+✓ Diella AI data operator automated direct weighing and lot creation validated
+✓ Diella AI data operator automated direct payment validated
+✓ Diella AI data operator multi-item purchase NLP parsing validated
+✓ Diella AI data operator situation audit validated
+✓ Diella AI data operator automated day close validated
 ========================================================================
 ALL DIELLA AI (WHATSAPP & E-ALBANIA) & ERP TESTS PASSED (100% SUCCESS)!
 ========================================================================
