@@ -153,6 +153,13 @@ Në përgjigje të kërkesës për të qenë **"operator të dhënash që kupton
   - Llogarit bilancin e mbylljes së arkës dhe bankës.
   - Paraqet dosjen zyrtare të mbylljes ditore.
 
+### F. Zëri i Diellës (Speech Synthesis) dhe Modeli Identik e-Albania:
+- **Zëri me Sintezë Shqipe (`window.speechSynthesis`):**
+  - Buton në kokën e WhatsApp-it (`#zenVoiceSpeakerToggle`) për aktivizimin/çaktivizimin e zërit të Diellës (`🔊` / `🔇`).
+  - Çdo flluskë mesazhi e Diellës përmban butonin **`🔊 Dëgjo me zë`**, që lexon qartë përgjigjen me zë natyror shqip.
+- **Katalogu Qendror i Shërbimeve me Një Ndalesë (e-Albania Standard):**
+  - Diella përmban katalogun e plotë të shërbimeve të biznesit: Peshimet & Hyrjet, Faturimi i Blerjeve & Shitjeve, Pagesat & Kusuri, Analiza BI e Fitimit dhe Mbyllja Ditore me vulë verifikimi `AKSHI / e-Albania`.
+
 ---
 
 ## 6. Verifikimi me Teste të Automatizuara
@@ -181,12 +188,11 @@ index.html: 213 scripts, 0 syntax errors
 ✓ Diella AI data operator automated day close validated
 ✓ Diella AI spoken Albanian numbers and natural speech comprehension validated
 ✓ WhatsApp audio soundwave visualizer & authentic chat design verified
+✓ Diella AI identical e-Albania voice synthesis and service directory validated
 ========================================================================
 ALL DIELLA AI (WHATSAPP & E-ALBANIA) & ERP TESTS PASSED (100% SUCCESS)!
 ========================================================================
 ```
-✓ Diella AI data operator situation audit validated
-✓ Diella AI data operator automated day close validated
 ========================================================================
 ALL DIELLA AI (WHATSAPP & E-ALBANIA) & ERP TESTS PASSED (100% SUCCESS)!
 ========================================================================

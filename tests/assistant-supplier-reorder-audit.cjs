@@ -582,6 +582,24 @@ assert.ok(html.includes('id="zenAudioBars"'), 'WhatsApp audio wave visualizer #z
 assert.ok(html.includes('zenWave'), 'WhatsApp soundwave animation keyframes must exist');
 console.log('✓ WhatsApp audio soundwave visualizer & authentic chat design verified');
 
+// W. e-Albania Diella Voice Output & Flagship Service Directory
+assert.strictEqual(typeof ctx.speakDiella, 'function', 'speakDiella must be a function');
+assert.strictEqual(typeof ctx.toggleDiellaVoiceOutput, 'function', 'toggleDiellaVoiceOutput must be a function');
+
+const speakerBtn = mockDoc.getElementById('zenVoiceSpeakerToggle');
+assert.ok(speakerBtn, 'Voice speaker toggle #zenVoiceSpeakerToggle must exist in header');
+
+ctx.toggleDiellaVoiceOutput();
+assert.strictEqual(ctx.isDiellaVoiceOutputEnabled, true, 'Voice output must toggle to true');
+ctx.toggleDiellaVoiceOutput();
+assert.strictEqual(ctx.isDiellaVoiceOutputEnabled, false, 'Voice output must toggle back to false');
+
+const eAlbaniaDirAns = ctx.processZenAiQuery('Kush je ti?');
+assert.ok(eAlbaniaDirAns.html.includes('Modeli i Integruar e-Albania'), 'Must output e-Albania flagship service directory');
+assert.ok(eAlbaniaDirAns.html.includes('Pranim Malli & Peshore'), 'Must list weighings service');
+assert.ok(eAlbaniaDirAns.html.includes('AKSHI'), 'Must reference e-Albania/AKSHI standards');
+console.log('✓ Diella AI identical e-Albania voice synthesis and service directory validated');
+
 console.log('\n========================================================================');
 console.log('ALL DIELLA AI (WHATSAPP & E-ALBANIA) & ERP TESTS PASSED (100% SUCCESS)!');
 console.log('========================================================================\n');

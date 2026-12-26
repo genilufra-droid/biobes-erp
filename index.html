@@ -23525,6 +23525,7 @@ try {
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" id="zenVoiceSpeakerToggle" onclick="toggleDiellaVoiceOutput()" title="Zëri i Diellës (Flet me zë)" style="background:none;border:none;color:#ffffff;cursor:pointer;font-size:18px;padding:4px;border-radius:50%;opacity:0.9;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.9'">🔇</button>
           <button type="button" onclick="clearZenChat()" title="Pastro bisedën" style="background:none;border:none;color:#ffffff;cursor:pointer;font-size:18px;padding:4px;border-radius:50%;opacity:0.9;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.9'">🔄</button>
           <button type="button" onclick="closeZenDrawer()" title="Mbyll" style="background:none;border:none;color:#ffffff;cursor:pointer;font-size:20px;font-weight:bold;padding:4px;border-radius:50%;opacity:0.9;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.9'">✕</button>
         </div>
@@ -23764,13 +23765,20 @@ try {
           </div>
         `;
       } else {
+        let plainVoice = (msg.text || '').replace(/'/g, "\\'");
         html += `
           <div style="align-self:flex-start;max-width:92%;background:#ffffff;color:#111b21;padding:8px 12px 7px 12px;border-radius:8px 8px 8px 2px;font-size:13.5px;box-shadow:0 1px 1px rgba(11,20,26,0.13);line-height:1.45;word-wrap:break-word;">
-            <div style="font-size:11px;font-weight:bold;color:#008069;margin-bottom:3px;display:flex;align-items:center;gap:4px;">
-              <span>Diella AI ☀️</span>
+            <div style="font-size:11px;font-weight:bold;color:#008069;margin-bottom:3px;display:flex;align-items:center;justify-content:space-between;">
+              <span>Diella AI · e-Albania ☀️</span>
+              <span style="font-size:9px;background:#f0fdf4;color:#008069;border:1px solid #bbf7d0;padding:1px 5px;border-radius:10px;font-weight:bold;">AKSHI</span>
             </div>
             <div>${msg.html || esc(msg.text)}</div>
-            <div style="text-align:right;margin-top:4px;font-size:10px;color:#667781;">${esc(msg.time || '')}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:5px;padding-top:4px;border-top:1px solid #f0f2f5;">
+              <button type="button" onclick="speakDiella('${plainVoice}')" title="Dëgjo me zë" style="background:none;border:none;color:#008069;cursor:pointer;font-size:11px;display:flex;align-items:center;gap:4px;padding:1px 4px;border-radius:4px;opacity:0.85;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.85'">
+                <span>🔊</span> <span style="font-weight:600;font-size:10.5px;">Dëgjo me zë</span>
+              </button>
+              <span style="font-size:10px;color:#667781;">${esc(msg.time || '')}</span>
+            </div>
           </div>
         `;
       }
@@ -23828,6 +23836,9 @@ try {
         time: new Date().toLocaleTimeString('sq-AL', { hour: '2-digit', minute: '2-digit' })
       });
       renderZenChatMessages();
+      if (window.isDiellaVoiceOutputEnabled && response.text) {
+        window.speakDiella(response.text);
+      }
     }, 280);
   };
 
@@ -23847,6 +23858,45 @@ try {
     let parsedAmount = parseDiellaAmount(q);
     let parsedQty = parseDiellaQty(q);
     let parsedPrice = parseDiellaPrice(q);
+
+    // E-ALBANIA: KATALOGU QENDROR I SHËRBIMEVE TË DIELLËS
+    if (q === 'kush je ti' || q === 'kush je ti?' || q.includes('çfarë bën diella') || q.includes('cfare ben diella') || q.includes('shërbimet e diellës') || q.includes('sherbimet e dielles') || q.includes('e-albania') || q.includes('katalog') || q === 'ndihmë' || q === 'ndihme') {
+      return {
+        text: `Përshëndetje! Jam Diella, asistentja juaj virtuale inteligjente në BioBes ERP, e ndërtuar sipas modelit të e-Albania. Ju ndihmoj me peshime, blerje, shitje, pagesa, llogaritje kusuri dhe mbyllje ditore.`,
+        html: `
+          <div>
+            <div style="font-weight:bold;color:#008069;font-size:13px;margin-bottom:4px;">☀️ Diella AI: Modeli i Integruar e-Albania</div>
+            <p style="margin:0 0 8px 0;color:#111b21;">Përshëndetje! Jam <b>Diella</b>, asistentja juaj virtuale inteligjente në BioBes ERP. Si në e-Albania, unë jam operatori juaj me një ndalesë për të gjitha shërbimet e biznesit:</p>
+
+            <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px;font-size:12px;">
+              <div style="background:#f8fafc;border-left:3px solid #008069;padding:6px 9px;border-radius:4px;cursor:pointer;" onclick="askZenPrompt('Skano situatën')">
+                ⚖️ <b>Pranim Malli & Peshore:</b> Regjistrim automatik i kamionit dhe krijim loti me vulë.
+              </div>
+              <div style="background:#f8fafc;border-left:3px solid #008069;padding:6px 9px;border-radius:4px;cursor:pointer;" onclick="askZenPrompt('Krijo faturë')">
+                📥 <b>Blerje & Furnitorë:</b> Faturim i menjëhershëm me 1-klik dhe llogaritje ambalazhi.
+              </div>
+              <div style="background:#f8fafc;border-left:3px solid #008069;padding:6px 9px;border-radius:4px;cursor:pointer;" onclick="askZenPrompt('dua faturë shitjeje')">
+                📤 <b>Shitje & Eksport:</b> Fatura shitjeje për klientët ndërkombëtarë me çmime të dakorduara.
+              </div>
+              <div style="background:#f8fafc;border-left:3px solid #008069;padding:6px 9px;border-radius:4px;cursor:pointer;" onclick="askZenPrompt('Dua të paguaj')">
+                💵 <b>Financa & Arka:</b> Mandat-pagesa të menjëhershme dhe llogaritës kusuri në kohë reale.
+              </div>
+              <div style="background:#f8fafc;border-left:3px solid #008069;padding:6px 9px;border-radius:4px;cursor:pointer;" onclick="askZenPrompt('Sa fitova këtë muaj?')">
+                💎 <b>Analiza Ekzekutive (BI):</b> Fitimi neto, marzhi tregtar dhe radari i alerteve.
+              </div>
+              <div style="background:#f8fafc;border-left:3px solid #008069;padding:6px 9px;border-radius:4px;cursor:pointer;" onclick="askZenPrompt('Mbylle ditën e punës')">
+                📋 <b>Mbyllja Ditore:</b> Sinkronizim i plotë kontabël dhe bilanci i ditës.
+              </div>
+            </div>
+
+            <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:6px 8px;font-size:11px;color:#065f46;display:flex;align-items:center;justify-content:space-between;">
+              <span>🛡️ Certifikuar sipas standardeve të e-Albania & AKSHI</span>
+              <span style="font-weight:bold;">BioBes ERP</span>
+            </div>
+          </div>
+        `
+      };
+    }
 
     // 0A. DIELLA NË ROLIN E OPERATORIT TË TË DHËNAVE (DATA OPERATOR AUTOMATION)
     // -----------------------------------------------------------------------
@@ -26473,6 +26523,56 @@ try {
       `
     };
   }
+
+
+  // =========================================================================
+  // ZËRI I DIELLËS (TEXT-TO-SPEECH) — IDENTIKE SI DIELLA E E-ALBANIA
+  // =========================================================================
+
+  window.isDiellaVoiceOutputEnabled = false;
+
+  window.toggleDiellaVoiceOutput = function() {
+    window.isDiellaVoiceOutputEnabled = !window.isDiellaVoiceOutputEnabled;
+    let btn = document.getElementById('zenVoiceSpeakerToggle');
+    if (btn) {
+      btn.textContent = window.isDiellaVoiceOutputEnabled ? '🔊' : '🔇';
+      btn.title = window.isDiellaVoiceOutputEnabled ? 'Zëri i Diellës: Aktiv (Diella flet me zë)' : 'Zëri i Diellës: I heshtur';
+    }
+    if (typeof toast === 'function') {
+      toast(window.isDiellaVoiceOutputEnabled ? '🔊 Zëri i Diellës u aktivizua — Diella flet me zë' : '🔇 Zëri i Diellës u çaktivizua');
+    }
+    if (window.isDiellaVoiceOutputEnabled) {
+      window.speakDiella('Përshëndetje! Jam Diella. Zëri im është aktiv.');
+    } else if (typeof window !== 'undefined' && typeof window.speechSynthesis !== 'undefined') {
+      window.speechSynthesis.cancel();
+    }
+  };
+
+  window.speakDiella = function(text) {
+    if (!text || typeof window === 'undefined' || typeof window.speechSynthesis === 'undefined') return;
+    try {
+      window.speechSynthesis.cancel();
+      let clean = String(text)
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/[\u{1F300}-\u{1FAFF}]|[\u{2600}-\u{27BF}]/gu, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!clean) return;
+
+      let utt = new SpeechSynthesisUtterance(clean);
+      utt.lang = 'sq-AL';
+      utt.rate = 1.02;
+      utt.pitch = 1.1;
+
+      let voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      let sq = voices.find(v => (v.lang || '').startsWith('sq'));
+      if (sq) utt.voice = sq;
+
+      window.speechSynthesis.speak(utt);
+    } catch(e) {
+      console.warn('speakDiella error:', e);
+    }
+  };
 
   // =========================================================================
   // 10. DIKTIMI ME ZË DHE RREGULLI I 3 SEKONDAVE PAS MBARIMIT TË FJALËS
