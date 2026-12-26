@@ -615,6 +615,14 @@ const generalAns = ctx.processZenAiQuery('asdf qwerty');
 assert.ok(generalAns.text.includes("Si mund t'ju ndihmoj sot?"), 'Fallback answer must use institutional greeting');
 console.log('✓ Official e-Albania verification seal and institutional greeting validated');
 
+// XI. Printable A4 Summary of Diella AI Responses
+assert.strictEqual(typeof ctx.printDiellaAnswer, 'function', 'printDiellaAnswer must be a function');
+assert.ok(html.includes('printDiellaAnswer('), 'Diella AI bubbles must include the A4 print trigger');
+assert.ok(html.includes('Printo A4'), 'Diella AI bubbles must show the "Printo A4" button label');
+assert.ok(html.includes('@page{size:A4 portrait;margin:14mm}'), 'A4 portrait page rule must exist for Diella print');
+assert.ok(html.includes('Përmbledhje e gjeneruar nga Diella AI'), 'A4 print header must identify Diella summary');
+console.log('✓ Diella AI printable A4 summary option validated');
+
 console.log('\n========================================================================');
 console.log('ALL DIELLA AI (WHATSAPP & E-ALBANIA) & ERP TESTS PASSED (100% SUCCESS)!');
 console.log('========================================================================\n');
