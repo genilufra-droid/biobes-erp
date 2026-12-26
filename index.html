@@ -23720,7 +23720,7 @@ try {
         <div style="font-size:11.5px;font-weight:bold;color:#008069;margin-bottom:4px;display:flex;align-items:center;gap:5px;">
           <span>Diella AI · BioBes ☀️</span>
         </div>
-        <p style="margin:0 0 6px 0;">Përshëndetje! Jam <b>Diella</b>, asistenti juaj inteligjent në BioBes ERP.</p>
+        <p style="margin:0 0 6px 0;">Përshëndetje! Jam <b>Diella</b>, asistentja juaj virtuale inteligjente në BioBes ERP (Modeli e-Albania). Si mund t'ju ndihmoj sot?</p>
         <p style="margin:0 0 8px 0;color:#3b4a54;">Më shkruani thjesht si në WhatsApp ose flisni me zë 🎙️. Për shembull:</p>
 
         <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px;">
@@ -23773,6 +23773,7 @@ try {
               <span style="font-size:9px;background:#f0fdf4;color:#008069;border:1px solid #bbf7d0;padding:1px 5px;border-radius:10px;font-weight:bold;">AKSHI</span>
             </div>
             <div>${msg.html || esc(msg.text)}</div>
+            ${(msg.html && msg.html.indexOf('Verifikuar nga Diella AI') !== -1) ? '' : '<div style="margin-top:6px;padding-top:5px;border-top:1px solid #f0f2f5;font-size:10.5px;font-weight:600;color:#065f46;text-align:center;">🛡️ Verifikuar nga Diella AI · BioBes ERP (Modeli e-Albania) · ZYRTARE</div>'}
             <div style="display:flex;align-items:center;justify-content:space-between;margin-top:5px;padding-top:4px;border-top:1px solid #f0f2f5;">
               <button type="button" onclick="speakDiella('${plainVoice}')" title="Dëgjo me zë" style="background:none;border:none;color:#008069;cursor:pointer;font-size:11px;display:flex;align-items:center;gap:4px;padding:1px 4px;border-radius:4px;opacity:0.85;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.85'">
                 <span>🔊</span> <span style="font-weight:600;font-size:10.5px;">Dëgjo me zë</span>
@@ -25162,6 +25163,7 @@ try {
               ⚡ Krijo Faturë Blerjeje
             </button>
           </div>
+          <div style="margin-top:7px;padding-top:6px;border-top:1px solid #bbf7d0;font-size:10.5px;font-weight:600;color:#065f46;text-align:center;">🛡️ Verifikuar nga Diella AI · BioBes ERP (Modeli e-Albania) · ZYRTARE</div>
         </div>
       `
     };
@@ -25194,6 +25196,7 @@ try {
               📑 Ditari i Pagesave
             </button>
           </div>
+          <div style="margin-top:7px;padding-top:6px;border-top:1px solid #bbf7d0;font-size:10.5px;font-weight:600;color:#065f46;text-align:center;">🛡️ Verifikuar nga Diella AI · BioBes ERP (Modeli e-Albania) · ZYRTARE</div>
         </div>
       `
     };
@@ -25225,6 +25228,7 @@ try {
           <button class="btn small primary" style="background:#059669;border-color:#059669;color:#fff;font-weight:bold;border-radius:20px;padding:6px 14px;font-size:12px;cursor:pointer;" onclick="closeZenDrawer();purchaseInvoiceWithCustomItems('${sup.id}', JSON.parse('${itemsJson}'))">
             ⚡ Hap & Regjistro Faturën me ${items.length} Artikuj (1-Klik)
           </button>
+          <div style="margin-top:7px;padding-top:6px;border-top:1px solid #e2e8f0;font-size:10.5px;font-weight:600;color:#065f46;text-align:center;">🛡️ Verifikuar nga Diella AI · BioBes ERP (Modeli e-Albania) · ZYRTARE</div>
         </div>
       `
     };
@@ -25241,9 +25245,14 @@ try {
     let totalUnbilledNet = unbilledWeighings.reduce((a, w) => a + (+w.net || 0), 0);
     let overdueSups = (state.suppliers || []).filter(s => (typeof supplierBalance === 'function' ? supplierBalance(s.id) : +s.balance || 0) > 0);
     let totalPayable = overdueSups.reduce((a, s) => a + (typeof supplierBalance === 'function' ? supplierBalance(s.id) : +s.balance || 0), 0);
+    let debtorCusts = (state.customers || []).filter(c => (typeof customerBalance === 'function' ? customerBalance(c.id) : +c.balance || 0) > 0);
+    let totalReceivable = debtorCusts.reduce((a, c) => a + (typeof customerBalance === 'function' ? customerBalance(c.id) : +c.balance || 0), 0);
+    let pkg = (typeof window.calculatePackagingBalances === 'function') ? window.calculatePackagingBalances() : { totalBagsWeighed: 0, totalBagsPackaged: 0, totalPalletsShipped: 0 };
+    let openBags = Math.max(0, (+pkg.totalBagsWeighed || 0) - (+pkg.totalBagsPackaged || 0));
+    let openPallets = (+pkg.totalPalletsShipped || 0);
 
     return {
-      text: `Skanimi i Operatorit: ${unbilledWeighings.length} peshime të pafaturuara (${n(totalUnbilledNet)} kg), ${overdueSups.length} furnitorë me detyrime (${fmt2(totalPayable)} ALL).`,
+      text: `Skanimi i Operatorit: ${unbilledWeighings.length} peshime të pafaturuara (${n(totalUnbilledNet)} kg), ${overdueSups.length} furnitorë me detyrime (${fmt2(totalPayable)} ALL), ${debtorCusts.length} klientë debitorë (${fmt2(totalReceivable)} ALL), ${n(openBags)} thasë dhe ${n(openPallets)} paleta të pakthyera.`,
       html: `
         <div>
           <div style="font-weight:bold;color:#008069;font-size:13px;margin-bottom:4px;">🔍 Operatori Diella: Skanimi i Situatës Operative</div>
@@ -25251,8 +25260,9 @@ try {
           <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:12px;line-height:1.5;">
             <div>⚖️ <b>Peshime të hapura pa faturë:</b> <b>${unbilledWeighings.length} peshime</b> (${n(totalUnbilledNet)} kg mall)</div>
             <div>🔴 <b>Detyrime aktive ndaj furnitorëve:</b> <b>${fmt2(totalPayable)} ALL</b> (${overdueSups.length} furnitorë)</div>
-            <div>🧺 <b>Kontrolli i thasëve:</b> Të gjitha dorëzimet janë të regjistruara</div>
-            <div>📚 <b>Ditari i kontabilitetit:</b> Gati për sinkronizim automatik</div>
+            <div>🟠 <b>Kërkesa ndaj klientëve (të pambledhura):</b> <b>${fmt2(totalReceivable)} ALL</b> (${debtorCusts.length} klientë)</div>
+            <div>🧺 <b>Ambalazhe të pakthyera:</b> <b>${n(openBags)} thasë jute</b> · <b>${n(openPallets)} paleta druri</b> në eksport</div>
+            <div>📚 <b>Ditari i kontabilitetit:</b> ${(unbilledWeighings.length || debtorCusts.length) ? 'Ka zëra për sinkronizim automatik' : 'I sinkronizuar'}</div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             <button class="btn small primary" style="background:#059669;border-radius:18px;font-size:11.5px;padding:4px 12px;font-weight:bold;cursor:pointer;" onclick="closeZenDrawer();purchaseInvoiceForm()">
@@ -25264,7 +25274,11 @@ try {
             <button class="btn small" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:18px;font-size:11.5px;padding:4px 12px;cursor:pointer;" onclick="askZenPrompt('Mbylle ditën')">
               📋 Mbyll Ditën Operative
             </button>
+            <button class="btn small" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:18px;font-size:11.5px;padding:4px 12px;cursor:pointer;" onclick="askZenPrompt('Kontrolli i ambalazheve tek klientët dhe furnitorët')">
+              🧺 Ambalazhet
+            </button>
           </div>
+          <div style="margin-top:7px;padding-top:6px;border-top:1px solid #e2e8f0;font-size:10.5px;font-weight:600;color:#065f46;text-align:center;">🛡️ Verifikuar nga Diella AI · BioBes ERP (Modeli e-Albania) · ZYRTARE</div>
         </div>
       `
     };
@@ -25292,6 +25306,7 @@ try {
           <div style="font-size:11px;color:#15803d;font-style:italic;">
             Statusi: Të gjitha të dhënat janë të azhurnuara dhe të sigurta në bazën e të dhënave.
           </div>
+          <div style="margin-top:7px;padding-top:6px;border-top:1px solid #bbf7d0;font-size:10.5px;font-weight:600;color:#065f46;text-align:center;">🛡️ Verifikuar nga Diella AI · BioBes ERP (Modeli e-Albania) · ZYRTARE</div>
         </div>
       `
     };
@@ -26503,13 +26518,13 @@ try {
   // M. PËRGJIGJA E PËRGJITHSHME
   function generateGeneralZenAnswer(q) {
     return {
-      text: `Zen365 AI e analizoi kërkesën tuaj.`,
+      text: `Përshëndetje! Jam Diella, asistentja juaj virtuale inteligjente në BioBes ERP (Modeli e-Albania). Si mund t'ju ndihmoj sot?`,
       html: `
         <div>
-          <div style="font-weight:bold;color:#0f172a;margin-bottom:4px;">🤖 Zen365 AI Copilot</div>
+          <div style="font-weight:bold;color:#008069;margin-bottom:4px;">☀️ Diella AI · BioBes ERP (Modeli e-Albania)</div>
           <div style="font-size:12px;color:#475569;margin-bottom:8px;">
-            Kërkuat: <i>"${esc(q)}"</i>.<br>
-            Provoni të pyesni për financat, borxhet ose veprimet me 1-klik:
+            Përshëndetje! Jam <b>Diella</b>, asistentja juaj virtuale inteligjente në BioBes ERP (Modeli e-Albania). Si mund t'ju ndihmoj sot?<br>
+            Nuk e kuptova plotësisht: <i>"${esc(q)}"</i>. Provoni një nga këto shërbime:
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:4px;">
             <button class="btn small" style="font-size:11px;" onclick="askZenPrompt('Sa kam shitur sot?')">Sa shita sot?</button>

@@ -600,6 +600,21 @@ assert.ok(eAlbaniaDirAns.html.includes('Pranim Malli & Peshore'), 'Must list wei
 assert.ok(eAlbaniaDirAns.html.includes('AKSHI'), 'Must reference e-Albania/AKSHI standards');
 console.log('✓ Diella AI identical e-Albania voice synthesis and service directory validated');
 
+// X. Official e-Albania Verification Seal & Institutional Greeting
+assert.ok(html.includes("Si mund t'ju ndihmoj sot?"), 'Standard Diella greeting must exist');
+assert.ok(html.includes('Verifikuar nga Diella AI · BioBes ERP (Modeli e-Albania) · ZYRTARE'), 'Official verification seal must exist');
+assert.ok(autoWeighAns.html.includes('Verifikuar nga Diella AI'), 'Weighing receipt must carry official seal');
+assert.ok(autoPayAns.html.includes('Verifikuar nga Diella AI'), 'Payment voucher must carry official seal');
+assert.ok(multiItemAns.html.includes('Verifikuar nga Diella AI'), 'Multi-item invoice card must carry official seal');
+assert.ok(auditAns.html.includes('Verifikuar nga Diella AI'), 'Situation scan must carry official seal');
+assert.ok(closeAns.html.includes('Verifikuar nga Diella AI'), 'Day close must carry official seal');
+assert.ok(auditAns.html.includes('Ambalazhe të pakthyera'), 'Situation scan must report unreturned packaging');
+assert.ok(/152[\s.,\u00a0\u202f]?000/.test(multiItemAns.html), 'Multi-item card must show 152,000 line total');
+assert.ok(/70[\s.,\u00a0\u202f]?000/.test(multiItemAns.html), 'Multi-item card must show 70,000 line total');
+const generalAns = ctx.processZenAiQuery('asdf qwerty');
+assert.ok(generalAns.text.includes("Si mund t'ju ndihmoj sot?"), 'Fallback answer must use institutional greeting');
+console.log('✓ Official e-Albania verification seal and institutional greeting validated');
+
 console.log('\n========================================================================');
 console.log('ALL DIELLA AI (WHATSAPP & E-ALBANIA) & ERP TESTS PASSED (100% SUCCESS)!');
 console.log('========================================================================\n');
