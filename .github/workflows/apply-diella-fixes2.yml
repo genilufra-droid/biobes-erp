@@ -1,0 +1,25 @@
+name: Apply Diella fixes 2
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/diella-fixes2.b64'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply patch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          base64 -d .github/diella-fixes2.b64 | gunzip > /tmp/diella-fixes2.patch
+          git apply --whitespace=nowarn /tmp/diella-fixes2.patch
+          git rm -q .github/diella-fixes2.b64 .github/workflows/apply-diella-fixes2.yml
+          git add index.html tests/assistant-supplier-reorder-audit.cjs
+          git commit -m "fix(diella-ai): fill automated lot code, report unknown items, route packaging, align supplier balances"
+          git push
