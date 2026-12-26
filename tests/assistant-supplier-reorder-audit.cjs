@@ -573,6 +573,15 @@ const closeAns = ctx.processZenAiQuery('Mbylle ditën e punës');
 assert.ok(closeAns.text.includes('u mbyll me sukses') && closeAns.html.includes('MBYLLJA E PLOTË DITORE'), 'Must execute automated day close');
 console.log('✓ Diella AI data operator automated day close validated');
 
+// V. Spoken Albanian Natural Language Numbers & WhatsApp Audio Wave Visualizer
+const spokenWeighAns = ctx.processZenAiQuery('Erdhi kamioni i Flamurit me dy ton e gjysmë sherbelë dhe pesëdhjetë thasë, bëje peshimin dhe futi në magazinë');
+assert.ok(spokenWeighAns.text.includes('2500 kg') && spokenWeighAns.text.includes('50 thasë'), 'Must parse spoken words "dy ton e gjysmë" (2500 kg) and "pesëdhjetë thasë" (50)');
+console.log('✓ Diella AI spoken Albanian numbers and natural speech comprehension validated');
+
+assert.ok(html.includes('id="zenAudioBars"'), 'WhatsApp audio wave visualizer #zenAudioBars must exist in index.html');
+assert.ok(html.includes('zenWave'), 'WhatsApp soundwave animation keyframes must exist');
+console.log('✓ WhatsApp audio soundwave visualizer & authentic chat design verified');
+
 console.log('\n========================================================================');
 console.log('ALL DIELLA AI (WHATSAPP & E-ALBANIA) & ERP TESTS PASSED (100% SUCCESS)!');
 console.log('========================================================================\n');

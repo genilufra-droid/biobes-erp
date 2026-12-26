@@ -23466,23 +23466,31 @@ try {
   };
 
   // 7. NDRËRFAQJA ZEN365 AI + ACCOUNTS.AL (SLIDE-OVER DRAWER COPILOT)
-  // Stili i pulsimit vizual të mikrofonit kur Diella dëgjon
+  // Stili i pulsimit vizual dhe valëve audio WhatsApp kur Diella dëgjon
   if (typeof document !== 'undefined' && !document.getElementById('zenVoicePulseStyle')) {
     let st = document.createElement('style');
     st.id = 'zenVoicePulseStyle';
     st.textContent = `
       @keyframes zenVoicePulse {
         0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
-        50% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        50% { transform: scale(1.1); box-shadow: 0 0 0 9px rgba(239, 68, 68, 0); }
         100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
       }
       @keyframes zenVoiceDotPulse {
         0%, 100% { opacity: 1; transform: scale(1); }
         50% { opacity: 0.3; transform: scale(0.8); }
       }
+      @keyframes zenWave {
+        0%, 100% { height: 4px; }
+        50% { height: 16px; }
+      }
+      .zen-bar {
+        transition: height 0.15s ease;
+      }
     `;
     if (document.head) document.head.appendChild(st);
   }
+
 
   window.ensureZenDrawerInDom = function() {
     if (document.getElementById('zenAiDrawer')) return;
@@ -23544,13 +23552,22 @@ try {
           <button type="button" onclick="askZenPrompt('Blero nga Flamuri')" style="background:#ffffff;border:1px solid #d1d7db;color:#008069;border-radius:16px;padding:4px 11px;font-size:11.5px;font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,0.05);">⚡ Blero nga Flamuri</button>
         </div>
 
-        <!-- Voice Recording & 3-Second Countdown Status Bar -->
-        <div id="zenVoiceStatusBar" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:6px 12px;border-radius:14px;font-size:11.5px;margin-bottom:7px;align-items:center;justify-content:space-between;box-shadow:0 1px 2px rgba(239,68,68,0.08);transition:all 0.2s ease;">
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span style="width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block;animation:zenVoiceDotPulse 1s infinite;"></span>
-            <span id="zenVoiceStatusText" style="font-weight:600;">Duke dëgjuar me zë...</span>
+        <!-- Voice Recording & 3-Second Countdown Status Bar (WhatsApp Style Audio Wave) -->
+        <div id="zenVoiceStatusBar" style="display:none;background:#f0f2f5;border:1px solid #d1d7db;color:#111b21;padding:7px 12px;border-radius:18px;font-size:12px;margin-bottom:7px;align-items:center;justify-content:space-between;box-shadow:0 1px 3px rgba(11,20,26,0.08);transition:all 0.25s ease;">
+          <div style="display:flex;align-items:center;gap:8px;flex:1;overflow:hidden;">
+            <span style="width:9px;height:9px;border-radius:50%;background:#ef4444;display:inline-block;animation:zenVoiceDotPulse 1s infinite;flex-shrink:0;"></span>
+            <!-- Valët Audio WhatsApp -->
+            <div id="zenAudioBars" style="display:flex;align-items:center;gap:2.5px;height:16px;flex-shrink:0;">
+              <span class="zen-bar" style="width:2.5px;height:6px;background:#008069;border-radius:2px;animation:zenWave 0.8s ease-in-out infinite;"></span>
+              <span class="zen-bar" style="width:2.5px;height:12px;background:#008069;border-radius:2px;animation:zenWave 0.8s ease-in-out infinite 0.15s;"></span>
+              <span class="zen-bar" style="width:2.5px;height:16px;background:#008069;border-radius:2px;animation:zenWave 0.8s ease-in-out infinite 0.3s;"></span>
+              <span class="zen-bar" style="width:2.5px;height:10px;background:#008069;border-radius:2px;animation:zenWave 0.8s ease-in-out infinite 0.45s;"></span>
+              <span class="zen-bar" style="width:2.5px;height:14px;background:#008069;border-radius:2px;animation:zenWave 0.8s ease-in-out infinite 0.6s;"></span>
+              <span class="zen-bar" style="width:2.5px;height:8px;background:#008069;border-radius:2px;animation:zenWave 0.8s ease-in-out infinite 0.2s;"></span>
+            </div>
+            <span id="zenVoiceStatusText" style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#111b21;">Diella po dëgjon... Flisni lirshëm</span>
           </div>
-          <div id="zenVoiceCountdownBadge" style="background:#dc2626;color:#ffffff;font-size:11px;font-weight:bold;padding:1px 8px;border-radius:12px;display:none;">
+          <div id="zenVoiceCountdownBadge" style="background:#00a884;color:#ffffff;font-size:11px;font-weight:bold;padding:2px 8px;border-radius:12px;display:none;flex-shrink:0;box-shadow:0 1px 2px rgba(0,0,0,0.1);">
             3s
           </div>
         </div>
@@ -23816,7 +23833,8 @@ try {
 
   // Zgjedhës i përgjigjes sipas fjalëve kyçe (Zen365 AI + Accounts.al)
   window.processZenAiQuery = function(qRaw) {
-    let q = qRaw.toLowerCase().trim();
+    let qNorm = normalizeAlbanianSpokenNumbers(qRaw);
+    let q = qNorm.toLowerCase().trim();
 
     // =======================================================================
     // DIELLA AI: INTELEKTI BASHKËBISEDOR I PUNONJËSIT (CONTEXT, ORDERS & DICTATION)
@@ -24428,6 +24446,70 @@ try {
 
 
 
+
+  // =========================================================================
+  // NORMALIZIMI I NUMRAVE TË FOLUR NË SHQIP DHE FONEZIMI (ALBANIAN SPEECH NLP)
+  // =========================================================================
+
+  function normalizeAlbanianSpokenNumbers(text) {
+    if (!text) return '';
+    let t = text.toLowerCase();
+
+    const phrases = [
+      [/dy\s+ton\s+e\s+gjysm[eë]/g, '2500 kg'],
+      [/nj[eë]\s+ton\s+e\s+gjysm[eë]/g, '1500 kg'],
+      [/tre\s+ton\s+e\s+gjysm[eë]/g, '3500 kg'],
+      [/gjysm[eë]\s+toni?/g, '500 kg'],
+      [/nj[eë]\s+milion/g, '1000000'],
+      [/nj[eë]qind\s+e\s+pes[eë]dhjet[eë]\s+mij[eë]/g, '150000'],
+      [/nj[eë]qind\s+mij[eë]/g, '100000'],
+      [/dyqind\s+mij[eë]/g, '200000'],
+      [/pes[eë]qind\s+mij[eë]/g, '500000'],
+      [/pes[eë]dhjet[eë]\s+mij[eë]/g, '50000'],
+      [/tet[eë]dhjet[eë]\s+mij[eë]/g, '80000'],
+      [/shtat[eë]dhjet[eë]\s+mij[eë]/g, '70000'],
+      [/gjasht[eë]dhjet[eë]\s+mij[eë]/g, '60000'],
+      [/dyzet\s+mij[eë]/g, '40000'],
+      [/tridhjet[eë]\s+mij[eë]/g, '30000'],
+      [/nj[eë]zet\s+mij[eë]/g, '20000'],
+      [/dhjet[eë]\s+mij[eë]/g, '10000'],
+      [/pes[eë]\s+mij[eë]/g, '5000'],
+      [/kat[eë]r\s+mij[eë]/g, '4000'],
+      [/tre\s+mij[eë]/g, '3000'],
+      [/dy\s+mij[eë]/g, '2000'],
+      [/nj[eë]\s+mij[eë]\s+e\s+dyqind/g, '1200'],
+      [/nj[eë]\s+mij[eë]\s+e\s+pes[eë]qind/g, '1500'],
+      [/nj[eë]\s+mij[eë]/g, '1000'],
+      [/nj[eë]qind\s+e\s+n[eë]nt[eë]dhjet[eë]/g, '190'],
+      [/nj[eë]qind\s+e\s+tet[eë]dhjet[eë]/g, '180'],
+      [/nj[eë]qind\s+e\s+shtat[eë]dhjet[eë]/g, '170'],
+      [/nj[eë]qind\s+e\s+gjasht[eë]dhjet[eë]/g, '160'],
+      [/nj[eë]qind\s+e\s+pes[eë]dhjet[eë]/g, '150'],
+      [/nj[eë]qind\s+e\s+dyzet/g, '140'],
+      [/nj[eë]qind\s+e\s+tridhjet[eë]/g, '130'],
+      [/nj[eë]qind\s+e\s+nj[eë]zet/g, '120'],
+      [/nj[eë]qind\s+e\s+dhjet[eë]/g, '110'],
+      [/tet[eë]qind/g, '800'],
+      [/pes[eë]qind/g, '500'],
+      [/gjasht[eë]qind/g, '600'],
+      [/shtat[eë]qind/g, '700'],
+      [/kat[eë]rqind/g, '400'],
+      [/treqind/g, '300'],
+      [/dyqind/g, '200'],
+      [/nj[eë]qind/g, '100'],
+      [/pes[eë]dhjet[eë]\s+thas[eë]/g, '50 thasë'],
+      [/tridhjet[eë]\s+thas[eë]/g, '30 thasë'],
+      [/nj[eë]zet\s+e\s+pes[eë]\s+thas[eë]/g, '25 thasë'],
+      [/nj[eë]zet\s+thas[eë]/g, '20 thasë'],
+      [/kat[eë]rdhjet[eë]\s+thas[eë]/g, '40 thasë']
+    ];
+
+    for (let [pat, rep] of phrases) {
+      t = t.replace(pat, rep);
+    }
+    return t;
+  }
+
   // =========================================================================
   // DIELLA AI: MOTORI I ZGJUAR I BASHKËBISEDIMIT DHE KUPTIMIT SI PUNONJËS
   // =========================================================================
@@ -24498,16 +24580,20 @@ try {
     });
   }
 
-  // Gjetja e produktit në tekst
+  // Gjetja e produktit në tekst me fjalor të gjerë sinonimesh shqip & latinisht
   function matchProductInText(text) {
     let t = text.toLowerCase();
-    if (t.includes('sherbel') || t.includes('salvia')) return (state.products || []).find(p => p.id === 'P101') || (state.products || [])[0];
-    if (t.includes('dafin') || t.includes('laurus')) return (state.products || []).find(p => p.id === 'P102') || (state.products || [])[1];
+    if (t.includes('sherbel') || t.includes('salvia') || t.includes('sherbël')) return (state.products || []).find(p => p.id === 'P101') || (state.products || [])[0];
+    if (t.includes('dafin') || t.includes('laurus') || t.includes('gjethe dafine')) return (state.products || []).find(p => p.id === 'P102') || (state.products || [])[1];
     if (t.includes('rozmarin') || t.includes('rosmarinus')) return (state.products || []).find(p => p.id === 'P103') || (state.products || [])[2];
-    if (t.includes('ferr')) return (state.products || []).find(p => p.id === 'P105') || (state.products || [])[3];
+    if (t.includes('ferr') || t.includes('fruta ferre') || t.includes('rubus')) return (state.products || []).find(p => p.id === 'P105') || (state.products || [])[3];
+    if (t.includes('rigon') || t.includes('origano') || t.includes('origanum')) return (state.products || []).find(p => p.id === 'P104' || (p.name||'').toLowerCase().includes('rigon')) || (state.products || [])[0];
+    if (t.includes('kamomil') || t.includes('kamomili')) return (state.products || []).find(p => (p.name||'').toLowerCase().includes('kamomil')) || (state.products || [])[0];
+    if (t.includes('blir') || t.includes('bliri')) return (state.products || []).find(p => (p.name||'').toLowerCase().includes('blir')) || (state.products || [])[0];
     return (state.products || []).find(p => {
       let nm = (p.name || '').toLowerCase();
-      return t.includes(nm) || (p.code && t.includes(p.code.toLowerCase()));
+      let parts = nm.split(' ');
+      return t.includes(nm) || parts.some(part => part.length >= 4 && t.includes(part)) || (p.code && t.includes(p.code.toLowerCase()));
     });
   }
 
@@ -26571,6 +26657,7 @@ try {
         let fullTranscript = '';
         for (let i = 0; i < event.results.length; ++i) {
           fullTranscript += event.results[i][0].transcript + ' ';
+        fullTranscript = normalizeAlbanianSpokenNumbers(fullTranscript);
         }
         fullTranscript = fullTranscript.trim();
 
